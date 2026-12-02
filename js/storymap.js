@@ -12,7 +12,7 @@
    Drawn on canvas so a zoom across ten thousand streets stays smooth;
    the labels sit in an SVG on top so text never scales.
    ============================================================ */
-import { C } from './core.js?v=110';
+import { C } from './core.js?v=111';
 
 const JANGCHUNG = '11140580';
 const CHINESE = '중국식';
@@ -23,6 +23,8 @@ const CHINESE = '중국식';
 // and lose their bearings among unfamiliar neighbourhood shapes up close.
 const SCENES = {
   seoul:      { box: 'seoul', layers: ['allDots'], title: '' },
+  // the reader's own pick; until they make one, every restaurant
+  explore:    { box: 'seoul', layers: ['allDots'], title: '' },
   chinese:    { box: 'seoul', layers: ['chinese'],
                 title: 'Proportion of restaurants that are Chinese', legend: 'chinese' },
   chineseDaerim: { box: 'seoul', layers: ['chinese', 'daerimEdge', 'chineseTop'],
@@ -248,6 +250,7 @@ export async function makeStoryMap(host, opts = {}) {
       side: os.length > 1 ? (i === 0 ? -1 : 1) : 0 }));
   };
   const LABELS = {
+    pickTop: [],                              // filled in by setPick()
     pickDaerim: [{ id: 'p-dr', at: [126.8955, 37.4935], t: 'Daerim-dong', kind: 'pick' }],
     pickItaewon: [{ id: 'p-it', at: [126.9945, 37.5345], t: 'Itaewon', kind: 'pick' }],
     jokbalTop: jok ? jok.clusters.slice(0, 3)
@@ -346,7 +349,7 @@ export async function makeStoryMap(host, opts = {}) {
     // the city underneath every scene
     ctx.fillStyle = C['paper-2']; ctx.fill(L.dongs);
     if (L.water) { ctx.fillStyle = C.water; ctx.fill(L.water); }
-    for (const key of ['chinese', 'foreign', 'fishShare']) {
+    for (const key of ['pickOld', 'pick', 'chinese', 'foreign', 'fishShare']) {
       // the Chinese map stays on faintly behind the Daerim heading
       const a = key === 'chinese' ? Math.max(alpha.chinese || 0, 0.35 * (alpha.chineseDim || 0)) : alpha[key];
       if (!L[key] || !(a > 0)) continue;
@@ -701,9 +704,34 @@ export async function makeStoryMap(host, opts = {}) {
     kick();
   }
 
+  /** Shade the map by the share of restaurants of type i, the reader's pick. */
+  const pickCache = new Map();
+  function setPick(i, phrase) {
+    if (!cui) return;
+    if (!pickCache.has(i)) {
+      const rows = cui.dongs.map(d => ({ code: d.code, k: d.v[i] || 0, n: d.n }));
+      pickCache.set(i, shareLayer(rows, cui.minDong, cui.cuisines[i].n / cui.grand, 'pk' + i + '-'));
+    }
+    const r = pickCache.get(i);
+    // the last pick fades out under the new one
+    L.pickOld = L.pick || null; alpha.pickOld = alpha.pick || 0; target.pickOld = 0;
+    L.pick = r.fills; alpha.pick = 0;
+    scales.pick = r.scale;
+    LABELS.pickTop = r.top.slice(0, 1);
+    const s = SCENES.explore;
+    s.layers = ['pick', 'pickTop'];
+    s.title = 'Proportion of restaurants that ' + phrase;
+    s.legend = 'pick';
+    if (scene === 'explore') {
+      target.allDots = 0; target.pick = 1; target.pickTop = 1;
+      if (caption) renderCaption(s);
+    }
+    kick();
+  }
+
   new ResizeObserver(resize).observe(host);
   resize();
   go('seoul', false);
   const state = () => ({ scene, cam: { ...cam }, flying: !!flying, raf, focus });
-  return { go, setPins, setActivePin, state, scenes: Object.keys(SCENES) };
+  return { go, setPins, setActivePin, setPick, state, scenes: Object.keys(SCENES) };
 }

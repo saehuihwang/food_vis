@@ -3,7 +3,7 @@
    of 2025, against the city's whole shop count. Identity is carried by
    the end-of-line labels, not by colour.
    ============================================================ */
-import { S, C, tip, fmt, pct, bus, responsive } from './core.js?v=110';
+import { S, C, tip, fmt, pct, bus, responsive } from './core.js?v=111';
 
 export function makeTrend(host, series, opts = {}) {
   const { height = 420 } = opts;

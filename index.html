@@ -115,6 +115,25 @@
         with highly developed culinary specialties.</p>
     </div>
 
+    <!-- the reader explores here: the card holds while they pick types -->
+    <div class="sc-hold">
+      <div class="sc sc-explore" data-scene="explore">
+        <p>Pick a type of restaurant to see where in Seoul it gathers.</p>
+        <div class="chips" role="group" aria-label="Type of restaurant">
+        <button type="button" class="chip" data-i="5" data-title="are Japanese">Japanese</button>
+        <button type="button" class="chip" data-i="3" data-title="are Western">Western</button>
+        <button type="button" class="chip" data-i="4" data-title="are bunsik (snack bars)">Bunsik</button>
+        <button type="button" class="chip" data-i="10" data-title="serve fried chicken">Fried chicken</button>
+        <button type="button" class="chip" data-i="11" data-title="are charcoal grills">Charcoal grill</button>
+        <button type="button" class="chip" data-i="14" data-title="serve raw fish">Raw fish</button>
+        <button type="button" class="chip" data-i="19" data-title="serve cold noodles">Cold noodles</button>
+        <button type="button" class="chip" data-i="8" data-title="serve other foreign food">Indian, Thai and others</button>
+        <button type="button" class="chip" data-i="6" data-title="are Chinese" data-chinese="1">Chinese</button>
+        </div>
+        <p class="nudge" aria-live="polite">Now try Chinese.</p>
+      </div>
+    </div>
+
     <div class="sc" data-scene="chinese">
       <p>Looking at the proportion of restaurants that are Chinese,</p>
     </div>
@@ -285,6 +304,6 @@
 <script src="js/vendor/d3.v7.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/topojson-client@3.1.0/dist/topojson-client.min.js"></script>
 <script src="https://www.youtube.com/iframe_api" async></script>
-<script type="module" src="js/main.js?v=110"></script>
+<script type="module" src="js/main.js?v=111"></script>
 </body>
 </html>

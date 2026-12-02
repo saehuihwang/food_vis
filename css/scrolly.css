@@ -242,3 +242,23 @@
 #city .beats-layer[data-layer="compare"] { width: min(100%, 44rem); }
 @media (min-width: 900px) { #city .beats-layer[data-layer="compare"] { width: min(50vw, 44rem); } }
 #compare-chart .fig-title { margin: 0 0 0.9rem; }
+
+/* the explore card holds in place while the reader picks */
+.sc-hold { height: 170svh; margin-bottom: 40svh; pointer-events: none; }
+.sc.sc-explore { position: sticky; top: 22svh; margin-bottom: 0; width: min(31rem, 100%); }
+.sc-explore > p:first-child { font-family: var(--serif); font-size: 1.3rem; line-height: 1.4; }
+.chips { display: flex; flex-wrap: wrap; gap: 0.45rem; margin: 0 0 0.2rem; }
+.chip { font: 500 0.92rem/1 var(--sans); color: var(--ink); background: var(--paper);
+  border: 1px solid var(--rule); border-radius: 999px; padding: 0.5rem 0.8rem; cursor: pointer;
+  transition: background 0.2s, border-color 0.2s, color 0.2s; }
+.chip:hover { border-color: var(--ink-3); }
+.chip[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: var(--paper); }
+.chip:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.sc-explore .nudge { margin: 0.8rem 0 0; font-family: var(--serif); font-size: 1.15rem; color: var(--accent);
+  opacity: 0; transform: translateY(4px); transition: opacity 0.5s, transform 0.5s; }
+.sc-explore.is-nudging .nudge { opacity: 1; transform: none; }
+.sc-explore.is-nudging .chip[data-chinese] { border-color: var(--accent); color: var(--accent);
+  animation: chip-pulse 1.6s ease-in-out infinite; }
+@keyframes chip-pulse { 50% { box-shadow: 0 0 0 5px color-mix(in srgb, var(--accent) 22%, transparent); } }
+@media (prefers-reduced-motion: reduce) { .sc-explore.is-nudging .chip[data-chinese] { animation: none; } }
+@media (max-width: 900px) { .sc-hold { margin-bottom: 40svh; } .sc.sc-explore { margin: 0 auto; } }
