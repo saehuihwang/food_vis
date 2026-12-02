@@ -1,9 +1,9 @@
-import { readTokens, fmt, responsive } from './core.js?v=105';
-import { makeCuisine } from './cuisine.js?v=105';
-import { makeHistory } from './history.js?v=105';
-import { makeBgVideo } from './ytbg.js?v=105';
-import { makeOpening } from './opening.js?v=105';
-import { makeHero } from './hero.js?v=105';
+import { readTokens, fmt, responsive } from './core.js?v=107';
+import { makeCuisine } from './cuisine.js?v=107';
+import { makeHistory } from './history.js?v=107';
+import { makeBgVideo } from './ytbg.js?v=107';
+import { makeOpening } from './opening.js?v=107';
+import { makeHero } from './hero.js?v=107';
 
 const $  = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -77,7 +77,7 @@ function drop(sel) {
 async function storyMap() {
   const host = $('#story-map-canvas');
   if (!host) return;
-  const { makeStoryMap } = await import('./storymap.js?v=105');
+  const { makeStoryMap } = await import('./storymap.js?v=107');
   const map = await makeStoryMap(host, { caption: $('#story-caption') });
   $$('[data-fish="n"]').forEach(x => { x.textContent = '961'; });
 
@@ -119,9 +119,11 @@ async function storyMap() {
 async function cityStage() {
   const sec = $('#city');
   if (!sec) return;
-  const { makePoints } = await import('./points.js?v=105');
+  const { makePoints } = await import('./points.js?v=107');
   const [map, chart] = await Promise.all([
-    makePoints($('#raw-map'), { ratio: 0.74 }),
+    makePoints($('#raw-map'), { ratio: 0.74, onCount: (k, n) => {
+      $('.drop-count b', sec).textContent = fmt(k);
+    } }),
     makeHistory($('#history-chart'), { tableHost: $('#history-table'), manual: true })
       .catch(e => { console.warn('history:', e); return null; }),
   ]);
@@ -131,9 +133,13 @@ async function cityStage() {
   const stage = $('.beats-stage', sec);
   const pin = () => stage.classList.toggle('is-pinned', sec.getBoundingClientRect().top <= 1);
   addEventListener('scroll', pin, { passive: true }); pin();
+  const { makeCompare } = await import('./compare.js?v=107');
+  const compare = makeCompare($('#compare-chart'));
   const layers = $$('.beats-layer', sec);
   const show = (which, draw = 0, drop = false) => {
     layers.forEach(l => l.classList.toggle('is-on', l.dataset.layer === which));
+    if (compare) compare.show(which === 'compare');
+    if (drop) $('.drop-count', sec).classList.add('is-on');
     // the restaurants drop in on the card that introduces them, once
     if (drop) map.play();
     // the chart's cards draw its lines one at a time, and take them back

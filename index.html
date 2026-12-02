@@ -48,7 +48,11 @@
 <section id="city" class="beats">
   <div class="beats-stage">
     <div class="beats-layer" data-layer="map">
+      <p class="drop-count" aria-live="off"><b>0</b> licensed restaurants</p>
       <div id="raw-map"></div>
+    </div>
+    <div class="beats-layer" data-layer="compare">
+      <div id="compare-chart"></div>
     </div>
     <div class="beats-layer" data-layer="chart">
       <div id="history-chart"></div>
@@ -57,7 +61,7 @@
   <div class="beats-prose">
     <div class="beat" data-layer="map"><p>Korea is a country of foodies.</p></div>
     <div class="beat" data-layer="map" data-play="1"><p>Here are all licensed restaurants in Seoul.</p></div>
-    <div class="beat" data-layer="map"><p>Seoul has more restaurants for its size
+    <div class="beat" data-layer="compare"><p>Seoul has more restaurants for its size
       than any other major city: about <strong>1,260 for every 100,000
       people</strong>, four times more than New York or Paris.</p></div>
     <div class="beat" data-layer="chart" data-draw="1"><p>A major driver for this is economic
@@ -280,6 +284,6 @@
 <script src="js/vendor/d3.v7.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/topojson-client@3.1.0/dist/topojson-client.min.js"></script>
 <script src="https://www.youtube.com/iframe_api" async></script>
-<script type="module" src="js/main.js?v=105"></script>
+<script type="module" src="js/main.js?v=107"></script>
 </body>
 </html>

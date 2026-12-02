@@ -117,7 +117,7 @@
   #city .beats-stage { place-items: center end; padding-right: max(var(--gut), 3vw); }
   #city .beats-layer { width: min(58vw, calc((100svh - 4rem) / 0.74)); }
   #city .beats-layer[data-layer="chart"] { width: min(58vw, calc((100svh - 3rem) / 0.56)); }
-  #city .beats-prose { max-width: min(24rem, 32vw); margin-left: max(var(--gut), 5vw); margin-right: auto; }
+  #city .beats-prose { max-width: min(27rem, 34vw); margin-left: max(var(--gut), 5vw); margin-right: auto; }
 }
 .beats-prose {
   position: relative; z-index: 1;
@@ -129,11 +129,12 @@
 .beat:last-child { padding-bottom: 30svh; }
 .beat p {
   pointer-events: auto;
-  margin: 0; padding: 1rem 1.15rem;
-  background: rgba(251, 250, 246, 0.95);
-  border-radius: 3px;
-  box-shadow: 0 0 1px 2px var(--rule);
-  font-size: 1.12rem; line-height: 1.5;
+  margin: 0; padding: 0;
+  font-family: var(--serif); font-weight: 400;
+  font-size: clamp(1.45rem, 2.6vw, 1.9rem); line-height: 1.4; letter-spacing: -0.005em;
+  color: var(--ink);
+  /* no box: a soft paper halo keeps the words clear of the map beneath */
+  text-shadow: 0 0 14px var(--paper), 0 0 6px var(--paper), 0 0 2px var(--paper);
 }
 
 /* ============================================================
@@ -229,3 +230,15 @@
 .sc.sc-linger { margin-bottom: 125svh; }
 .sc.sc-spacer { visibility: hidden; height: 1px; min-height: 0; padding: 0; border: 0; box-shadow: none; }
 @media (max-width: 900px) { .sc.sc-linger { margin-bottom: 120svh; } }
+
+/* the running count over the map, and the comparison chart */
+#city .beats-layer[data-layer="map"] { position: relative; }
+.drop-count { position: absolute; left: 0; top: 0; z-index: 1; margin: 0;
+  font-family: var(--display); font-size: 0.95rem; font-weight: 500; color: var(--ink-2);
+  opacity: 0; transition: opacity 0.5s ease; }
+.drop-count.is-on { opacity: 1; }
+.drop-count b { display: block; font-size: clamp(2.2rem, 4.4vw, 3.6rem); font-weight: 800; line-height: 1;
+  letter-spacing: -0.03em; color: var(--accent); font-variant-numeric: tabular-nums; }
+#city .beats-layer[data-layer="compare"] { width: min(100%, 44rem); }
+@media (min-width: 900px) { #city .beats-layer[data-layer="compare"] { width: min(50vw, 44rem); } }
+#compare-chart .fig-title { margin: 0 0 0.9rem; }

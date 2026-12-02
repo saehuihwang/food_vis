@@ -6,8 +6,8 @@
    the city, each falling a short way and easing into place. A dot's last frame in the air is
    drawn exactly as it will sit once landed, so nothing pops.
    ============================================================ */
-import { C } from './core.js?v=105';
-import { seoulPath } from './seoulshape.js?v=105';
+import { C } from './core.js?v=107';
+import { seoulPath } from './seoulshape.js?v=107';
 
 // The busiest frame has (peak release rate x FALL) dots in the air, each a
 // drawImage at roughly a microsecond. These keep it near 17,000, which fits a
@@ -15,8 +15,8 @@ import { seoulPath } from './seoulshape.js?v=105';
 const SPREAD = 2500;    // ms from the first dot released to the last
 const FALL = 240;       // ms each dot spends in the air
 const LIFT = 11;        // px above its spot that a dot is released from
-const R = 1.0;          // dot radius in CSS px once landed
-const ALPHA = 0.3;      // landed opacity; overlap builds the density
+const R = 1.7;          // dot radius in CSS px once landed
+const ALPHA = 0.16;     // landed opacity; overlap builds the density
 const BUCKETS = 8;      // in-flight dots are drawn in this many opacity steps
 
 const easeOut = t => 1 - Math.pow(1 - t, 3);
@@ -25,7 +25,7 @@ const easeOut = t => 1 - Math.pow(1 - t, 3);
 const easeInOut = t => 0.6 * t + 0.4 * (0.5 - 0.5 * Math.cos(Math.PI * t));
 
 export async function makePoints(host, opts = {}) {
-  const { ratio = 0.68 } = opts;
+  const { ratio = 0.68, onCount = null } = opts;
   const [pts, geo] = await Promise.all([
     fetch('data/points.json').then(r => r.json()),
     fetch('data/seoul_dongs.geojson').then(r => r.json()),
@@ -136,6 +136,11 @@ export async function makePoints(host, opts = {}) {
     ctx.clearRect(0, 0, cv.width, cv.height);
     ctx.drawImage(base, 0, 0);
 
+    if (t0 && onCount) {
+      let released = landed;
+      while (released < n && born[released] <= t) released++;
+      onCount(released, n);
+    }
     if (t0) {
       // dots in the air. Release times rise with j, so how far each dot is
       // through its fall only ever goes down along this loop: the opacity
