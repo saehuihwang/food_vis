@@ -4,7 +4,7 @@
    own restaurants, and the city's share, sorted by the gap between
    them. Not a map — this is the shape of a menu, not a place.
    ============================================================ */
-import { C, tip, fmt, el, responsive, tableView } from './core.js?v=84';
+import { C, tip, fmt, el, responsive, tableView } from './core.js?v=89';
 
 export async function makeMix(host, dongKo, opts = {}) {
   const { minN = 5, top = 10, tableHost = null } = opts;

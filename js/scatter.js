@@ -4,7 +4,7 @@
    y: share of shops that closed during 2025
    colour: how distinctive the neighbourhood's leading trade is
    ============================================================ */
-import { S, C, lqColor, tip, lqTxt, fmt, bus, responsive, signature } from './core.js?v=84';
+import { S, C, lqColor, tip, lqTxt, fmt, bus, responsive, signature } from './core.js?v=89';
 
 export function makeScatter(host, opts = {}) {
   const { height = 440, minStores = 200 } = opts;

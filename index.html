@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Seoul's Food Streets</title>
+<title>A Love letter to Seoul's food</title>
 <meta name="description" content="Whole alleys in Seoul are known for a single dish. An interactive look at where the city keeps its food, using Seoul's own shop data.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -16,32 +16,28 @@
 <body>
 
 <!-- ==================== HERO ==================== -->
+<!-- Ten dishes from above, set edge to edge and faded back, under the title -->
 <header id="hero">
-  <div class="menu" id="hero-menu"></div>
+  <div class="table" id="hero-table" aria-hidden="true"></div>
   <div class="hero-mid">
-    <h1>Seoul's Food Streets</h1>
-    <p class="deck">Koreans take food seriously, and it shows in the streets. I'm
-      not talking about street food — I'm talking about whole alleys known for a
-      single dish. Here are some of the most iconic ones.</p>
+    <h1>A Love letter to Seoul's food</h1>
+    <p class="deck">Koreans take food seriously, and it shows in the streets.</p>
+    <p class="byline">By: Saehui Hwang</p>
   </div>
 </header>
 
 <!-- ==================== OPENING ==================== -->
-<!-- Seoul pulls back to the world and the routes into Incheon draw in, over
-     a muted excerpt of VisitSeoul TV's film (start and end are in the src) -->
-<section class="fly" id="fly">
-  <div class="fly-stage">
-    <div class="fly-video">
-      <iframe src="https://www.youtube-nocookie.com/embed/tli25GoI8yg?autoplay=1&amp;mute=1&amp;controls=0&amp;loop=1&amp;playlist=tli25GoI8yg&amp;start=20&amp;end=80&amp;playsinline=1&amp;rel=0&amp;disablekb=1&amp;iv_load_policy=3&amp;modestbranding=1"
-        title="Seoul x BTS, VisitSeoul TV" allow="autoplay; encrypted-media" tabindex="-1" loading="eager"></iframe>
-    </div>
-    <div class="fly-dim"></div>
+<!-- One pinned map. It opens on the world and the flights into Incheon, then
+     zooms into Seoul through real coastlines, rivers and roads; VisitSeoul
+     TV's film plays behind the Seoul map from 0:23 on the last line. -->
+<section class="open" id="open">
+  <div class="open-stage">
+    <div class="open-video" aria-hidden="true"><div id="open-yt"></div></div>
     <canvas aria-hidden="true"></canvas>
   </div>
-  <div class="fly-text">
-    <p><span class="line">Nearly <strong>12.8 million</strong> people visit Seoul every year.
-      Most come for a city known for K-pop, beauty and fashion.</span></p>
-  </div>
+  <div class="open-step"><p class="say">Nearly <strong>12.8 million</strong> people visit Seoul every year.</p></div>
+  <div class="open-zoom" aria-hidden="true"></div>
+  <div class="open-step open-last"><p class="say">Most come for a city known for K-pop, beauty and fashion.</p></div>
 </section>
 
 <!-- ==================== THE CITY ==================== -->
@@ -267,7 +263,9 @@
         <li><a href="https://en.wikipedia.org/wiki/Yongsan_District">Yongsan District</a> and <a href="https://en.wikipedia.org/wiki/Itaewon">Itaewon</a>, Wikipedia — Yongsan Garrison and the area around it</li>
         <li><a href="https://english.visitkorea.or.kr/svc/whereToGo/locIntrdn/rgnContentsView.do?vcontsId=111543">Visit Korea</a> — Itaewon as Seoul's first special tourism zone, 1997</li>
         <li>Form after The Pudding's <a href="https://pudding.cool/2018/02/restaurants/">“Mapping Gastronomic Borders in the US”</a></li>
-        <li>Opening photos, from <a href="https://commons.wikimedia.org/">Wikimedia Commons</a>, cropped: <span lang="ko">순대</span> <a href="https://commons.wikimedia.org/wiki/File:Korean_food-Sundae-01.jpg">s nak</a>, <a href="https://creativecommons.org/licenses/by/2.0/">CC BY 2.0</a>; <span lang="ko">떡볶이</span> <a href="https://commons.wikimedia.org/wiki/File:Tteokbokki_making_process_step_5.jpg">Teemeah</a>, <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>; <span lang="ko">짜장면</span> <a href="https://commons.wikimedia.org/wiki/File:Jajangmyeon_-_Kogi_Korean_cuisine,_Brighton_2024-03-12.jpg">Andy Li</a>, <a href="https://creativecommons.org/publicdomain/zero/1.0/">CC0</a>; <span lang="ko">회</span> <a href="https://commons.wikimedia.org/wiki/File:Korean.food-Hoe-02.jpg">ebifry</a>, <a href="https://creativecommons.org/licenses/by/2.0/">CC BY 2.0</a>; <span lang="ko">손두부</span> <a href="https://commons.wikimedia.org/wiki/File:Japanese_SilkyTofu_(Kinugoshi_Tofu).JPG">DryPot</a>, <a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a>; <span lang="ko">족발</span> <a href="https://commons.wikimedia.org/wiki/File:Jokbal_on_a_plate_2011.jpg">Nesnad</a>, <a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a>; <span lang="ko">빈대떡</span> <a href="https://commons.wikimedia.org/wiki/File:Bindae-tteok_1.jpg">chomjong</a>, <a href="https://creativecommons.org/licenses/by/2.0/">CC BY 2.0</a>; <span lang="ko">칼국수</span> <a href="https://commons.wikimedia.org/wiki/File:Kalguksu_20230408_001.jpg">Mobius6</a>, <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>; <span lang="ko">냉면</span> <a href="https://commons.wikimedia.org/wiki/File:Bibim-naengmyeon.jpg">chomjong</a>, <a href="https://creativecommons.org/licenses/by/2.0/">CC BY 2.0</a>; <span lang="ko">곱창</span> <a href="https://commons.wikimedia.org/wiki/File:Gopchang_2.jpg">뚱표아빠의 세상사는 이야기</a>, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></li>
+        <li>Photos on the title page, from <a href="https://commons.wikimedia.org/">Wikimedia Commons</a>, cropped: <span lang="ko">순대</span> <a href="https://commons.wikimedia.org/wiki/File:Korean_food-Sundae-01.jpg">s nak</a>, <a href="https://creativecommons.org/licenses/by/2.0/">CC BY 2.0</a>; <span lang="ko">떡볶이</span> <a href="https://commons.wikimedia.org/wiki/File:Tteokbokki_making_process_step_5.jpg">Teemeah</a>, <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>; <span lang="ko">짜장면</span> <a href="https://commons.wikimedia.org/wiki/File:Jajangmyeon_-_Kogi_Korean_cuisine,_Brighton_2024-03-12.jpg">Andy Li</a>, <a href="https://creativecommons.org/publicdomain/zero/1.0/">CC0</a>; <span lang="ko">회</span> <a href="https://commons.wikimedia.org/wiki/File:Korean.food-Hoe-02.jpg">ebifry</a>, <a href="https://creativecommons.org/licenses/by/2.0/">CC BY 2.0</a>; <span lang="ko">손두부</span> <a href="https://commons.wikimedia.org/wiki/File:Japanese_SilkyTofu_(Kinugoshi_Tofu).JPG">DryPot</a>, <a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a>; <span lang="ko">족발</span> <a href="https://commons.wikimedia.org/wiki/File:Jokbal_on_a_plate_2011.jpg">Nesnad</a>, <a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a>; <span lang="ko">빈대떡</span> <a href="https://commons.wikimedia.org/wiki/File:Bindae-tteok_1.jpg">chomjong</a>, <a href="https://creativecommons.org/licenses/by/2.0/">CC BY 2.0</a>; <span lang="ko">칼국수</span> <a href="https://commons.wikimedia.org/wiki/File:Kalguksu_20230408_001.jpg">Mobius6</a>, <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>; <span lang="ko">냉면</span> <a href="https://commons.wikimedia.org/wiki/File:Bibim-naengmyeon.jpg">chomjong</a>, <a href="https://creativecommons.org/licenses/by/2.0/">CC BY 2.0</a>; <span lang="ko">곱창</span> <a href="https://commons.wikimedia.org/wiki/File:Gopchang_2.jpg">뚱표아빠의 세상사는 이야기</a>, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></li>
+        <li><a href="https://www.naturalearthdata.com/">Natural Earth</a> coastlines, 1:50m and 1:10m, via <a href="https://github.com/topojson/world-atlas">world-atlas</a> — the opening map</li>
+        <li><a href="https://www.youtube.com/watch?v=tli25GoI8yg">VisitSeoul TV, “EoGiYeongCha Seoul”</a> — the film behind the Seoul map, embedded from YouTube</li>
       </ul>
       <p style="margin-top:1.5rem">Saehui Hwang · Built with D3 · CS448b, Stanford, autumn 2026.</p>
     </div>
@@ -276,6 +274,7 @@
 
 <script src="js/vendor/d3.v7.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/topojson-client@3.1.0/dist/topojson-client.min.js"></script>
-<script type="module" src="js/main.js?v=84"></script>
+<script src="https://www.youtube.com/iframe_api" async></script>
+<script type="module" src="js/main.js?v=89"></script>
 </body>
 </html>

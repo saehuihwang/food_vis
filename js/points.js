@@ -6,7 +6,7 @@
    the city, each falling a short way and easing into place. A dot's last frame in the air is
    drawn exactly as it will sit once landed, so nothing pops.
    ============================================================ */
-import { C } from './core.js?v=84';
+import { C } from './core.js?v=89';
 
 // The busiest frame has (peak release rate x FALL) dots in the air, each a
 // drawImage at roughly a microsecond. These keep it near 17,000, which fits a
