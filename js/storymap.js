@@ -12,7 +12,7 @@
    Drawn on canvas so a zoom across ten thousand streets stays smooth;
    the labels sit in an SVG on top so text never scales.
    ============================================================ */
-import { C } from './core.js?v=107';
+import { C } from './core.js?v=108';
 
 const JANGCHUNG = '11140580';
 const CHINESE = '중국식';
@@ -22,7 +22,7 @@ const CHINESE = '중국식';
 // Every scene is the whole city except Itaewon: people know Seoul's outline,
 // and lose their bearings among unfamiliar neighbourhood shapes up close.
 const SCENES = {
-  seoul:      { box: 'seoul', layers: ['pickDaerim', 'pickItaewon'], title: '' },
+  seoul:      { box: 'seoul', layers: ['allDots'], title: '' },
   daerim:     { box: 'seoul', layers: ['pickDaerim'], title: '' },
   bus:        { box: 'seoul', layers: ['bus', 'busLabels'], title: '' },
   daerimCity: { box: 'seoul', layers: ['chinese', 'chineseTop'],
@@ -48,10 +48,11 @@ const SCENES = {
 export async function makeStoryMap(host, opts = {}) {
   const { caption = null } = opts;
   const get = u => fetch(u).then(r => (r.ok ? r.json() : null)).catch(() => null);
-  const [geo, base, itS, itR, cui, fish, bus] = await Promise.all([
+  const [geo, base, itS, itR, cui, fish, bus, allPts] = await Promise.all([
     get('data/seoul_dongs.geojson'), get('data/basemap.json'),
     get('data/streets_itaewon.json'), get('data/itaewon.json'),
     get('data/cuisine.json'), get('data/rawfish.json'), get('data/bus_snu.json'),
+    get('data/points.json'),
   ]);
   const near = null, jok = null;      // the Jangchung chapter has left the story
 
@@ -304,6 +305,21 @@ export async function makeStoryMap(host, opts = {}) {
     return { x: (x0 + x1) / 2, y: (y0 + y1) / 2, w };
   }
 
+  let allImg = null;
+  /** All 145,357 restaurants, drawn once into a 1000 x 1000 picture of the map. */
+  function paintAll() {
+    const S2 = 2.6, c = document.createElement('canvas');
+    c.width = c.height = Math.round(1000 * S2);
+    const g = c.getContext('2d');
+    g.fillStyle = C.accent; g.globalAlpha = 0.16;
+    const r = 2.4 * S2;
+    for (let i = 0; i < allPts.n; i++) {
+      const [x, y] = P(allPts.x0 + allPts.p[i * 2] / allPts.s, allPts.y0 + allPts.p[i * 2 + 1] / allPts.s);
+      g.beginPath(); g.arc(x * S2, y * S2, r, 0, 6.2832); g.fill();
+    }
+    return c;
+  }
+
   const toScreen = (wx, wy, c = cam) => {
     const k = focus.w / c.w;
     return [focus.x + (wx - c.x) * k, focus.y + (wy - c.y) * k];
@@ -363,6 +379,15 @@ export async function makeStoryMap(host, opts = {}) {
     if (L.heat && alpha.jokbalHeat > 0) {
       ctx.globalAlpha = alpha.jokbalHeat * 0.55;
       L.heat.forEach(h => { ctx.fillStyle = h.fill; ctx.fill(h.p); });
+      ctx.globalAlpha = 1;
+    }
+
+    // every licensed restaurant, as on the restaurant map: one picture of
+    // them made once, in the map's own units, and scaled with the camera
+    if (alpha.allDots > 0 && allPts) {
+      if (!allImg) allImg = paintAll();
+      ctx.globalAlpha = alpha.allDots;
+      ctx.drawImage(allImg, 0, 0, 1000, 1000);
       ctx.globalAlpha = 1;
     }
 
