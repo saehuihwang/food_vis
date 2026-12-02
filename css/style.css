@@ -189,6 +189,13 @@ section { position: relative; }
   padding: 0 var(--gut); }
 .open-step + .open-step, .open-zoom + .open-step { min-height: 130svh; }
 .open-zoom { height: 170svh; }
+.open-last { min-height: 160svh !important; }
+.open-settle { height: 100svh; }
+/* the restaurant map's stage sits under the opening's last screen and takes
+   over the moment it pins, drawn exactly where the opening left Seoul */
+#city { margin-top: -100svh; z-index: 1; }
+#city .beats-stage { background: var(--paper); opacity: 0; }
+#city .beats-stage.is-pinned { opacity: 1; }
 .open .say { margin: 0; max-width: 22ch; text-align: center; font-family: var(--display);
   font-size: clamp(1.7rem, 3.8vw, 2.9rem); line-height: 1.2; letter-spacing: -0.018em;
   text-shadow: 0 2px 24px rgba(5, 10, 18, 0.85), 0 0 2px rgba(5, 10, 18, 0.6); }

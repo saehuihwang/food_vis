@@ -6,7 +6,8 @@
    the city, each falling a short way and easing into place. A dot's last frame in the air is
    drawn exactly as it will sit once landed, so nothing pops.
    ============================================================ */
-import { C } from './core.js?v=89';
+import { C } from './core.js?v=94';
+import { seoulPath } from './seoulshape.js?v=94';
 
 // The busiest frame has (peak release rate x FALL) dots in the air, each a
 // drawImage at roughly a microsecond. These keep it near 17,000, which fits a
@@ -59,7 +60,7 @@ export async function makePoints(host, opts = {}) {
   const bctx = base.getContext('2d');
   const sprite = document.createElement('canvas');    // one soft round dot
 
-  let W = 0, H = 0, dpr = 1, px = null, py = null, path = null;
+  let W = 0, H = 0, dpr = 1, px = null, py = null, path = null, outline = null;
   let landed = 0, t0 = 0, raf = 0, done = false;
   // asked to play before the map was laid out: play as soon as it is
   let wanted = false;
@@ -85,6 +86,7 @@ export async function makePoints(host, opts = {}) {
 
     const proj = d3.geoMercator().fitExtent([[10, 10], [W - 10, H - 10]], geo);
     path = d3.geoPath(proj, bctx);
+    outline = seoulPath(geo, proj);
     px = new Float32Array(n); py = new Float32Array(n);
     for (let i = 0; i < n; i++) {
       const p = proj([lon[i], lat[i]]);
@@ -103,9 +105,7 @@ export async function makePoints(host, opts = {}) {
     bctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     bctx.clearRect(0, 0, W, H);
     bctx.fillStyle = C['paper-2'];
-    bctx.beginPath();
-    path({ type: 'FeatureCollection', features: geo.features });
-    bctx.fill();
+    bctx.fill(outline);
     bctx.setTransform(1, 0, 0, 1, 0, 0);
   }
 
