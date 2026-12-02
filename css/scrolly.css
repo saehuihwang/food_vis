@@ -111,6 +111,14 @@
 }
 .beats-layer[data-layer="chart"] { width: min(100%, 64rem, calc((100svh - 3rem) / 0.56)); }
 .beats-layer.is-on { opacity: 1; pointer-events: auto; }
+/* on a wide screen the city's cards run down the left and its graphics sit
+   on the right */
+@media (min-width: 900px) {
+  #city .beats-stage { place-items: center end; padding-right: max(var(--gut), 3vw); }
+  #city .beats-layer { width: min(58vw, calc((100svh - 4rem) / 0.74)); }
+  #city .beats-layer[data-layer="chart"] { width: min(58vw, calc((100svh - 3rem) / 0.56)); }
+  #city .beats-prose { max-width: min(24rem, 32vw); margin-left: max(var(--gut), 5vw); margin-right: auto; }
+}
 .beats-prose {
   position: relative; z-index: 1;
   max-width: 30rem; margin: -100svh auto 0;

@@ -3,7 +3,7 @@
    Plays when scrolled into view: the arc draws, then the map zooms
    into Jangchung-dong. Honours prefers-reduced-motion.
    ============================================================ */
-import { C } from './core.js?v=95';
+import { C } from './core.js?v=101';
 
 const PYONGAN = [125.55, 39.45];        // between North and South Pyongan
 const JANGCHUNG = [127.0055, 37.5585];

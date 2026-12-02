@@ -204,6 +204,15 @@ section { position: relative; }
 .open-step + .open-step, .open-zoom + .open-step { min-height: 130svh; }
 .open-zoom { height: 170svh; }
 .open-last { min-height: 160svh !important; }
+.open-video::after { content: ""; position: absolute; inset: 0; background: rgba(8, 14, 22, 0.5); }
+/* with Seoul stepped aside to the right, the film's line sits on the left */
+@media (min-width: 761px) {
+  .open .open-last { place-items: center start; padding-left: max(var(--gut), 6vw); }
+  .open .open-last .say { text-align: left; max-width: 13ch; font-size: clamp(1.6rem, 3.2vw, 2.6rem); }
+}
+@media (max-width: 760px) {
+  .open-last { place-items: start center; padding-top: 22svh; }
+}
 .open-settle { height: 100svh; }
 /* the restaurant map's stage sits under the opening's last screen and takes
    over the moment it pins, drawn exactly where the opening left Seoul */
@@ -764,3 +773,5 @@ footer li { margin-bottom: 0.35rem; }
   background: linear-gradient(transparent 52%, var(--accent-2) 52%, var(--accent-2) 92%, transparent 92%);
   padding: 0 0.12em; color: var(--ink);
 }
+
+.nowrap { white-space: nowrap; }

@@ -11,7 +11,7 @@
    zoom is a canvas transform on top, so no outline is ever re-projected at
    a scale where it could clip inside out. */
 
-import { seoulPath } from './seoulshape.js?v=95';
+import { seoulPath } from './seoulshape.js?v=101';
 
 const VIDEO = 'tli25GoI8yg', VIDEO_START = 23;
 // cities with direct flights to Seoul (Incheon), as [lon, lat]
@@ -155,6 +155,12 @@ export async function makeOpening(section) {
     return clamp((vh - r.top) / vh);
   }
 
+  /** How far Seoul has stepped aside for the film, from the last line's place. */
+  function asideT() {
+    const r = last.getBoundingClientRect(), vh = window.innerHeight;
+    return clamp((vh * 0.95 - r.top) / (vh * 0.45));
+  }
+
   /** Where the zoom is, 0 on the world to 1 on Seoul, from the scroll. */
   function zoomT() {
     const r = zoomer.getBoundingClientRect(), vh = window.innerHeight;
@@ -171,9 +177,18 @@ export async function makeOpening(section) {
     // the restaurant map draws it, and the night turns to paper
     if (!hand && settleT() > 0) hand = measureHand();
     const st = hand ? d3.easeCubicInOut(settleT()) : 0;
-    const kx = k0 + ((hand ? hand.kx : k0) - k0) * st, ky = k0 + ((hand ? hand.ky : k0) - k0) * st;
-    const tx = (W / 2 - k0 * cx) + ((hand ? hand.tx : 0) - (W / 2 - k0 * cx)) * st;
-    const ty = (H / 2 - k0 * cy) + ((hand ? hand.ty : 0) - (H / 2 - k0 * cy)) * st;
+    // on the film's line Seoul steps aside, to the right (or down, on a
+    // phone), smaller, and the film fills the screen behind it
+    const sh = d3.easeCubicInOut(asideT());
+    const tall = H > W * 1.1;
+    const sc = 1 - (tall ? 0.18 : 0.3) * sh;
+    const dx = tall ? 0 : W * 0.25 * sh, dy = tall ? H * 0.2 * sh : 0;
+    const ka = k0 * sc;
+    const txa = W / 2 + sc * ((W / 2 - k0 * cx) - W / 2) + dx;
+    const tya = H / 2 + sc * ((H / 2 - k0 * cy) - H / 2) + dy;
+    const kx = ka + ((hand ? hand.kx : ka) - ka) * st, ky = ka + ((hand ? hand.ky : ka) - ka) * st;
+    const tx = txa + ((hand ? hand.tx : txa) - txa) * st;
+    const ty = tya + ((hand ? hand.ty : tya) - tya) * st;
     const k = (kx + ky) / 2;
     const px = v => v / k;
     const night = 1 - clamp(st / 0.6);
@@ -181,7 +196,10 @@ export async function makeOpening(section) {
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.globalCompositeOperation = 'source-over';
     ctx.clearRect(0, 0, W, H);
+    // the night (and later the paper) lifts away while the film plays behind
+    ctx.globalAlpha = 1 - vid * night;
     ctx.fillStyle = d3.interpolateRgb(COL.paper, COL.sea)(night); ctx.fillRect(0, 0, W, H);
+    ctx.globalAlpha = 1;
     ctx.setTransform(dpr * kx, 0, 0, dpr * ky, dpr * tx, dpr * ty);
     ctx.lineJoin = 'round'; ctx.lineCap = 'round';
 
@@ -195,28 +213,25 @@ export async function makeOpening(section) {
     // land: the coarse coastline gives way to the fine one as it nears
     const fine = P.land10 ? smooth(k, 5, 14) : 0;
     ctx.fillStyle = COL.land; ctx.strokeStyle = COL.coast; ctx.lineWidth = px(0.7);
-    if (fine < 1) { ctx.globalAlpha = (1 - fine) * night; ctx.fill(P.land50); ctx.stroke(P.land50); }
-    if (fine > 0) { ctx.globalAlpha = fine * night; ctx.fill(P.land10); ctx.stroke(P.land10); }
+    const ground = night * (1 - vid);
+    if (fine < 1) { ctx.globalAlpha = (1 - fine) * ground; ctx.fill(P.land50); ctx.stroke(P.land50); }
+    if (fine > 0) { ctx.globalAlpha = fine * ground; ctx.fill(P.land10); ctx.stroke(P.land10); }
     ctx.globalAlpha = 1;
 
-    // Seoul, as one solid shape with a fine edge; once the film plays, the
-    // shape becomes a window onto it
+    // Seoul, as one solid shape with a fine edge
     const city = smooth(k, 14, 70);
     if (city > 0) {
-      ctx.globalAlpha = city * (1 - vid);
+      ctx.globalAlpha = city;
       ctx.fillStyle = d3.interpolateRgb(COL.paper2, COL.seoul)(night); ctx.fill(P.seoul);
-      if (vid > 0) {
-        ctx.globalCompositeOperation = 'destination-out';
-        ctx.globalAlpha = city * vid; ctx.fill(P.seoul);
-        ctx.globalCompositeOperation = 'source-over';
-      }
       ctx.globalAlpha = city * night;
       ctx.strokeStyle = COL.edge; ctx.lineWidth = px(1.6); ctx.stroke(P.seoul);
     }
 
     // flights: each great circle faintly, and a glowing trail flying it in
     ctx.globalCompositeOperation = 'lighter';
-    const fade = (1 - 0.75 * vid) * night;
+    // the routes leave as Seoul steps aside
+    const fade = (1 - sh) * night;
+    if (fade <= 0.001) { ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 1; return; }
     ctx.globalAlpha = fade;
     ctx.strokeStyle = COL.arc; ctx.lineWidth = px(0.8);
     for (const pts of lines) {
@@ -286,7 +301,7 @@ export async function makeOpening(section) {
 
   function step() {
     const want = last.getBoundingClientRect().top < window.innerHeight * 0.7 && zoomT() >= 0.98
-      && settleT() < 0.12 ? 1 : 0;
+      && settleT() < 0.5 ? 1 : 0;
     if (want !== vidWant) { vidWant = want; want ? play() : pause(); videoBox.classList.toggle('on', !!want); }
   }
 

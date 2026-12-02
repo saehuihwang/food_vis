@@ -7,7 +7,7 @@
    zero and share the same rules, and each line is labelled in its own
    colour, so neither can be read off the other's axis.
    ============================================================ */
-import { C, fmt, tip, responsive, tableView } from './core.js?v=95';
+import { C, fmt, tip, responsive, tableView } from './core.js?v=101';
 
 const FROM = 1970, TO = 2025;
 const SOLID = 1995;   // the register holds few businesses closed before this
@@ -83,8 +83,9 @@ export async function makeHistory(host, opts = {}) {
     const labN = root.append('text').attr('x', x(1996)).attr('y', yN(150000))
       .attr('text-anchor', 'start').attr('font-weight', 700).attr('font-size', 16)
       .style('fill', C.accent).text('Restaurants in Seoul');
-    const labG = root.append('text').attr('x', x(2011)).attr('y', yG(12000))
-      .attr('text-anchor', 'start').attr('font-weight', 700).attr('font-size', 16)
+    // ends under the line's last years, so it never runs off the right edge
+    const labG = root.append('text').attr('x', x(2023)).attr('y', yG(7500))
+      .attr('text-anchor', 'end').attr('font-weight', 700).attr('font-size', 16)
       .style('fill', C.ink).text('Income per person in Korea');
 
     // Drawn the way The Pudding's "Table for One" draws its lines: one line
