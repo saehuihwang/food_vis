@@ -34,7 +34,8 @@
   --lq-hi-3:    #3F97C7;
   --lq-hi-4:    #1F5F8B;
 
-  --serif:  "Newsreader", "Noto Serif KR", Georgia, "Times New Roman", serif;
+  --serif:  "Newsreader", "Pretendard Variable", Pretendard, Georgia, "Times New Roman", serif;
+  --ko:     "Pretendard Variable", Pretendard, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
   --display:"Libre Franklin", "Helvetica Neue", Arial, sans-serif;
   --sans:   "Libre Franklin", -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
 
@@ -83,7 +84,7 @@ em { font-style: italic; }
 strong { font-weight: 650; }
 
 .ko {
-  font-family: "Noto Serif KR", var(--serif);
+  font-family: var(--ko);
   font-weight: 500;
   font-feature-settings: normal;
 }
@@ -160,47 +161,46 @@ section { position: relative; }
   line-height: 1.22; letter-spacing: -0.018em; text-shadow: 0 2px 18px rgba(0,0,0,0.55);
 }
 
-/* the opening page: an abstract Seoul, its dishes around it, an arrow to each */
+/* the opening page: ten dishes, photographed from above, around the title */
 #hero { position: relative; max-width: none; overflow: hidden; display: block;
-  min-height: max(100svh, 40rem); padding: 0; }
+  min-height: max(100svh, 42rem); padding: 0; }
 #hero .hero-mid { position: relative; z-index: 3; max-width: 31rem; margin: 0;
   padding: clamp(2rem, 7vh, 5rem) 0 0 var(--gut); text-align: left; }
 #hero h1 { font-size: clamp(2.6rem, 5.2vw, 4.8rem); }
 #hero .deck { font-size: clamp(1.05rem, 1.35vw, 1.3rem); }
 .menu { position: absolute; inset: 0; z-index: 1; pointer-events: none; }
-.hero-map { position: absolute; inset: 0; overflow: visible; }
-.hero-map .land-ink path { fill: none; stroke: #1c1915; stroke-width: 3; stroke-linejoin: round; }
-.hero-map .land-fill path { fill: #e4eedf; stroke: #e4eedf; stroke-width: 1.2; stroke-linejoin: round; }
-.hero-map .water { fill: #a9d1e8; fill-rule: nonzero; }
-.hero-map .trunk { fill: none; stroke: #ffffff; stroke-width: 1.1; stroke-linecap: round; stroke-linejoin: round; }
-.hero-map .motorway { fill: none; stroke: #f2cf6e; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .dish {
   position: absolute; margin: 0; z-index: 2;
-  left: var(--dx); top: var(--dy);
-  width: min(calc(var(--dw) * 1vw), calc(var(--dw) * 1.75vh));
+  left: var(--cx); top: var(--cy);
+  width: min(calc(var(--cd) * 1vw), calc(var(--cd) * 1.7vh));
   transform: translate(-50%, -50%);
   text-align: center;
 }
-.dish svg { display: block; width: 100%; overflow: visible; }
-.dish figcaption { display: flex; flex-direction: column; align-items: center; margin-top: -0.3rem; }
-.dish-ko { font-family: "Nanum Pen Script", var(--display); font-size: clamp(1.4rem, 2vw, 2.1rem); line-height: 1; color: var(--ink); }
-.dish-place { font-family: "Nanum Pen Script", var(--display); font-size: clamp(1rem, 1.3vw, 1.35rem); line-height: 1.1; color: var(--ink-2); }
+.dish img {
+  display: block; width: 100%; height: auto; aspect-ratio: 1; object-fit: cover;
+  border-radius: 50%;
+  filter: saturate(1.08) contrast(1.04);
+  box-shadow: 0 10px 24px -10px rgba(40, 30, 15, 0.45), 0 2px 5px rgba(40, 30, 15, 0.12);
+}
+.dish figcaption { display: flex; flex-direction: column; align-items: center; gap: 0.1rem;
+  margin-top: 0.55rem; line-height: 1.15; }
+.dish-ko { font-family: var(--ko); font-weight: 700; font-size: clamp(1rem, 1.25vw, 1.2rem); color: var(--ink); }
+.dish-place { font-family: var(--display); font-weight: 500; font-size: clamp(0.72rem, 0.85vw, 0.84rem); color: var(--ink-2); }
 
 @media (prefers-reduced-motion: no-preference) {
-  .dish .dish-in { opacity: 0; transform: scale(0.88) rotate(-4deg);
-    transition: opacity 0.7s ease calc(var(--i) * 0.09s), transform 0.9s cubic-bezier(.2,.8,.2,1.15) calc(var(--i) * 0.09s); }
+  .dish .dish-in { opacity: 0; transform: scale(0.9);
+    transition: opacity 0.7s ease calc(var(--i) * 0.08s), transform 0.9s cubic-bezier(.2,.8,.2,1.1) calc(var(--i) * 0.08s); }
   .menu.is-in .dish-in { opacity: 1; transform: none; }
-  .menu.is-in .dish svg { animation: bob var(--dur) ease-in-out calc(var(--i) * -0.7s) infinite alternate; }
-  .hero-map .land { opacity: 0; transition: opacity 0.8s ease; }
-  .menu.is-in .hero-map .land { opacity: 1; }
+  .menu.is-in .dish img { animation: bob var(--dur) ease-in-out calc(var(--i) * -0.7s) infinite alternate; }
 }
-@keyframes bob { from { transform: translateY(-3px) rotate(-1deg); } to { transform: translateY(4px) rotate(1deg); } }
+@keyframes bob { from { transform: translateY(-3px) rotate(-1.5deg); } to { transform: translateY(4px) rotate(1.5deg); } }
 
 @media (max-width: 760px) {
-  #hero { min-height: max(118svh, 52rem); }
+  #hero { min-height: max(150svh, 64rem); }
   #hero .hero-mid { padding-right: var(--gut); }
-  .dish { left: var(--mx); top: var(--my); width: calc(var(--mw) * 1vw); }
+  .dish { left: var(--mx); top: var(--my); width: calc(var(--md) * 1vw); }
 }
+
 
 
 
