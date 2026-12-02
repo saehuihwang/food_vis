@@ -117,18 +117,24 @@
     <div class="sc-hold">
       <div class="sc sc-explore" data-scene="explore">
         <p>Pick a type of restaurant to see where in Seoul it gathers.</p>
-        <div class="chips" role="group" aria-label="Type of restaurant">
-        <button type="button" class="chip" data-i="5" data-title="are Japanese">Japanese</button>
-        <button type="button" class="chip" data-i="3" data-title="are Western">Western</button>
-        <button type="button" class="chip" data-i="4" data-title="are bunsik (snack bars)">Bunsik</button>
-        <button type="button" class="chip" data-i="10" data-title="serve fried chicken">Fried chicken</button>
-        <button type="button" class="chip" data-i="11" data-title="are charcoal grills">Charcoal grill</button>
-        <button type="button" class="chip" data-i="14" data-title="serve raw fish">Raw fish</button>
-        <button type="button" class="chip" data-i="19" data-title="serve cold noodles">Cold noodles</button>
-        <button type="button" class="chip" data-i="8" data-title="serve other foreign food">Indian, Thai and others</button>
-        <button type="button" class="chip" data-i="6" data-title="are Chinese" data-chinese="1">Chinese</button>
+        <div class="dd">
+          <button type="button" class="dd-btn" aria-haspopup="listbox" aria-expanded="false">
+            <span class="dd-val">Choose a type</span></button>
+          <ul class="dd-list" role="listbox" aria-label="Type of restaurant" hidden>
+            <li role="option" tabindex="-1" data-i="6" data-title="are Chinese" class="dd-key" data-chinese="1">Chinese</li>
+            <li role="option" tabindex="-1" data-i="4" data-title="are bunsik (snack bars)">Bunsik (snack bars)</li>
+            <li role="option" tabindex="-1" data-i="11" data-title="are charcoal grills">Charcoal grill</li>
+            <li role="option" tabindex="-1" data-i="19" data-title="serve cold noodles">Cold noodles</li>
+            <li role="option" tabindex="-1" data-i="10" data-title="serve fried chicken">Fried chicken</li>
+            <li role="option" tabindex="-1" data-i="15" data-title="serve gimbap and lunchboxes">Gimbap & lunchboxes</li>
+            <li role="option" tabindex="-1" data-i="8" data-title="serve other foreign food">Indian, Thai and others</li>
+            <li role="option" tabindex="-1" data-i="5" data-title="are Japanese">Japanese</li>
+            <li role="option" tabindex="-1" data-i="0" data-title="are Korean">Korean</li>
+            <li role="option" tabindex="-1" data-i="14" data-title="serve raw fish">Raw fish</li>
+            <li role="option" tabindex="-1" data-i="3" data-title="are Western">Western</li>
+          </ul>
         </div>
-        <p class="nudge" aria-live="polite">Now try Chinese.</p>
+        <p class="nudge" aria-live="polite">Now try <button type="button" class="nudge-cn">Chinese</button>.</p>
       </div>
     </div>
 
@@ -302,6 +308,6 @@
 <script src="js/vendor/d3.v7.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/topojson-client@3.1.0/dist/topojson-client.min.js"></script>
 <script src="https://www.youtube.com/iframe_api" async></script>
-<script type="module" src="js/main.js?v=112"></script>
+<script type="module" src="js/main.js?v=114"></script>
 </body>
 </html>

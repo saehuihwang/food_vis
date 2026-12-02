@@ -1,9 +1,9 @@
-import { readTokens, fmt, responsive } from './core.js?v=112';
-import { makeCuisine } from './cuisine.js?v=112';
-import { makeHistory } from './history.js?v=112';
-import { makeBgVideo } from './ytbg.js?v=112';
-import { makeOpening } from './opening.js?v=112';
-import { makeHero } from './hero.js?v=112';
+import { readTokens, fmt, responsive } from './core.js?v=114';
+import { makeCuisine } from './cuisine.js?v=114';
+import { makeHistory } from './history.js?v=114';
+import { makeBgVideo } from './ytbg.js?v=114';
+import { makeOpening } from './opening.js?v=114';
+import { makeHero } from './hero.js?v=114';
 
 const $  = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -78,7 +78,7 @@ function drop(sel) {
 async function storyMap() {
   const host = $('#story-map-canvas');
   if (!host) return;
-  const { makeStoryMap } = await import('./storymap.js?v=112');
+  const { makeStoryMap } = await import('./storymap.js?v=114');
   const map = await makeStoryMap(host, { caption: $('#story-caption') });
   $$('[data-fish="n"]').forEach(x => { x.textContent = '961'; });
 
@@ -121,22 +121,41 @@ async function storyMap() {
 function explore(map) {
   const card = $('#story .sc-explore');
   if (!card) return;
-  const chips = $$('.chip', card), nudge = $('.nudge', card);
-  const cn = chips.find(c => c.dataset.chinese);
+  const btn = $('.dd-btn', card), list = $('.dd-list', card), val = $('.dd-val', card);
+  const opts = $$('[role="option"]', list);
+  const cn = opts.find(o => o.dataset.chinese);
   let picks = 0, timer = 0;
   const doNudge = () => { if (!card.classList.contains('is-done')) card.classList.add('is-nudging'); };
-  chips.forEach(c => c.addEventListener('click', () => {
-    chips.forEach(x => x.setAttribute('aria-pressed', x === c ? 'true' : 'false'));
-    map.setPick(+c.dataset.i, c.dataset.title);
-    if (c === cn) {
+
+  const open = on => {
+    list.hidden = !on; btn.setAttribute('aria-expanded', String(on));
+    if (on) (opts.find(o => o.getAttribute('aria-selected') === 'true') || opts[0]).focus();
+  };
+  const choose = o => {
+    opts.forEach(x => x.setAttribute('aria-selected', String(x === o)));
+    val.textContent = o.textContent;
+    open(false); btn.focus({ preventScroll: true });
+    map.setPick(+o.dataset.i, o.dataset.title);
+    if (o === cn) {
       card.classList.remove('is-nudging');
       card.classList.add('is-done');
       setTimeout(() => $('#story [data-scene="chinese"]').scrollIntoView({ behavior: 'smooth', block: 'center' }), 1100);
       return;
     }
     if (++picks >= 2) doNudge();
-  }));
-  // a reader who looks but does not click is pointed there too
+  };
+  btn.addEventListener('click', () => open(list.hidden));
+  opts.forEach(o => o.addEventListener('click', () => choose(o)));
+  list.addEventListener('keydown', e => {
+    const i = opts.indexOf(document.activeElement);
+    if (e.key === 'ArrowDown') { e.preventDefault(); opts[Math.min(opts.length - 1, i + 1)].focus(); }
+    else if (e.key === 'ArrowUp') { e.preventDefault(); opts[Math.max(0, i - 1)].focus(); }
+    else if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); if (i >= 0) choose(opts[i]); }
+    else if (e.key === 'Escape') { open(false); btn.focus(); }
+  });
+  document.addEventListener('click', e => { if (!card.querySelector('.dd').contains(e.target)) open(false); });
+  $('.nudge-cn', card).addEventListener('click', () => choose(cn));
+  // a reader who looks but does not pick is pointed there too
   new IntersectionObserver(es => es.forEach(e => {
     if (e.isIntersecting && !timer) timer = setTimeout(doNudge, 9000);
   }), { rootMargin: '-40% 0px -40% 0px' }).observe(card);
@@ -150,7 +169,7 @@ function explore(map) {
 async function cityStage() {
   const sec = $('#city');
   if (!sec) return;
-  const { makePoints } = await import('./points.js?v=112');
+  const { makePoints } = await import('./points.js?v=114');
   const [map, chart] = await Promise.all([
     makePoints($('#raw-map'), { ratio: 0.74, onCount: (k, n) => {
       $('.drop-count b', sec).textContent = fmt(k);
@@ -164,7 +183,7 @@ async function cityStage() {
   const stage = $('.beats-stage', sec);
   const pin = () => stage.classList.toggle('is-pinned', sec.getBoundingClientRect().top <= 1);
   addEventListener('scroll', pin, { passive: true }); pin();
-  const { makeCompare } = await import('./compare.js?v=112');
+  const { makeCompare } = await import('./compare.js?v=114');
   const compare = makeCompare($('#compare-chart'));
   const layers = $$('.beats-layer', sec);
   const show = (which, draw = 0, drop = false) => {
@@ -177,10 +196,34 @@ async function cityStage() {
     if (chart) chart.step(which === 'chart' ? draw : 0);
   };
   show('map');
-  const io = new IntersectionObserver(es => es.forEach(e => {
-    if (e.isIntersecting) show(e.target.dataset.layer, +(e.target.dataset.draw || 0), !!e.target.dataset.play);
-  }), { rootMargin: '-48% 0px -48% 0px' });
-  $$('.beat', sec).forEach(b => io.observe(b));
+  // The cards share one spot. Each has half a screen of scroll; at each
+  // hand-over the card on screen fades out, then the next fades in, and the
+  // graphic changes while neither is showing.
+  const beats = $$('.beat', sec);
+  const ease = (u, a, b) => { const x = Math.max(0, Math.min(1, (u - a) / (b - a))); return x * x * (3 - 2 * x); };
+  let at = -1;
+  const step = () => {
+    const r = sec.getBoundingClientRect(), vh = innerHeight;
+    const span = r.height - vh;
+    const u = span > 0 ? Math.max(0, Math.min(1, -r.top / span)) * beats.length : 0;
+    // the first card comes up as the stage pins, not before
+    const arrive = r.top > 0 ? Math.max(0, 1 - r.top / (vh * 0.25)) : 1;
+    beats.forEach((b, i) => {
+      const inn = i ? ease(u, i + 0.04, i + 0.36) : arrive;
+      const out = i < beats.length - 1 ? 1 - ease(u, i + 0.64, i + 0.96) : 1;
+      const a = Math.min(inn, out);
+      b.style.opacity = a.toFixed(3);
+      b.style.transform = `translateY(${((1 - inn) * 14 - (1 - out) * 14).toFixed(1)}px)`;
+      b.style.pointerEvents = a > 0.5 ? 'auto' : 'none';
+    });
+    const k = r.top > 0 ? -1 : Math.min(beats.length - 1, Math.floor(u));
+    if (k !== at && k >= 0) {
+      at = k;
+      const b = beats[k];
+      show(b.dataset.layer, +(b.dataset.draw || 0), k === 0 || !!b.dataset.play);
+    }
+  };
+  addEventListener('scroll', step, { passive: true }); addEventListener('resize', step); step();
   return { map, chart };
 }
 

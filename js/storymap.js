@@ -12,7 +12,7 @@
    Drawn on canvas so a zoom across ten thousand streets stays smooth;
    the labels sit in an SVG on top so text never scales.
    ============================================================ */
-import { C } from './core.js?v=112';
+import { C } from './core.js?v=114';
 
 const JANGCHUNG = '11140580';
 const CHINESE = '중국식';
@@ -720,7 +720,7 @@ export async function makeStoryMap(host, opts = {}) {
     LABELS.pickTop = r.top.slice(0, 1);
     const s = SCENES.explore;
     s.layers = ['pick', 'pickTop'];
-    s.title = 'Proportion of restaurants that ' + phrase;
+    s.title = '';                         // the card's own dropdown names it
     s.legend = 'pick';
     if (scene === 'explore') {
       target.allDots = 0; target.pick = 1; target.pickTop = 1;
