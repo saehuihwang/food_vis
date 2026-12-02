@@ -157,7 +157,8 @@
 .sm-labels { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
 .sm-labels text { font-family: var(--sans); }
 .story-caption {
-  position: absolute; top: 1.5rem; left: var(--gut); z-index: 2;
+  /* below the explorer band, which runs across the top through the chapters */
+  position: absolute; top: 6.5rem; left: var(--gut); z-index: 2;
   max-width: 30rem; padding: 0;
   /* no box: a paper halo keeps it clear of the map */
   text-shadow: 0 0 6px var(--paper), 0 0 2px var(--paper);
@@ -201,11 +202,17 @@
 .sc-place .place { margin: 0; }
 .sc-place img { display: block; width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: cover; }
 .sc-place figcaption {
-  display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.2rem 0.8rem;
-  padding: 0.75rem 1rem 0.85rem; margin: 0; border: 0;
+  display: flex; flex-direction: column; align-items: flex-start; gap: 0.2rem;
+  padding: 0.9rem 1.15rem 1rem; margin: 0; border: 0;
 }
-.sc-place .place-kind { flex: 0 0 100%; }
-.sc-place .place-link { margin-left: auto; margin-top: 0; }
+/* the same faces as the cards around it: the type in the plot-label sans,
+   the name in the story's serif, and a plain link that says where it goes */
+.sc-place .place-kind { font-family: var(--sans); font-size: 0.9rem; font-weight: 600;
+  letter-spacing: 0; color: var(--accent); }
+.sc-place .place-name { font-family: var(--serif); font-size: 1.3rem; line-height: 1.3; color: var(--ink); }
+.sc-place .place-link { margin-top: 0.35rem; font-family: var(--sans); font-size: 0.95rem; font-weight: 600;
+  color: var(--accent); text-decoration: none; border-bottom: 1.5px solid currentColor; }
+.sc-place .place-link:hover { text-decoration: none; color: var(--ink); }
 
 /* the line that opens the story sits in the middle, larger, and plainer */
 .sc-turn {
@@ -273,6 +280,4 @@
   margin: 0 calc(-1 * var(--gut)) 105svh; padding: 1.1rem var(--gut) 0.9rem;
   background: rgba(251, 250, 246, 0.95); box-shadow: 0 1px 0 var(--rule); text-shadow: none; }
 .sc-explore.is-done .nudge { display: none; }
-.pick select:disabled { cursor: default; opacity: 1; color: var(--accent); }
-.pick option.key { color: var(--accent); font-weight: 700; }
-.sc-explore.is-done .pick::after { display: none; }
+

@@ -142,3 +142,61 @@ export function responsive(node, draw) {
  * Each chart still carries a description in its aria-label.
  */
 export function tableView() {}
+
+/**
+ * The explorer's dropdown: a word in the title that opens a list. Unlike a
+ * native select its list can be styled, so the type the story turns to next
+ * (`key`) is set in the accent, in its usual place.
+ *   items: [{ value, label }]   value: the starting value, or null for '…'
+ */
+export function makePicker(host, items, { value = null, key = null, label = 'Restaurant type', onChange } = {}) {
+  const btn = el('button', { type: 'button', class: 'pick-btn', 'aria-haspopup': 'listbox',
+    'aria-expanded': 'false', 'aria-label': label });
+  const list = el('ul', { class: 'pick-list', role: 'listbox', 'aria-label': label });
+  list.hidden = true;
+  const opts = items.map(it => {
+    const o = el('li', { role: 'option', tabindex: '-1', 'data-v': String(it.value) });
+    o.textContent = it.label;
+    if (key != null && it.value === key) o.classList.add('is-key');
+    list.append(o);
+    return o;
+  });
+  host.append(btn, list);
+  let cur = null, off = false;
+  const set = v => {
+    cur = v;
+    const it = items.find(x => x.value === v);
+    btn.textContent = it ? it.label : '\u2026';
+    opts.forEach(o => o.setAttribute('aria-selected', String(o.dataset.v === String(v))));
+  };
+  const open = on => {
+    if (off) on = false;
+    list.hidden = !on; btn.setAttribute('aria-expanded', String(on));
+    if (on) {
+      const o = opts.find(x => x.dataset.v === String(cur)) || opts[0];
+      o.focus({ preventScroll: true });
+      o.scrollIntoView({ block: 'nearest' });
+    }
+  };
+  const choose = o => {
+    const it = items[opts.indexOf(o)];
+    set(it.value); open(false); btn.focus({ preventScroll: true });
+    if (onChange) onChange(it.value);
+  };
+  btn.addEventListener('click', () => open(list.hidden));
+  opts.forEach(o => o.addEventListener('click', () => choose(o)));
+  list.addEventListener('keydown', e => {
+    const i = opts.indexOf(document.activeElement);
+    if (e.key === 'ArrowDown') { e.preventDefault(); opts[Math.min(opts.length - 1, i + 1)].focus(); }
+    else if (e.key === 'ArrowUp') { e.preventDefault(); opts[Math.max(0, i - 1)].focus(); }
+    else if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); if (i >= 0) choose(opts[i]); }
+    else if (e.key === 'Escape' || e.key === 'Tab') { open(false); btn.focus(); }
+  });
+  document.addEventListener('click', e => { if (!host.contains(e.target)) open(false); });
+  set(value);
+  return {
+    set,
+    /** Lock the pick: the word stays, the list no longer opens. */
+    disable() { off = true; open(false); btn.disabled = true; host.classList.add('is-locked'); },
+  };
+}

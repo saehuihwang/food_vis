@@ -1,9 +1,9 @@
-import { readTokens, fmt, responsive, el } from './core.js?v=120';
-import { makeCuisine } from './cuisine.js?v=120';
-import { makeHistory } from './history.js?v=120';
-import { makeBgVideo } from './ytbg.js?v=120';
-import { makeOpening } from './opening.js?v=120';
-import { makeHero } from './hero.js?v=120';
+import { readTokens, fmt, responsive, el, makePicker } from './core.js?v=122';
+import { makeCuisine } from './cuisine.js?v=122';
+import { makeHistory } from './history.js?v=122';
+import { makeBgVideo } from './ytbg.js?v=122';
+import { makeOpening } from './opening.js?v=122';
+import { makeHero } from './hero.js?v=122';
 
 const $  = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -78,7 +78,7 @@ function drop(sel) {
 async function storyMap() {
   const host = $('#story-map-canvas');
   if (!host) return;
-  const { makeStoryMap } = await import('./storymap.js?v=120');
+  const { makeStoryMap } = await import('./storymap.js?v=122');
   const map = await makeStoryMap(host, { caption: $('#story-caption') });
   $$('[data-fish="n"]').forEach(x => { x.textContent = '961'; });
 
@@ -127,35 +127,36 @@ async function explore(map) {
   cards.forEach(card => exploreCard(map, card, list));
 }
 function exploreCard(map, card, list) {
-  const sel = $('select', card), key = +card.dataset.key;
-  const blank = el('option', { value: '', disabled: '', selected: '' }, '…');
+  const key = +card.dataset.key;
   // the type the story turns to is in the accent, in its usual place
-  sel.append(blank, ...list.map(c => el('option', { value: String(c.i), class: c.i === key ? 'key' : '' }, c.en)));
+  const picker = makePicker($('.pick', card), list.map(c => ({ value: c.i, label: c.en })),
+    { key, onChange: i => choose(i) });
   const done = () => card.classList.contains('is-done');
   let picks = 0, timer = 0;
   const nudge = () => { if (!card.classList.contains('is-done')) card.classList.add('is-nudging'); };
-  const choose = i => {
-    sel.value = String(i);
+  function choose(i) {
+    picker.set(i);
     map.setPick(i, '');
     if (i === key) {
       // the pick the story wants: on to the cards about it
       card.classList.remove('is-nudging');
       card.classList.add('is-done');
       // a held stop keeps the pick: the line stays, locked, through its chapter
-      if (card.dataset.lock) sel.disabled = true;
+      if (card.dataset.lock) picker.disable();
       const next = $(card.dataset.next);
       if (next) setTimeout(() => next.scrollIntoView({ behavior: 'smooth', block: 'center' }), 1100);
       return;
     }
     if (++picks >= 2) nudge();
-  };
-  sel.addEventListener('change', () => choose(+sel.value));
+  }
   if (card.dataset.lock) holdPage(card, done);
   $('.nudge-key', card).addEventListener('click', () => choose(key));
-  // a reader who looks but does not pick is pointed there too
+  // a reader who looks but does not pick is pointed there too; after the
+  // first stop they know how it works, so the pointer is there from the start
+  const wait = card.dataset.nudge === 'now' ? 0 : 9000;
   new IntersectionObserver(es => es.forEach(e => {
-    if (e.isIntersecting && !timer) timer = setTimeout(nudge, 9000);
-  }), { rootMargin: '-40% 0px -40% 0px' }).observe(card);
+    if (e.isIntersecting && !timer) timer = setTimeout(nudge, wait);
+  }), { threshold: 0.5 }).observe(card);
 }
 
 /**
@@ -187,7 +188,7 @@ function holdPage(card, released) {
   addEventListener('touchstart', e => { y0 = e.touches[0].clientY; }, { passive: true });
   addEventListener('touchmove', e => { if (e.touches[0].clientY < y0 && held()) e.preventDefault(); }, { passive: false });
   addEventListener('keydown', e => {
-    if (e.target.closest && e.target.closest('select, input, textarea')) return;
+    if (e.target.closest && e.target.closest('select, input, textarea, .pick, button')) return;
     if (['ArrowDown', 'PageDown', 'End', ' '].includes(e.key) && held()) e.preventDefault();
   });
 }
@@ -200,7 +201,7 @@ function holdPage(card, released) {
 async function cityStage() {
   const sec = $('#city');
   if (!sec) return;
-  const { makePoints } = await import('./points.js?v=120');
+  const { makePoints } = await import('./points.js?v=122');
   const [map, chart] = await Promise.all([
     makePoints($('#raw-map'), { ratio: 0.74, onCount: (k, n) => {
       $('.drop-count b', sec).textContent = fmt(k);
@@ -214,7 +215,7 @@ async function cityStage() {
   const stage = $('.beats-stage', sec);
   const pin = () => stage.classList.toggle('is-pinned', sec.getBoundingClientRect().top <= 1);
   addEventListener('scroll', pin, { passive: true }); pin();
-  const { makeCompare } = await import('./compare.js?v=120');
+  const { makeCompare } = await import('./compare.js?v=122');
   const compare = makeCompare($('#compare-chart'));
   const layers = $$('.beats-layer', sec);
   const show = (which, draw = 0, drop = false) => {

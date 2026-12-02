@@ -3,7 +3,7 @@
    one scale. Shading is a share of each neighbourhood's restaurants, on
    a single sequential hue.
    ============================================================ */
-import { C, tip, fmt, el, responsive, tableView } from './core.js?v=120';
+import { C, tip, fmt, el, responsive, tableView, makePicker } from './core.js?v=122';
 
 const RAMP = ['paper-2', 'lq-hi-1', 'lq-hi-2', 'lq-hi-3', 'lq-hi-4'];
 
@@ -130,20 +130,16 @@ export async function makeCuisine(hosts) {
   }
 
   /* ---- the title carries the control ----------------------------------- */
+  let typePicker = null;
   function renderNote() {
     note.innerHTML = '';
     const t = el('span', { class: 'fig-title' }, 'Proportion of restaurants that are ');
     const pick = el('span', { class: 'pick' });
-    const sel = el('select', { 'aria-label': 'Restaurant type' });
-    cuisines.slice().sort((a, b) => a.en.localeCompare(b.en)).forEach(c => {
-      const o = el('option', { value: String(c.i) }, c.en);
-      if (c === cur) o.selected = true;
-      sel.append(o);
-    });
-    sel.onchange = () => select(cuisines[+sel.value]);
-    pick.append(sel);
     t.append(pick);
     note.append(t);
+    typePicker = makePicker(pick,
+      cuisines.slice().sort((a, b) => a.en.localeCompare(b.en)).map(c => ({ value: c.i, label: c.en })),
+      { value: cur.i, onChange: i => select(cuisines[i]) });
   }
 
   function select(c) {
@@ -151,8 +147,7 @@ export async function makeCuisine(hosts) {
     drawMap(bigSvg, BW, BH, cur, { labels: true, interactive: true });
     renderScale();
     // keep the picker's own value, but refresh nothing else in the title
-    const sel = note.querySelector('select');
-    if (sel) sel.value = String(c.i);
+    if (typePicker) typePicker.set(c.i);
   }
 
   /* ---- scale ----------------------------------------------------------- */
