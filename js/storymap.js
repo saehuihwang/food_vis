@@ -12,7 +12,7 @@
    Drawn on canvas so a zoom across ten thousand streets stays smooth;
    the labels sit in an SVG on top so text never scales.
    ============================================================ */
-import { C } from './core.js?v=108';
+import { C } from './core.js?v=109';
 
 const JANGCHUNG = '11140580';
 const CHINESE = '중국식';
@@ -23,7 +23,11 @@ const CHINESE = '중국식';
 // and lose their bearings among unfamiliar neighbourhood shapes up close.
 const SCENES = {
   seoul:      { box: 'seoul', layers: ['allDots'], title: '' },
-  daerim:     { box: 'seoul', layers: ['pickDaerim'], title: '' },
+  chinese:    { box: 'seoul', layers: ['chinese'],
+                title: 'Proportion of restaurants that are Chinese', legend: 'chinese' },
+  chineseDaerim: { box: 'seoul', layers: ['chinese', 'daerimEdge', 'chineseTop'],
+                title: 'Proportion of restaurants that are Chinese', legend: 'chinese' },
+  daerim:     { box: 'seoul', layers: ['chineseDim', 'daerimEdge', 'pickDaerim'], title: '' },
   bus:        { box: 'seoul', layers: ['bus', 'busLabels'], title: '' },
   daerimCity: { box: 'seoul', layers: ['chinese', 'chineseTop'],
                 title: 'Proportion of restaurants that are Chinese', legend: 'chinese' },
@@ -179,6 +183,9 @@ export async function makeStoryMap(host, opts = {}) {
     // at city scale the leading three are neighbours and their names pile up,
     // so the cluster is named once, at the highest of them
     L.chineseTop = r.top.length ? [{ ...r.top[0], id: 'cn-daerim', t: 'Daerim-dong' }] : [];
+    // Daerim 1, 2 and 3-dong, outlined together
+    const dr = geo.features.filter(f => /^Daerim\d-dong$/.test(f.properties.en));
+    if (dr.length) L.daerimEdge = path2d({ type: 'FeatureCollection', features: dr });
 
     // 'other foreign' (the register's type for Indian, Thai and the like):
     // the leaders are Itaewon and its neighbours, so the cluster is named once
@@ -340,8 +347,10 @@ export async function makeStoryMap(host, opts = {}) {
     ctx.fillStyle = C['paper-2']; ctx.fill(L.dongs);
     if (L.water) { ctx.fillStyle = C.water; ctx.fill(L.water); }
     for (const key of ['chinese', 'foreign', 'fishShare']) {
-      if (!L[key] || !(alpha[key] > 0)) continue;
-      ctx.globalAlpha = alpha[key];
+      // the Chinese map stays on faintly behind the Daerim heading
+      const a = key === 'chinese' ? Math.max(alpha.chinese || 0, 0.35 * (alpha.chineseDim || 0)) : alpha[key];
+      if (!L[key] || !(a > 0)) continue;
+      ctx.globalAlpha = a;
       L[key].forEach(b => { ctx.fillStyle = b.fill; ctx.fill(b.p); });
       ctx.globalAlpha = 1;
     }
@@ -349,6 +358,11 @@ export async function makeStoryMap(host, opts = {}) {
     ctx.lineWidth = px(0.7); ctx.stroke(L.dongs);
     if (L.trunk) { ctx.lineWidth = px(1.4); ctx.stroke(L.trunk); }
     if (L.motorway) { ctx.lineWidth = px(2.2); ctx.stroke(L.motorway); }
+    if (L.daerimEdge && alpha.daerimEdge > 0) {
+      ctx.globalAlpha = alpha.daerimEdge;
+      ctx.strokeStyle = C.ink; ctx.lineWidth = px(1.6); ctx.stroke(L.daerimEdge);
+      ctx.globalAlpha = 1;
+    }
 
     // close-up street maps, only once the camera is near enough to read them
     // street detail comes in from about neighbourhood scale
