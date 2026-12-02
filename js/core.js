@@ -1,0 +1,144 @@
+/* Shared state, scales and small helpers. */
+
+export const S = {        // loaded data
+  city: null, cats: null, dongs: null, geo: null,
+  byCode: new Map(), byKo: new Map(), catByKo: new Map(),
+};
+
+/* --- selection bus: the map, swarm and fingerprint all listen ----------- */
+const listeners = new Set();
+export const bus = {
+  state: { cat: null, dong: null, compare: null, mapMode: 'lq' },
+  set(patch) {
+    Object.assign(bus.state, patch);
+    listeners.forEach(fn => fn(bus.state));
+  },
+  on(fn) { listeners.add(fn); return () => listeners.delete(fn); },
+};
+
+/* --- loading ------------------------------------------------------------ */
+export async function load() {
+  const [d, g] = await Promise.all([
+    fetch('data/seoul.json').then(r => r.json()),
+    fetch('data/seoul_dongs.geojson').then(r => r.json()),
+  ]);
+  S.city = d.city; S.cats = d.cats; S.dongs = d.dongs; S.geo = g; S.series = d.series || [];
+  d.dongs.forEach(x => { S.byCode.set(x.code, x); S.byKo.set(x.ko, x); });
+  d.cats.forEach((c, i) => { c.i = i; S.catByKo.set(c.ko, c); });
+  // index each dong's values by category for O(1) lookup
+  d.dongs.forEach(x => {
+    x.byCat = new Map();
+    x.v.forEach(([ci, n, lq, chg]) => x.byCat.set(ci, { n, lq, chg }));
+    x.top = x.v.filter(v => v[1] >= 10);
+  });
+  return S;
+}
+
+/* --- lookups ------------------------------------------------------------ */
+export const lq   = (dong, ci) => (dong.byCat.get(ci) || { lq: 0 }).lq;
+export const cnt  = (dong, ci) => (dong.byCat.get(ci) || { n: 0 }).n;
+export const cell = (dong, ci) => dong.byCat.get(ci) || null;
+
+/** The dong's signature trade: highest LQ among trades with real presence. */
+export function signature(dong, minN = 10) {
+  const v = dong.v.find(x => x[1] >= minN);
+  return v ? { cat: S.cats[v[0]], n: v[1], lq: v[2], chg: v[3] } : null;
+}
+
+/** Dongs ranked by LQ for one category. */
+export function ranking(ci, minN = 5) {
+  return S.dongs
+    .filter(d => cnt(d, ci) >= minN)
+    .sort((a, b) => lq(b, ci) - lq(a, ci));
+}
+
+/* --- formatting --------------------------------------------------------- */
+export const fmt  = n => d3.format(',.0f')(n);
+export const fmt1 = n => d3.format(',.1f')(n);
+export const pct  = n => d3.format('+.1f')(n) + '%';
+export const lqTxt = v => v >= 10 ? d3.format('.0f')(v) + '×'
+                        : v >= 1  ? d3.format('.1f')(v) + '×'
+                        : d3.format('.2f')(v) + '×';
+
+/* --- colour ------------------------------------------------------------- */
+const css = v => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+export const C = {};
+export function readTokens() {
+  ['paper','paper-2','rule','ink','ink-2','muted','accent','accent-2',
+   'accent-wash','accent-2-wash','water','land-out',
+   'lq-lo-3','lq-lo-2','lq-lo-1','lq-mid','lq-hi-1','lq-hi-2','lq-hi-3','lq-hi-4']
+    .forEach(k => {
+      const v = css('--' + k);
+      if (!v) console.warn('missing colour token --' + k);
+      C[k] = v || '#cccccc';
+    });
+  if (typeof window !== 'undefined') window.__TOKENS__ = C;  // dev aid
+}
+
+/** Diverging LQ scale, neutral at 1, log-spaced. One hue each side + grey mid. */
+export function lqColor(v) {
+  if (!v || v <= 0) return C['paper-2'];
+  const stops = [
+    [0.20, C['lq-lo-3']], [0.45, C['lq-lo-2']], [0.75, C['lq-lo-1']],
+    [1.00, C['lq-mid']],
+    [2.00, C['lq-hi-1']], [5.00, C['lq-hi-2']], [15.0, C['lq-hi-3']], [60.0, C['lq-hi-4']],
+  ];
+  if (v <= stops[0][0]) return stops[0][1];
+  if (v >= stops[stops.length - 1][0]) return stops[stops.length - 1][1];
+  for (let i = 1; i < stops.length; i++) {
+    if (v <= stops[i][0]) {
+      const t = (Math.log(v) - Math.log(stops[i-1][0])) /
+                (Math.log(stops[i][0]) - Math.log(stops[i-1][0]));
+      return d3.interpolateLab(stops[i-1][1], stops[i][1])(t);
+    }
+  }
+  return C['lq-mid'];
+}
+
+/* --- tooltip ------------------------------------------------------------ */
+let tipEl;
+export const tip = {
+  show(html, ev) {
+    if (!tipEl) { tipEl = document.createElement('div'); tipEl.className = 'tip'; document.body.appendChild(tipEl); }
+    tipEl.innerHTML = html;
+    tipEl.classList.add('on');
+    const pad = 10, w = tipEl.offsetWidth, h = tipEl.offsetHeight;
+    let x = ev.clientX, y = ev.clientY;
+    x = Math.max(w / 2 + pad, Math.min(window.innerWidth - w / 2 - pad, x));
+    if (y - h - pad < 0) { tipEl.style.transform = 'translate(-50%, 24px)'; }
+    else { tipEl.style.transform = 'translate(-50%, -115%)'; }
+    tipEl.style.left = x + 'px';
+    tipEl.style.top = y + 'px';
+  },
+  hide() { if (tipEl) tipEl.classList.remove('on'); },
+};
+
+/* --- misc --------------------------------------------------------------- */
+export function el(tag, attrs = {}, html) {
+  const n = document.createElement(tag);
+  for (const k in attrs) n.setAttribute(k, attrs[k]);
+  if (html != null) n.innerHTML = html;
+  return n;
+}
+
+/** Measure a container and keep a chart in sync with it. */
+export function responsive(node, draw) {
+  let w = -1;
+  const measure = () => Math.round(node.getBoundingClientRect().width || node.clientWidth);
+  const run = () => {
+    const nw = measure();
+    if (nw < 2) { requestAnimationFrame(run); return; }   // not laid out yet
+    if (w >= 0 && Math.abs(nw - w) < 2) return;
+    w = nw; draw(w);
+  };
+  run();
+  new ResizeObserver(run).observe(node);
+  return run;
+}
+
+/**
+ * Kept so the charts that call it need no change: the hidden data tables came
+ * along whenever the page text was copied, so they are no longer built.
+ * Each chart still carries a description in its aria-label.
+ */
+export function tableView() {}

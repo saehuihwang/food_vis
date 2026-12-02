@@ -1,0 +1,722 @@
+/* ============================================================
+   One Street, One Trade — Seoul's specialist districts
+   Design system
+   ============================================================ */
+
+:root {
+  /* surfaces & ink */
+  --paper:      #FBFAF6;
+  --paper-2:    #F3F1E9;
+  --rule:       #DCD8CB;
+  --ink:        #17150F;
+  --ink-2:      #444034;
+  --ink-3:      #78736410;
+  --muted:      #7A7464;
+
+  /* the two accents of the Galaktioni reference: a cerulean blue for the
+     data, a soft mustard for highlighting. Blue carries every mark and every
+     shaded map; yellow is the highlighter, never a data colour. */
+  --accent:     #2A87BD;  /* cerulean — restaurants, lines, the share maps */
+  --accent-2:   #E9BF5C;  /* mustard  — the highlighter                    */
+  --accent-wash:#E3EFF5;
+  --accent-2-wash:#F7EBC9;
+  --water:      #E2E4E0;  /* the Han: a neutral grey, so it never reads as data */
+  --land-out:   #E9E5D9;  /* land beyond the city line */
+
+  /* diverging ramp, kept for the explorer's comparison colours */
+  --lq-lo-3:    #8C6A12;
+  --lq-lo-2:    #C49A35;
+  --lq-lo-1:    #E6CF97;
+  --lq-mid:     #E9E5DC;
+  /* the single-hue scale every shaded map uses: paper to deep blue */
+  --lq-hi-1:    #CFE4EE;
+  --lq-hi-2:    #8EC2DD;
+  --lq-hi-3:    #3F97C7;
+  --lq-hi-4:    #1F5F8B;
+
+  --serif:  "Newsreader", "Noto Serif KR", Georgia, "Times New Roman", serif;
+  --display:"Libre Franklin", "Helvetica Neue", Arial, sans-serif;
+  --sans:   "Libre Franklin", -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
+
+  --measure: 34rem;
+  --gut: clamp(1.25rem, 5vw, 4rem);
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; }
+
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--serif);
+  font-size: clamp(1.0625rem, 0.55vw + 0.95rem, 1.1875rem);
+  line-height: 1.62;
+  font-variant-numeric: oldstyle-nums proportional-nums;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ---------- typography -------------------------------------------------- */
+
+h1, h2, h3 { font-family: var(--display); font-weight: 800; line-height: 1.05; margin: 0; }
+
+h1 {
+  font-size: clamp(3rem, 11vw, 8.5rem);
+  letter-spacing: -0.035em;
+  text-wrap: balance;
+}
+h2 {
+  font-size: clamp(1.9rem, 4.2vw, 3.1rem);
+  letter-spacing: -0.028em;
+  text-wrap: balance;
+}
+h3 { font-size: 1.3rem; letter-spacing: -0.01em; }
+
+p { margin: 0 0 1.15em; }
+p + p { text-indent: 0; }
+
+a { color: var(--ink); text-decoration-color: var(--accent); text-underline-offset: 0.18em; text-decoration-thickness: 1px; }
+a:hover { color: var(--accent); }
+
+em { font-style: italic; }
+strong { font-weight: 650; }
+
+.ko {
+  font-family: "Noto Serif KR", var(--serif);
+  font-weight: 500;
+  font-feature-settings: normal;
+}
+
+.kicker,
+.label {
+  font-family: var(--sans);
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  color: var(--muted);
+  font-variant-numeric: lining-nums tabular-nums;
+}
+
+.drop::first-letter {
+  float: left;
+  font-family: var(--display);
+  font-size: 4.1em;
+  line-height: 0.78;
+  padding: 0.06em 0.08em 0 0;
+  color: var(--accent);
+}
+
+/* a number set in the accent, used inline in prose */
+.fig { font-family: var(--display); color: var(--accent); font-weight: 600; white-space: nowrap; }
+
+/* ---------- layout ------------------------------------------------------ */
+
+.wrap { max-width: 78rem; margin: 0 auto; padding: 0 var(--gut); }
+.col  { max-width: var(--measure); }
+.col-wide { max-width: 50rem; }
+
+section { position: relative; }
+
+.rule { border: 0; border-top: 1px solid var(--rule); margin: 0; }
+
+/* ---------- hero -------------------------------------------------------- */
+
+#hero {
+  min-height: 100svh;
+  display: grid;
+  grid-template-rows: 1fr auto 1fr;
+  padding: 0 var(--gut);
+  max-width: 78rem;
+  margin: 0 auto;
+}
+#hero .hero-mid { align-self: center; }
+#hero h1 { margin-bottom: 0.3em; }
+#hero .deck {
+  font-size: clamp(1.15rem, 1.6vw, 1.5rem);
+  max-width: 32rem;
+  color: var(--ink-2);
+  line-height: 1.45;
+}
+#hero .byline { align-self: end; padding-bottom: 2.5rem; display: flex; gap: 2.5rem; flex-wrap: wrap; align-items: baseline; }
+
+.hero-mark { margin-bottom: 2rem; }
+
+/* the opening menu: ten dishes drawn by hand, and where each is found */
+#hero h1 { font-size: clamp(2.8rem, 7vw, 5.6rem); }
+.menu {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 2.2rem 2rem;
+  margin-top: clamp(2rem, 5vh, 3.5rem);
+}
+.dish { margin: 0; text-align: center; }
+.dish svg { display: block; width: 100%; max-width: 150px; margin: 0 auto; overflow: visible; }
+.dish .art { fill: none; stroke: var(--ink); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.dish .dab { fill: var(--accent-2); opacity: 0.4; }
+.dish figcaption { display: flex; flex-direction: column; align-items: center; gap: 0.1rem; margin-top: 0.3rem; }
+.dish-ko { font-family: "Nanum Pen Script", var(--display); font-size: 2.1rem; line-height: 1; color: var(--ink); }
+.dish-place { font-family: var(--display); font-size: 0.82rem; color: var(--ink-2); letter-spacing: 0.01em; }
+
+/* each drawing inks on, one after another; the dab and the paper fills
+   come in as the lines finish, so nothing shows before its outline */
+@media (prefers-reduced-motion: no-preference) {
+  .dish .art > * { stroke-dasharray: 1 1; stroke-dashoffset: 1; fill-opacity: 0;
+    transition: stroke-dashoffset 1.3s cubic-bezier(.45,.05,.35,1) calc(var(--i) * 0.13s),
+                fill-opacity 0.4s ease calc(var(--i) * 0.13s + 0.7s); }
+  .dish .dab { opacity: 0; transition: opacity 0.6s ease calc(var(--i) * 0.13s + 0.6s); }
+  .dish figcaption { opacity: 0; transform: translateY(4px);
+    transition: opacity 0.5s ease calc(var(--i) * 0.13s + 0.5s), transform 0.5s ease calc(var(--i) * 0.13s + 0.5s); }
+  .menu.is-drawn .art > * { stroke-dashoffset: 0; fill-opacity: 1; }
+  .menu.is-drawn .dab { opacity: 0.4; }
+  .menu.is-drawn figcaption { opacity: 1; transform: none; }
+}
+@media (max-width: 760px) {
+  .menu { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.8rem 1rem; }
+}
+
+.scroll-cue {
+  font-family: var(--sans); font-size: 0.6875rem; letter-spacing: 0.01em; color: var(--muted);
+  display: flex; align-items: center; gap: 0.6rem;
+}
+.scroll-cue::after {
+  content: ""; width: 2.5rem; height: 1px; background: var(--rule);
+  animation: cue 2.4s ease-in-out infinite;
+}
+@keyframes cue { 0%,100% { transform: scaleX(0.4); transform-origin: left; } 50% { transform: scaleX(1); transform-origin: left; } }
+
+/* ---------- opening full-screen statements ------------------------------ */
+
+/* Each statement is a scroll track with its line pinned to the middle of the
+   screen, so the reader lands on one line at a time and it holds while they
+   read, rather than drifting past. */
+.statement {
+  min-height: 215svh;
+  padding: 0 var(--gut);
+}
+/* the line is centred by being a full-height sticky box, not by a transform:
+   a transform would lift it out of its own section and over the one above */
+.statement > p {
+  position: sticky;
+  top: 0;
+  min-height: 100svh;
+  display: grid;
+  place-content: center;
+}
+.statement > .media-bg {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  margin-bottom: -100svh;
+}
+.statement p {
+  font-family: var(--display);
+  font-size: clamp(1.6rem, 3.6vw, 2.75rem);
+  line-height: 1.22;
+  letter-spacing: -0.018em;
+  max-width: 24ch;
+  text-align: center;
+  /* the bottom margin releases the pin early, so one line has left the middle
+     of the screen before the next arrives there */
+  margin: 0 auto 55svh;
+  text-wrap: balance;
+}
+.statement .small { font-family: var(--serif); font-weight: 400; font-size: clamp(1.45rem, 2.6vw, 1.9rem); letter-spacing: -0.005em; max-width: 30ch; line-height: 1.45; color: var(--ink-2); }
+
+/* ---------- prose blocks ------------------------------------------------ */
+
+.prose { padding: clamp(3.5rem, 9vw, 8rem) 0; }
+.prose h2 { margin-bottom: 1.2rem; }
+.prose .col { margin-left: 0; }
+
+.note {
+  border-left: 2px solid var(--accent-2);
+  padding: 0.1rem 0 0.1rem 1.1rem;
+  margin: 2rem 0;
+  font-size: 0.95rem;
+  color: var(--ink-2);
+}
+
+/* ---------- figures / placeholders -------------------------------------- */
+
+.ph {
+  background: var(--paper-2);
+  border: 1px solid var(--rule);
+  display: grid; place-items: center;
+  color: var(--muted);
+  font-family: var(--sans); font-size: 0.65rem; letter-spacing: 0.01em;
+  text-align: center; padding: 1rem;
+  position: relative;
+}
+.ph::after {
+  content: ""; position: absolute; inset: 0;
+  background: repeating-linear-gradient(45deg, transparent 0 7px, rgba(120,115,100,0.055) 7px 8px);
+  pointer-events: none;
+}
+.ph-portrait { aspect-ratio: 3 / 4; }
+.ph-land { aspect-ratio: 4 / 3; }
+.ph-wide { aspect-ratio: 16 / 9; }
+
+figure { margin: 0; }
+figcaption {
+  font-size: 0.85rem; color: var(--muted); margin-top: 0.6rem; line-height: 1.45;
+  max-width: 28rem;
+}
+
+/* ---------- scrollytelling --------------------------------------------- */
+
+.scrolly { position: relative; }
+
+.scrolly-graphic {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  display: grid;
+  place-items: center;
+  z-index: 0;
+}
+
+.scrolly-steps { position: relative; z-index: 1; pointer-events: none; }
+
+.step {
+  min-height: 95svh;
+  display: flex;
+  align-items: center;
+  padding: 4rem 0;
+}
+.step .card {
+  pointer-events: auto;
+  background: rgba(251,250,246,0.93);
+  backdrop-filter: blur(7px);
+  -webkit-backdrop-filter: blur(7px);
+  border: 1px solid var(--rule);
+  padding: clamp(1.25rem, 2.4vw, 2rem);
+  max-width: 27rem;
+  box-shadow: 0 1px 0 rgba(23,21,15,0.04), 0 14px 34px -22px rgba(23,21,15,0.3);
+}
+.step .card h3 { margin-bottom: 0.15rem; }
+.step .card .sub { font-size: 0.9rem; color: var(--muted); margin-bottom: 1rem; }
+.step .card p:last-child { margin-bottom: 0; }
+.step .card p { font-size: 1rem; }
+
+/* graphic column sits right, steps left */
+.scrolly.right .step { justify-content: flex-start; }
+
+/* ---------- tour graphic ------------------------------------------------ */
+
+.tour-inner {
+  width: 100%;
+  max-width: 78rem;
+  margin: 0 auto;
+  padding: 0 var(--gut);
+  display: grid;
+  grid-template-columns: minmax(0, 27rem) minmax(0, 1fr);
+  gap: var(--gut);
+  align-items: center;
+}
+#tour-graphic {
+  grid-column: 2;
+  position: relative;
+  display: grid;
+  justify-items: center;
+}
+.tour-fp { width: 100%; display: grid; justify-items: center; }
+.tour-map {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 10.5rem;
+  z-index: 2;
+  background: var(--paper);
+  border: 1px solid var(--rule);
+  padding: 0.4rem;
+  box-shadow: 0 10px 24px -20px rgba(23,21,15,0.5);
+}
+#tour-legend { grid-column: 2; justify-self: center; margin-top: 0.75rem; }
+
+@media (max-width: 1150px) {
+  .tour-inner { grid-template-columns: minmax(0, 23rem) minmax(0, 1fr); }
+  .tour-map { width: 10rem; right: -0.5rem; }
+}
+@media (max-width: 900px) {
+  .tour-inner { grid-template-columns: 1fr; padding-top: 0.5rem; }
+  #tour-graphic, #tour-legend { grid-column: 1; }
+  .tour-map { display: none; }   /* a locator map is unreadable at phone size */
+  #tour-legend { font-size: 0.6rem; margin-top: 0.25rem; }
+}
+
+/* ---------- utility ------------------------------------------------------ */
+
+.sr-only {
+  position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+  overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+}
+.jump-inline { text-decoration: underline; text-decoration-color: var(--accent); cursor: pointer; }
+.reveal { opacity: 0; transform: translateY(14px); transition: opacity .7s ease, transform .7s ease; }
+.reveal.in { opacity: 1; transform: none; }
+body:not(.ready) .scroll-cue { opacity: 0; }
+
+/* ---------- stat row ---------------------------------------------------- */
+
+.stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr)); gap: 1px; background: var(--rule); border: 1px solid var(--rule); margin: 2.5rem 0; }
+.stat { background: var(--paper); padding: 1.1rem 1.2rem; }
+.stat .v { font-family: var(--display); font-size: clamp(1.7rem,3vw,2.3rem); line-height: 1; letter-spacing: -0.02em; }
+.stat .k { font-family: var(--sans); font-size: 0.65rem; letter-spacing: 0.01em; color: var(--muted); margin-top: 0.5rem; line-height: 1.35; }
+.stat.accent .v { color: var(--accent); }
+
+/* ---------- charts ------------------------------------------------------ */
+
+.chart-block { padding: clamp(2.5rem, 6vw, 5rem) 0; }
+.chart-head { max-width: 42rem; margin-bottom: 1.75rem; }
+.chart-head h2 { margin-bottom: 0.7rem; }
+.chart-head p { color: var(--ink-2); margin-bottom: 0; }
+
+.chart-frame { border-top: 1px solid var(--ink); padding-top: 1rem; }
+
+.controls {
+  display: flex; flex-wrap: wrap; gap: 0.6rem 1.1rem; align-items: center;
+  margin-bottom: 1.1rem;
+}
+.controls .label { margin-right: -0.5rem; }
+
+.seg { display: inline-flex; border: 1px solid var(--rule); background: var(--paper); }
+.seg button {
+  font-family: var(--sans); font-size: 0.75rem; letter-spacing: 0.04em;
+  padding: 0.42rem 0.8rem; border: 0; background: transparent; color: var(--ink-2);
+  cursor: pointer; border-right: 1px solid var(--rule);
+}
+.seg button:last-child { border-right: 0; }
+.seg button[aria-pressed="true"] { background: var(--ink); color: var(--paper); }
+.seg button:hover:not([aria-pressed="true"]) { background: var(--paper-2); }
+
+select, input[type="search"] {
+  font-family: var(--sans); font-size: 0.8rem; color: var(--ink);
+  background: var(--paper); border: 1px solid var(--rule);
+  padding: 0.42rem 0.6rem; max-width: 18rem;
+}
+select:focus-visible, input:focus-visible, button:focus-visible, [tabindex]:focus-visible {
+  outline: 2px solid var(--accent); outline-offset: 1px;
+}
+
+.legend { display: flex; flex-wrap: wrap; gap: 0.35rem 1.1rem; align-items: center; margin-top: 0.9rem; }
+.legend-item { display: inline-flex; align-items: center; gap: 0.4rem; font-family: var(--sans); font-size: 0.72rem; color: var(--ink-2); }
+.legend-swatch { width: 11px; height: 11px; border: 1px solid rgba(23,21,15,0.25); }
+
+/* stepped colour scale: swatches with the value at each break under them */
+.scale { display: flex; align-items: flex-start; font-family: var(--sans); font-size: 0.78rem;
+  color: var(--muted); font-variant-numeric: tabular-nums; margin: 0.1rem 0 0.9rem; }
+.scale-step { display: flex; flex-direction: column; }
+.scale-step i { display: block; width: 2.4rem; height: 10px; border-right: 1px solid var(--paper); }
+.scale-step:last-of-type i { border-right: 0; }
+.scale-step em { font-style: normal; margin-top: 0.25rem; }
+.scale-end { margin-top: 10px; padding-top: 0.25rem; margin-left: 0.3rem; }
+
+/* every chart clips to its own box: a zoomed map must never paint over the
+   text around it */
+svg { display: block; max-width: 100%; overflow: hidden; }
+svg text { font-family: var(--sans); fill: var(--ink-2); }
+
+.axis-label { font-size: 0.68rem; letter-spacing: 0.01em; fill: var(--muted); }
+.tick-text { font-size: 0.84rem; fill: var(--muted); font-variant-numeric: tabular-nums; }
+.grid line { stroke: var(--rule); stroke-width: 1; }
+.axis-line { stroke: var(--ink); stroke-width: 1; }
+
+.annot { font-size: 0.92rem; fill: var(--ink-2); }
+.annot-lead { stroke: var(--ink-2); stroke-width: 1; fill: none; }
+
+/* tooltip */
+.tip {
+  position: fixed; z-index: 90; pointer-events: none;
+  background: var(--ink); color: var(--paper);
+  font-family: var(--sans); font-size: 0.88rem; line-height: 1.45;
+  padding: 0.5rem 0.65rem; max-width: 17rem;
+  opacity: 0; transform: translate(-50%, -115%); transition: opacity 0.1s;
+}
+.tip.on { opacity: 1; }
+.tip b { font-weight: 600; }
+.tip .t-ko { opacity: 0.6; }
+.tip .t-row { display: flex; justify-content: space-between; gap: 1rem; }
+.tip .t-row span:last-child { font-variant-numeric: tabular-nums; }
+
+[hidden] { display: none !important; }
+
+/* ---------- explorer ---------------------------------------------------- */
+
+#explore { background: var(--paper); }
+.explore-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+  gap: clamp(1.5rem, 3vw, 3rem);
+  align-items: start;
+}
+.explore-panel { border-top: 1px solid var(--ink); padding-top: 1rem; }
+
+.rank-list { list-style: none; margin: 0; padding: 0; }
+.rank-list li {
+  display: grid; grid-template-columns: 1.4rem 1fr auto; gap: 0.5rem;
+  align-items: baseline; padding: 0.3rem 0; border-bottom: 1px solid var(--rule);
+  font-size: 0.92rem; cursor: pointer;
+}
+.rank-list li:hover { background: var(--accent-wash); }
+.rank-list li .r { font-family: var(--sans); font-size: 0.7rem; color: var(--muted); }
+.rank-list li .v { font-family: var(--sans); font-variant-numeric: tabular-nums; color: var(--accent); font-weight: 600; font-size: 0.8rem; }
+
+/* ---------- footer ------------------------------------------------------ */
+
+footer { padding: 5rem 0 7rem; border-top: 1px solid var(--ink); margin-top: 5rem; }
+footer .cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr)); gap: 2.5rem; }
+footer p, footer li { font-size: 0.88rem; color: var(--ink-2); }
+footer ul { padding-left: 1.1rem; margin: 0; }
+footer li { margin-bottom: 0.35rem; }
+
+/* ---------- responsive -------------------------------------------------- */
+
+@media (max-width: 900px) {
+  .explore-grid { grid-template-columns: 1fr; }
+
+  /* the wheel pins to the top half; each card is a panel in the bottom half,
+     so the two never cover each other */
+  .scrolly-graphic {
+    height: 47svh;
+    top: 0;
+    background: var(--paper);
+    border-bottom: 1px solid var(--rule);
+    align-items: center;
+  }
+  /* the pinned wheel sits ON TOP; the cards scroll up underneath it */
+  .scrolly-graphic { z-index: 3; }
+  .step {
+    min-height: 0;
+    padding: 0 0 38svh;
+    align-items: flex-start;
+  }
+  .step:first-child { padding-top: 1.5rem; }
+  .step .card {
+    max-width: none;
+    width: 100%;
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    background: var(--paper);
+  }
+  .step .card figure { display: none; }   /* photo lives in the flow, not the panel */
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+}
+
+/* print / forced colors: identity never by color alone */
+@media (forced-colors: active) {
+  .ph::after { display: none; }
+  .legend-swatch, .scale-step i { forced-color-adjust: none; }
+}
+
+/* compact photo slot inside a scrollytelling card */
+.ph-card { height: 7.5rem; }
+.step .card figure { margin-bottom: 1rem; }
+.step .card figcaption { font-size: 0.78rem; margin-top: 0.45rem; }
+
+/* ---------- jokbal section ---------------------------------------------- */
+
+.jokbal-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 20rem) minmax(0, 1fr);
+  gap: clamp(1.5rem, 4vw, 3.5rem);
+  align-items: start;
+  margin-bottom: 3rem;
+}
+.jokbal-map { position: sticky; top: 3rem; justify-self: center; }
+.jokbal-map #migration-map { display: grid; justify-items: center; }
+
+.jokbal-photo { margin: 0 0 3rem; max-width: 52rem; }
+.jokbal-photo img {
+  width: 100%; height: auto; display: block;
+  border: 1px solid var(--rule);
+  filter: saturate(0.82) contrast(1.03);
+}
+.jokbal-now h3 { margin: 0 0 0.8rem; }
+
+.embed-slot {
+  border: 1px dashed var(--rule);
+  background: var(--paper-2);
+  padding: 1.1rem 1.25rem;
+  margin: 2rem 0;
+}
+.embed-slot p:last-child { margin-bottom: 0; font-size: 0.92rem; color: var(--ink-2); }
+.embed-slot iframe { width: 100%; border: 0; display: block; }
+
+.photo-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 1.25rem; margin-top: 2rem; }
+
+@media (max-width: 820px) {
+  .jokbal-grid { grid-template-columns: 1fr; }
+  .jokbal-map { position: static; }
+  .photo-pair { grid-template-columns: 1fr; }
+}
+
+/* the migration map zooms, so it must clip to its own box */
+#migration-map svg { overflow: hidden; }
+
+/* ---------- alley explorer ---------------------------------------------- */
+
+.alley-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+  gap: clamp(1.25rem, 3vw, 2.5rem);
+  align-items: start;
+}
+#alley-map { width: 100%; }
+.seg-wrap { flex-wrap: wrap; max-width: 100%; }
+.seg-wrap button { border-bottom: 1px solid var(--rule); }
+.cat-list { list-style: none; margin: 0; padding: 0; }
+.cat-list li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0 0.75rem;
+  align-items: baseline;
+  padding: 0.3rem 0 0.35rem;
+  border-bottom: 1px solid var(--rule);
+  cursor: pointer;
+}
+.cat-list li:hover { background: var(--accent-wash); }
+.cat-list .lab {
+  font-size: 0.92rem;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: var(--ink-2);
+}
+.cat-list .v {
+  font-family: var(--sans); font-size: 0.78rem; font-variant-numeric: tabular-nums;
+  color: var(--muted);
+}
+.cat-list .bar { grid-column: 1 / -1; display: block; height: 4px; margin-top: 0.25rem; }
+.cat-list .bar i { display: block; height: 100%; background: var(--rule); }
+.cat-list li.is-dish .lab { color: var(--accent); font-weight: 600; }
+.cat-list li.is-dish .v { color: var(--accent); font-weight: 600; }
+.cat-list li.is-dish .bar i { background: var(--accent); }
+.cat-list li.is-hi .bar i { background: var(--accent-2); }
+.cat-list li.is-hi .lab { color: var(--ink); }
+@media (max-width: 820px) { .alley-grid { grid-template-columns: 1fr; } }
+
+/* ---------- cuisine geography ------------------------------------------- */
+
+#cuisine-map svg { width: 100%; height: auto; }
+
+/* full-bleed media behind an opening statement */
+.media-statement { position: relative; isolation: isolate; }
+.media-statement .media-bg { z-index: -1; display: grid; }
+.media-statement .media-bg .ph,
+.media-statement .media-bg img { width: 100%; height: 100%; object-fit: cover; border: 0; }
+
+/* a figure sitting in the reading flow, Pudding-style */
+.fig-inline {
+  margin: clamp(2rem, 4vw, 3.25rem) auto;
+  max-width: var(--measure);
+}
+.fig-inline.fig-wide { max-width: 50rem; }
+.fig-inline.fig-side { max-width: 26rem; }
+.fig-inline > div { width: 100%; }
+.fig-inline img { width: 100%; height: auto; display: block; border: 1px solid var(--rule); }
+.fig-inline figcaption {
+  margin-top: 0.7rem;
+  font-size: 0.88rem;
+  line-height: 1.5;
+  color: var(--ink-2);
+  max-width: none;
+  border-top: 1px solid var(--rule);
+  padding-top: 0.6rem;
+}
+.chapter .photo-pair { margin-top: 0; }
+
+/* ---------- place cards -------------------------------------------------- */
+
+/* One photograph at a time, full measure, scrolling past. The caption sits
+   under the image on a single line: kind, name, and where to find it. */
+.place-stack {
+  max-width: 54rem;
+  margin: clamp(2.5rem, 5vw, 4rem) auto 0;
+  display: grid;
+  gap: clamp(2.5rem, 6vw, 5rem);
+}
+.place-stack .ph { aspect-ratio: 3 / 2; }
+.place-stack img { width: 100%; aspect-ratio: 3 / 2; object-fit: cover; display: block; border: 0; }
+.place-stack figcaption {
+  margin-top: 0.75rem;
+  display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.3rem 1rem;
+  border: 0; padding: 0;
+}
+.place-stack .place-kind { flex: 0 0 100%; }
+.place-stack .place-name { font-size: 1.12rem; }
+.place-stack .place-link { margin-top: 0; margin-left: auto; }
+.place { margin: 0; }
+.place figcaption {
+  margin-top: 0.6rem; display: flex; flex-direction: column; gap: 0.15rem;
+  border: 0; padding: 0;
+}
+.place-kind {
+  font-family: var(--sans); font-size: 0.62rem; letter-spacing: 0.01em; color: var(--accent); font-weight: 600;
+}
+.place-name { font-size: 0.98rem; color: var(--ink); line-height: 1.3; }
+.place-link {
+  font-family: var(--sans); font-size: 0.76rem; color: var(--muted);
+  text-decoration: none; margin-top: 0.1rem;
+}
+.place-link:hover { color: var(--accent); text-decoration: underline; }
+
+/* figure titles: a line of label text above the chart, not a sentence */
+.fig-title {
+  display: block;
+  font-family: var(--sans);
+  font-size: 0.95rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: var(--ink);
+  margin-bottom: 0.5rem;
+}
+.fig-title .ko { font-weight: 500; color: var(--muted); }
+
+/* a select worn as a word in the title, rather than a control in a panel */
+.pick { position: relative; display: inline-block; }
+.pick select {
+  font: inherit; font-weight: 700; color: var(--accent);
+  background: none; border: 0; border-bottom: 1.5px solid var(--accent);
+  padding: 0 1.05rem 0.05rem 0.1rem; margin: 0; cursor: pointer;
+  -webkit-appearance: none; appearance: none; border-radius: 0;
+}
+.pick select:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.pick::after {
+  content: ""; position: absolute; right: 0.25rem; top: 50%;
+  width: 0.42em; height: 0.42em; margin-top: -0.3em;
+  border-right: 1.5px solid var(--accent); border-bottom: 1.5px solid var(--accent);
+  transform: rotate(45deg); pointer-events: none;
+}
+.fig-inline figcaption.cap-above {
+  margin-top: 0; margin-bottom: 0.8rem;
+  border-top: 0; border-bottom: 1px solid var(--rule); padding: 0 0 0.6rem;
+}
+
+.fig-sub {
+  display: block; font-size: 0.86rem; line-height: 1.5;
+  color: var(--ink-2); margin-bottom: 0.4rem;
+}
+
+/* a photograph the width of the window, no frame and no caption */
+.full-photo { margin: clamp(1.5rem, 4vw, 3rem) 0; }
+.full-photo img { display: block; width: 100%; height: min(88svh, 62vw);
+  object-fit: cover; }
+
+/* the line that turns from the city into the chapters: the same serif as the
+   lines before it, a size up, the second half in the accent colour */
+.statement p.turn {
+  font-family: var(--serif); font-weight: 400;
+  font-size: clamp(1.9rem, 3.6vw, 2.9rem); line-height: 1.22;
+  letter-spacing: -0.01em; max-width: 22ch; color: var(--ink);
+}
+.statement p.turn .hl { font-style: italic; }
+
+/* a highlighter stroke behind a phrase, as in the reference */
+.hl {
+  background: linear-gradient(transparent 52%, var(--accent-2) 52%, var(--accent-2) 92%, transparent 92%);
+  padding: 0 0.12em; color: var(--ink);
+}

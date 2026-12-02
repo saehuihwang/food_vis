@@ -1,0 +1,49 @@
+/* ============================================================
+   Two-column chapters.
+   Each figure is paired with the prose that introduces it (the
+   pairing is done in main.js), so a chapter uses the full width
+   instead of running as one narrow ribbon down the middle.
+   ============================================================ */
+
+@media (min-width: 1000px) {
+  .spread {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
+    gap: clamp(2rem, 4vw, 4rem);
+    align-items: start;
+    margin-bottom: clamp(2rem, 5vw, 4rem);
+  }
+
+  .spread .col,
+  .spread .col-wide {
+    max-width: none;
+    margin: 0;
+  }
+
+  .spread figure,
+  .spread .places {
+    margin: 0;
+    max-width: none;
+    position: sticky;
+    top: clamp(2rem, 6vh, 5rem);
+  }
+
+  /* beside text, a figure no longer needs its own narrow cap */
+  .spread .fig-inline.fig-side,
+  .spread .fig-inline.fig-wide { max-width: none; }
+
+  .chapter .col,
+  .chapter .col-wide { margin-left: 0; }
+
+  /* a chapter's opening block stays full width above the spreads */
+  .chapter .chapter-head { max-width: 46rem; }
+}
+
+/* the place-card grid is a figure in its own right, never pinned */
+.spread .places { position: static; }
+
+/* on narrow screens the spread collapses back to one column */
+@media (max-width: 999px) {
+  .spread { display: block; }
+  .spread figure { margin: clamp(1.5rem, 4vw, 3rem) auto; }
+}

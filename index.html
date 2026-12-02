@@ -1,0 +1,269 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Seoul's Food Streets</title>
+<meta name="description" content="Whole alleys in Seoul are known for a single dish. An interactive look at where the city keeps its food, using Seoul's own shop data.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Libre+Franklin:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&family=Newsreader:ital,opsz,wght@0,6..72,300;0,6..72,400;0,6..72,600;1,6..72,400&family=Noto+Serif+KR:wght@400;500;600&family=Nanum+Pen+Script&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/layout.css">
+<link rel="stylesheet" href="css/scrolly.css">
+</head>
+<body>
+
+<!-- ==================== HERO ==================== -->
+<header id="hero">
+  <div></div>
+  <div class="hero-mid">
+    <h1>Seoul's Food Streets</h1>
+    <p class="deck">Koreans take food seriously, and it shows in the streets. I'm
+      not talking about street food — I'm talking about whole alleys known for a
+      single dish. Here are some of the most iconic ones.</p>
+    <div class="menu" id="hero-menu"></div>
+  </div>
+  <div></div>
+</header>
+
+<!-- ==================== OPENING ==================== -->
+<section class="statement media-statement">
+  <div class="media-bg"><div class="ph">Photo or video &middot; Seoul at night &middot; credit here</div></div>
+  <p><span class="line">Nearly <strong>12.8 million</strong> people visit Seoul every year.
+    Most come for a city known for K-pop, beauty and fashion.</span></p>
+</section>
+
+<!-- ==================== THE CITY ==================== -->
+<!-- One pinned stage, two graphics: the map of every restaurant, then the
+     income chart. The cards scroll up over them, after The Pudding's
+     "Table for One". Each card says which graphic it sits on. -->
+<section id="city" class="beats">
+  <div class="beats-stage">
+    <div class="beats-layer" data-layer="map">
+      <p class="fig-head"><span class="fig-title">Restaurants in Seoul</span></p>
+      <div id="raw-map"></div>
+    </div>
+    <div class="beats-layer" data-layer="chart">
+      <div id="history-chart"></div>
+    </div>
+  </div>
+  <div class="beats-prose">
+    <div class="beat" data-layer="map"><p>Korea is a country of foodies.</p></div>
+    <div class="beat" data-layer="map"><p>Seoul has more restaurants for its size
+      than any other major city: about <strong>1,260 for every 100,000
+      people</strong>, a quarter more than Tokyo and four times New York or
+      Paris.</p></div>
+    <div class="beat" data-layer="chart" data-draw="1"><p>A major driver for this is economic
+      growth.</p></div>
+    <div class="beat" data-layer="chart" data-draw="2"><p>As national income rose and leisure
+      time grew, people had more to spend on eating out.</p></div>
+  </div>
+</section>
+
+<section class="statement">
+  <p class="small"><span class="line">Our love for food is embedded in the language. The way we ask
+    <em>how are you</em> is literally <em class="ko">밥 먹었어?</em> — have you eaten?</span></p>
+</section>
+
+<section class="statement">
+  <p class="small"><span class="line">Korean children may not always get words of love and
+    affirmation, but they can be sure to have heaps of cut fruit.</span></p>
+</section>
+
+<section class="statement">
+  <p class="small"><span class="line">Growing up in Seoul, whenever our family was craving a dish, we
+    hopped in the car and drove to the place we knew sold the best of its kind.</span></p>
+</section>
+
+<section class="statement">
+  <p class="small"><span class="line">There was a neighbourhood for fish, a street for tteokbokki,
+    an alley for meat.</span></p>
+</section>
+
+<section class="statement">
+  <p class="small"><span class="line">In a country that places deep value on food craftsmanship and
+    time-honoured persistence, it makes sense that these iconic places survive
+    generation after generation.</span></p>
+</section>
+
+<!-- ==================== THE STORY MAP ==================== -->
+<!-- One full-screen map of Seoul stays behind every chapter from here to the
+     fish markets. Each card names a scene (data-scene); when a card crosses
+     the middle of the screen the map flies there. After The Pudding's
+     "A Tale of Two Cities" (2018/03/neighborhoods) and "Happy Map" (2026/02). -->
+<section id="story" class="story">
+  <div class="story-map">
+    <div id="story-map-canvas"></div>
+    <div id="story-caption" class="story-caption is-empty"></div>
+  </div>
+
+  <div class="story-flow">
+
+    <div class="sc sc-turn" data-scene="seoul">
+      <p>Here are some of my favourite parts of my hometown,
+        <span class="hl">from a food perspective.</span></p>
+    </div>
+
+    <!-- ---------------- Daerim-dong ---------------- -->
+    <div class="sc sc-head" data-scene="daerim" id="daerim">
+      <h2>Daerim-dong</h2>
+      <p class="lede">Daerim is where my dad's side of the family lived.</p>
+    </div>
+    <div class="sc" data-scene="bus">
+      <p>Coming from a small countryside province, it was the only neighbourhood
+        my grandmother could afford to raise her four kids in a tiny one-bedroom
+        house. I think part of her decision-making was that she wanted to send her
+        kids to Seoul National University, which was only ten minutes away by bus.</p>
+    </div>
+    <div class="sc" data-scene="daerim">
+      <p>Korean-Chinese migrants arrived in the 1990s, settling first in
+        Garibong-dong and later moving to Daerim.</p>
+    </div>
+    <!-- no text: the Chinese-share map comes in on its own and stays a while -->
+    <div class="sc sc-spacer sc-linger" data-scene="daerimCity" aria-hidden="true"></div>
+    <div class="sc" data-scene="daerimCity">
+      <p>Jajangmyeon <span class="ko">짜장면</span> is the Korean version of the
+        Shandong noodle dish <em>zhájiàngmiàn</em>. It was introduced in late
+        nineteenth- to early twentieth-century Incheon — yes, the airport — by
+        Chinese migrant workers, and tailored to Korean palates with sweeter, darker
+        bean paste and abundant onions. Nowadays it is a staple of Korean-Chinese
+        takeout, eaten on moving days because your kitchen is in a box and nothing
+        is unpacked yet. You can find the best ones in Daerim.</p>
+      <img class="sc-img" width="1133" height="1700" src="img/jajangmyun.jpg" alt="A bowl of jajangmyeon." loading="lazy">
+    </div>
+
+    <!-- ---------------- Itaewon ---------------- -->
+    <div class="sc sc-spacer sc-linger" data-scene="itaewonCity" aria-hidden="true"></div>
+    <div class="sc sc-head" data-scene="itaewonCity" id="itaewon">
+      <h2>Itaewon</h2>
+      <p class="lede">If you have watched <em>Itaewon Class</em>, you might know a
+        thing or two about this part of Seoul.</p>
+      <p>Near Itaewon there used to be a US Army base, Yongsan Garrison, and the
+        area developed to serve the soldiers stationed there, with shops, tailors,
+        bars and restaurants cooking food from home. In 1997 the city made it
+        Seoul's first special tourism zone.</p>
+    </div>
+    <div class="sc" data-scene="itaewon">
+      <p>It was very close to my dad's work, and it's where we would go whenever
+        we wanted to venture out of what my parents would usually make.</p>
+    </div>
+    <!-- placeholder pins: data-x / data-y are stand-in spots along Itaewon-ro
+         until the real places are named -->
+    <div class="sc sc-place" data-scene="itaewon" data-pin="0"
+      data-x="126.98760" data-y="37.53430" data-kind="Bakery">
+      <figure class="place">
+          <img width="1275" height="1700" src="img/dessert-1.jpg" alt="" loading="lazy">
+          <figcaption>
+            <span class="place-kind">Bakery</span>
+            <span class="place-name">Name goes here</span>
+            <a class="place-link" href="#">&#128205; Map</a>
+          </figcaption>
+        </figure>
+    </div>
+    <div class="sc sc-place" data-scene="itaewon" data-pin="1"
+      data-x="126.99240" data-y="37.53400" data-kind="French">
+      <figure class="place">
+          <img width="1700" height="1275" src="img/french.jpg" alt="" loading="lazy">
+          <figcaption>
+            <span class="place-kind">French</span>
+            <span class="place-name">Name goes here</span>
+            <a class="place-link" href="#">&#128205; Map</a>
+          </figcaption>
+        </figure>
+    </div>
+    <div class="sc sc-place" data-scene="itaewon" data-pin="2"
+      data-x="126.99450" data-y="37.53450" data-kind="Italian">
+      <figure class="place">
+          <img width="1700" height="1275" src="img/italian.jpg" alt="" loading="lazy">
+          <figcaption>
+            <span class="place-kind">Italian</span>
+            <span class="place-name">Name goes here</span>
+            <a class="place-link" href="#">&#128205; Map</a>
+          </figcaption>
+        </figure>
+    </div>
+    <div class="sc sc-place" data-scene="itaewon" data-pin="3"
+      data-x="126.99720" data-y="37.53380" data-kind="Rooftop cocktail bar">
+      <figure class="place">
+          <img width="1700" height="1275" src="img/bar.jpg" alt="" loading="lazy">
+          <figcaption>
+            <span class="place-kind">Rooftop cocktail bar</span>
+            <span class="place-name">Name goes here</span>
+            <a class="place-link" href="#">&#128205; Map</a>
+          </figcaption>
+        </figure>
+    </div>
+
+    <div class="sc sc-chart" data-scene="itaewonChart">
+      <p class="fig-title">Share of restaurants by cuisine, Itaewon 1-dong</p>
+    </div>
+    <div class="sc sc-chart" data-scene="itaewonSeoul">
+      <p class="fig-title">Share of restaurants by cuisine, Itaewon 1-dong
+        against Seoul</p>
+    </div>
+
+    <!-- ---------------- Raw fish ---------------- -->
+    <div class="sc sc-spacer sc-linger" data-scene="fish" aria-hidden="true"></div>
+    <div class="sc sc-head" data-scene="fish" id="rawfish">
+      <h2>Hwe (Raw fish / sashimi)</h2>
+    </div>
+    <div class="sc" data-scene="fishRoutes">
+      <p>These restaurants likely developed due to their location in highly
+        residential areas, combined with their proximity to fresh seafood
+        markets.</p>
+    </div>
+    <div class="sc sc-photos" data-scene="fishRoutes">
+      <img class="sc-img" width="1700" height="1133" src="img/seafood-0.jpg" alt="Fish in a tank at a market." loading="lazy">
+      <img class="sc-img" width="1700" height="1133" src="img/seafood-2.jpg" alt="Fish laid out at a market stall." loading="lazy">
+    </div>
+    <div class="sc sc-photos" data-scene="fishRoutes">
+      <img class="sc-img" width="1700" height="1133" src="img/seafood-1.jpg" alt="Live fish in a blue basket at a market." loading="lazy">
+      <img class="sc-img" width="1700" height="1133" src="img/seafood-3.jpg" alt="Seafood at a market." loading="lazy">
+    </div>
+
+  </div>
+</section>
+
+<hr class="rule">
+
+<!-- ==================== CUISINE GEOGRAPHY ==================== -->
+<section id="cuisine" class="chart-block wrap">
+  <div class="chart-head">
+    <h2>Seoul's restaurants by type</h2>
+  </div>
+
+  <div class="chart-frame">
+    <p id="cuisine-note" class="fig-head"></p>
+    <div id="cuisine-legend"></div>
+    <div id="cuisine-map"></div>
+  </div>
+</section>
+
+<hr class="rule">
+
+<!-- ==================== METHOD & SOURCES ==================== -->
+<footer class="wrap">
+  <div class="cols">
+    <div>
+      <p class="kicker">Sources</p>
+      <ul>
+        <li><a href="https://data.seoul.go.kr/">Seoul Open Data Plaza</a> — restaurant and snack-bar permits (LOCALDATA_072404, LOCALDATA_072405)</li>
+        <li><a href="https://github.com/vuski/admdongkor">vuski/admdongkor</a> — administrative-dong boundaries, July 2025</li>
+        <li><a href="https://www.si.re.kr/sites/default/files/smallresearch/2015-CR-04-14.pdf">Seoul Institute</a> — the Korean-Chinese community in Daerim</li>
+        <li><a href="https://www.openstreetmap.org/">OpenStreetMap</a>, &copy; OpenStreetMap contributors, ODbL — streets, expressways, rivers and market buildings; <a href="https://project-osrm.org/">OSRM</a> — the routes to the markets and the rough route from Daerim 3-dong to SNU</li>
+        <li><a href="https://worldcitiescultureforum.com/data-2022/?data-screen=restaurants_per_100000_population">World Cities Culture Forum</a>, 2022 — restaurants, population and area for 33 cities; Seoul's figures are Statistics Korea's, 2019</li>
+        <li><a href="https://data.worldbank.org/indicator/NY.GNP.PCAP.CD?locations=KR">World Bank</a> — Korea's GNI per head, Atlas method, current US dollars</li>
+        <li><a href="https://en.wikipedia.org/wiki/Yongsan_District">Yongsan District</a> and <a href="https://en.wikipedia.org/wiki/Itaewon">Itaewon</a>, Wikipedia — Yongsan Garrison and the area around it</li>
+        <li><a href="https://english.visitkorea.or.kr/svc/whereToGo/locIntrdn/rgnContentsView.do?vcontsId=111543">Visit Korea</a> — Itaewon as Seoul's first special tourism zone, 1997</li>
+        <li>Form after The Pudding's <a href="https://pudding.cool/2018/02/restaurants/">“Mapping Gastronomic Borders in the US”</a></li>
+      </ul>
+      <p style="margin-top:1.5rem">Saehui Hwang · Built with D3 · CS448b, Stanford, autumn 2026.</p>
+    </div>
+  </div>
+</footer>
+
+<script src="js/vendor/d3.v7.min.js"></script>
+<script type="module" src="js/main.js?v=66"></script>
+</body>
+</html>

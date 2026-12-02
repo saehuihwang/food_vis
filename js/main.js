@@ -1,0 +1,151 @@
+import { readTokens, fmt, responsive } from './core.js?v=66';
+import { makeCuisine } from './cuisine.js?v=66';
+import { makeHistory } from './history.js?v=66';
+import { makeHero } from './hero.js?v=66';
+
+const $  = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+
+main();
+
+async function main() {
+  readTokens();
+  makeHero($('#hero-menu'));
+  layoutChapters();          // must run before any chart measures its container
+
+  const jobs = [
+    // --- opening: the raw register -----------------------------------------
+    cityStage(),
+
+    // --- the chapters, all on one map ---------------------------------------
+    storyMap().catch(e => console.warn('story map:', e)),
+
+    // --- explore -------------------------------------------------------------
+    makeCuisine({
+      main: $('#cuisine-map'), note: $('#cuisine-note'),
+      legend: $('#cuisine-legend'), picker: $('#cuisine-table'),
+    }).then(api => {
+      $$('[data-cuisine-stat="n"]').forEach(x => x.textContent = fmt(api.data.grand));
+    }).catch(e => console.warn('cuisine maps:', e)),
+  ];
+
+  await Promise.allSettled(jobs);
+  revealOnScroll();
+  document.body.classList.add('ready');
+}
+
+/**
+ * Pair each figure with the prose that introduces it, so a chapter reads as two
+ * columns on a wide screen rather than one narrow ribbon down the middle. Done
+ * in the DOM rather than the markup, so the article stays a flat and readable
+ * sequence of paragraphs and figures.
+ */
+function layoutChapters() {
+  $$('section.chapter').forEach(sec => {
+    const kids = [...sec.children];
+    for (let i = 0; i < kids.length - 1; i++) {
+      const text = kids[i], fig = kids[i + 1];
+      const isText = text.classList.contains('col') || text.classList.contains('col-wide');
+      // the photo stack runs full width, so it is not paired into a spread
+      const isFig = fig.tagName === 'FIGURE';
+      if (!isText || !isFig) continue;
+      const spread = document.createElement('div');
+      spread.className = 'spread';
+      sec.insertBefore(spread, text);
+      spread.append(text, fig);
+      i++;                                   // the figure is consumed
+    }
+  });
+}
+
+/** Remove a figure whose chart could not be built, caption and all. */
+function drop(sel) {
+  const n = $(sel);
+  if (!n) return;
+  (n.closest('figure') || n).remove();
+}
+
+/**
+ * The story map: one map behind every chapter. Each card names a scene, and
+ * whichever card is crossing the middle of the screen decides where the map
+ * is. Itaewon's photo cards also light their own pin.
+ */
+async function storyMap() {
+  const host = $('#story-map-canvas');
+  if (!host) return;
+  const { makeStoryMap } = await import('./storymap.js?v=66');
+  const map = await makeStoryMap(host, { caption: $('#story-caption') });
+  $$('[data-fish="n"]').forEach(x => { x.textContent = '961'; });
+
+  const cards = $$('#story .sc');
+  const placeCards = cards.filter(c => c.dataset.pin != null);
+  map.setPins(placeCards.map(c => ({ x: +c.dataset.x, y: +c.dataset.y, kind: c.dataset.kind })));
+
+  // The card nearest the middle of the screen sets the scene. Checked on
+  // every scroll frame, so a jump (a link, a reload part-way down) lands on
+  // the right scene instead of waiting for a card to cross a line.
+  let current = null;
+  const pick = () => {
+    // a card takes over once its top has come up past 60% of the screen,
+    // so the map never changes before the card that changes it is in view
+    const line = window.innerHeight * 0.6;
+    let best = cards[0];
+    for (const c of cards) {
+      if (c.getBoundingClientRect().top < line) best = c; else break;
+    }
+    if (!best || best === current) return;
+    current = best;
+    map.go(best.dataset.scene);
+    map.setActivePin(best.dataset.pin != null ? +best.dataset.pin : -1);
+  };
+  // 22 boxes measured per scroll event is cheap; doing it right away means a
+  // paused or throttled frame loop can never leave the map on the wrong scene
+  const onScroll = () => pick();
+  window.addEventListener('scroll', onScroll, { passive: true });
+  window.addEventListener('resize', onScroll);
+  pick();
+  return map;
+}
+
+/**
+ * The opening stage: the map of every restaurant and the income chart share
+ * one pinned frame. Each card names the graphic it sits on; whichever card
+ * is crossing the middle of the screen decides which one shows.
+ */
+async function cityStage() {
+  const sec = $('#city');
+  if (!sec) return;
+  const { makePoints } = await import('./points.js?v=66');
+  const [map, chart] = await Promise.all([
+    makePoints($('#raw-map'), { ratio: 0.74 }),
+    makeHistory($('#history-chart'), { tableHost: $('#history-table'), manual: true })
+      .catch(e => { console.warn('history:', e); return null; }),
+  ]);
+  responsive($('#raw-map'), map.layout);
+
+  const layers = $$('.beats-layer', sec);
+  const show = (which, draw = 0) => {
+    layers.forEach(l => l.classList.toggle('is-on', l.dataset.layer === which));
+    if (which === 'map') map.play();
+    // the chart's cards draw its lines one at a time, and take them back
+    if (chart) chart.step(which === 'chart' ? draw : 0);
+  };
+  show('map');
+  // the drop starts as soon as the stage is on screen, under the first card
+  new IntersectionObserver((es, io) => es.forEach(e => {
+    if (e.isIntersecting) { map.play(); io.disconnect(); }
+  }), { rootMargin: '0px 0px -35% 0px' }).observe(sec);   // any height of section
+  const io = new IntersectionObserver(es => es.forEach(e => {
+    if (e.isIntersecting) show(e.target.dataset.layer, +(e.target.dataset.draw || 0));
+  }), { rootMargin: '-48% 0px -48% 0px' });
+  $$('.beat', sec).forEach(b => io.observe(b));
+  return { map, chart };
+}
+
+/* ---------- small reveal ------------------------------------------------ */
+function revealOnScroll() {
+  const io = new IntersectionObserver(es => es.forEach(e => {
+    if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); }
+  }), { rootMargin: '0px 0px -12% 0px' });
+  $$('.reveal').forEach(n => io.observe(n));
+}

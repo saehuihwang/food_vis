@@ -1,0 +1,670 @@
+/* ============================================================
+   The story map: one full-screen map of Seoul that stays behind the
+   chapters, from "favourite parts of my hometown" to the fish markets.
+   Each card names a scene; the camera flies there and the scene's
+   layers fade in.
+
+   Everything on it is real geometry: Seoul's neighbourhood boundaries,
+   the Han and the expressways from OpenStreetMap, street and building
+   outlines from OpenStreetMap where the camera goes close, restaurants
+   from the city register and Kakao, routes from OSRM.
+
+   Drawn on canvas so a zoom across ten thousand streets stays smooth;
+   the labels sit in an SVG on top so text never scales.
+   ============================================================ */
+import { C } from './core.js?v=66';
+
+const JANGCHUNG = '11140580';
+const CHINESE = '중국식';
+
+/* ---- scenes: where the camera goes, and which layers show ---------- */
+// box: [west, south, east, north] in degrees; pad: extra room around it.
+// Every scene is the whole city except Itaewon: people know Seoul's outline,
+// and lose their bearings among unfamiliar neighbourhood shapes up close.
+const SCENES = {
+  seoul:      { box: 'seoul', layers: ['pickDaerim', 'pickItaewon'], title: '' },
+  daerim:     { box: 'seoul', layers: ['pickDaerim'], title: '' },
+  bus:        { box: 'seoul', layers: ['bus', 'busLabels'], title: '' },
+  daerimCity: { box: 'seoul', layers: ['chinese', 'chineseTop'],
+                title: 'Proportion of restaurants that are Chinese', legend: 'chinese' },
+  // Itaewon opens at city scale, like Daerim, and only then goes close
+  itaewonCity: { box: 'seoul', layers: ['foreign', 'foreignTop'],
+                title: 'Proportion of restaurants that serve other foreign food', legend: 'foreign' },
+  itaewon:    { box: [126.9855, 37.5290, 126.9990, 37.5380], layers: ['itStreets', 'itDots', 'itPins'],
+                title: 'Itaewon' },
+  // Itaewon 1-dong's restaurants lift off the map into one row per cuisine
+  itaewonChart: { box: [126.9855, 37.5290, 126.9990, 37.5380], layers: ['itStreetsDim', 'itDots', 'itChart'],
+                title: '', legend: 'itChart' },
+  // then only Other foreign and Western stay, and Seoul's shares come in
+  itaewonSeoul: { box: [126.9855, 37.5290, 126.9990, 37.5380],
+                layers: ['itStreetsDim', 'itDots', 'itChart', 'itSeoul'], title: '', legend: 'itSeoul' },
+  fish:       { box: 'seoulGuri', pad: 1.32, layers: ['fishShare', 'fishTop'],
+                title: 'Proportion of restaurants that serve raw fish', legend: 'fish' },
+  fishRoutes: { box: 'seoulGuri', pad: 1.32,
+                layers: ['fishShare', 'fishTop', 'markets', 'marketLabels', 'routesGuri', 'routesNory'],
+                title: 'Proportion of restaurants that serve raw fish', legend: 'fish' },
+};
+
+export async function makeStoryMap(host, opts = {}) {
+  const { caption = null } = opts;
+  const get = u => fetch(u).then(r => (r.ok ? r.json() : null)).catch(() => null);
+  const [geo, base, itS, itR, cui, fish, bus] = await Promise.all([
+    get('data/seoul_dongs.geojson'), get('data/basemap.json'),
+    get('data/streets_itaewon.json'), get('data/itaewon.json'),
+    get('data/cuisine.json'), get('data/rawfish.json'), get('data/bus_snu.json'),
+  ]);
+  const near = null, jok = null;      // the Jangchung chapter has left the story
+
+  /* ---- world coordinates: Mercator fitted once, at a fixed size ---- */
+  const proj = d3.geoMercator().fitSize([1000, 1000], geo);
+  const P = (lon, lat) => proj([lon, lat]);
+  const path2d = geom => new Path2D(d3.geoPath(proj)(geom) || '');
+  const line2d = (pts, close = false) => {
+    const p = new Path2D();
+    pts.forEach((q, i) => { const [x, y] = P(q[0], q[1]); i ? p.lineTo(x, y) : p.moveTo(x, y); });
+    if (close) p.closePath();
+    return p;
+  };
+  const merge = paths => { const p = new Path2D(); paths.forEach(q => p.addPath(q)); return p; };
+
+  const seoulBox = d3.geoBounds(geo).flat();               // [w, s, e, n]
+  const boxes = {
+    seoul: seoulBox,
+    seoulGuri: [seoulBox[0], seoulBox[1], 127.16, seoulBox[3]],
+  };
+
+  /* ---- prepare every layer once, in world coordinates -------------- */
+  const L = {};
+  L.dongs = path2d({ type: 'FeatureCollection', features: geo.features });
+  if (base) {
+    L.water = merge(base.water.map(r => line2d(r, true)));
+    L.motorway = merge(base.roads.filter(r => r.k === 'motorway').map(r => line2d(r.p)));
+    L.trunk = merge(base.roads.filter(r => r.k !== 'motorway').map(r => line2d(r.p)));
+  }
+  if (near) {
+    const big = { motorway: 1, trunk: 1, primary: 1, secondary: 1 };
+    L.nearBig = merge(near.roads.filter(r => big[r.k]).map(r => line2d(r.p)));
+    L.nearSmall = merge(near.roads.filter(r => !big[r.k]).map(r => line2d(r.p)));
+    L.buildings = merge(near.buildings.map(b => line2d(b.p, true)));
+    if (near.arena) {
+      L.arena = line2d(near.arena.p, true);
+      const xs = near.arena.p.map(q => q[0]), ys = near.arena.p.map(q => q[1]);
+      L.arenaAt = [(Math.min(...xs) + Math.max(...xs)) / 2, Math.max(...ys)];
+    }
+  }
+  if (itS) {
+    const big = { motorway: 1, trunk: 1, primary: 1, secondary: 1, tertiary: 1 };
+    L.itBig = merge(itS.ways.filter(r => big[r.k]).map(r => line2d(r.p)));
+    L.itSmall = merge(itS.ways.filter(r => !big[r.k]).map(r => line2d(r.p)));
+  }
+  const pts = arr => arr.map(([x, y]) => P(x, y));
+  const jokPts = jok ? pts(jok.places.map(p => [p.x, p.y])) : [];
+  const ITAEWON1 = '11170650';
+  const HIGHLIGHT = new Set(['Other foreign', 'Western']);
+  const itPts = itR ? itR.places.map(p => ({ xy: P(p.x, p.y), k: p.k,
+    one: p.d === ITAEWON1 && p.q === 1, en: p.en })) : [];
+
+  /**
+   * The unit chart: every cuisine-type restaurant in Itaewon 1-dong is one dot,
+   * and each cuisine a row of them, so a row's length is that cuisine's share
+   * of the neighbourhood. The rows are the ones the old bar chart showed: the
+   * cuisines with five or more places here, most over-represented first. The
+   * tick on each row is where the row would end at Seoul's share.
+   */
+  const unit = (() => {
+    if (!itR || !cui) return null;
+    const dong = cui.dongs.find(d => d.code === ITAEWON1);
+    if (!dong) return null;
+    const rows = Object.entries(dong.v).map(([k, n]) => {
+      const c = cui.cuisines[+k];
+      return { en: c.en, n, here: n / dong.n, city: c.share, ratio: (n / dong.n) / c.share };
+    }).filter(r => r.n >= 5).sort((a, b) => b.ratio - a.ratio).slice(0, 10);
+    const named = new Set(rows.map(r => r.en));
+    const rest = itPts.filter(p => p.one && !named.has(p.en)).length;
+    if (rest) rows.push({ en: 'Everything else', n: rest, here: rest / dong.n, city: null, other: true });
+    const members = rows.map(r => itPts.filter(p => p.one &&
+      (r.other ? !named.has(p.en) : p.en === r.en)));
+    const keep = rows.map((r, i) => HIGHLIGHT.has(r.en) ? i : -1).filter(i => i >= 0);
+    return { rows, members, total: dong.n, keep };
+  })();
+  const fishPts = fish ? pts(fish.shops) : [];
+
+  // where the jokbal shops crowd: a density surface in world coordinates
+  if (jok) {
+    const dens = d3.contourDensity().x(p => p[0]).y(p => p[1])
+      .size([1000, 1000]).cellSize(2).bandwidth(9).thresholds(9)(jokPts);
+    const hi = d3.max(dens, c => c.value) || 1;
+    const col = d3.scaleLinear([0, hi], [C['accent-wash'], C['lq-hi-3']]).interpolate(d3.interpolateLab);
+    L.heat = dens.map(c => ({ p: new Path2D(d3.geoPath()(c)), fill: col(c.value) }));
+  }
+
+  /**
+   * Shade every neighbourhood by a share of its restaurants, on the same
+   * single-hue ramp the type explorer uses. The top of the scale is the
+   * highest share among neighbourhoods with at least minN restaurants, so a
+   * handful of shops in a tiny neighbourhood cannot set it.
+   */
+  const ramp = ['paper-2', 'lq-hi-1', 'lq-hi-2', 'lq-hi-3', 'lq-hi-4'].map(t => C[t]);
+  function shareLayer(rows, minN, cityShare, prefix) {
+    const share = r => r.k / r.n;
+    const ranked = rows.filter(r => r.n >= minN && r.k > 0).sort((x, y) => share(y) - share(x));
+    const hi = Math.max(share(ranked[0]), 2 * cityShare);
+    const byCode = new Map(rows.map(r => [r.code, r]));
+    const bucket = new Map();
+    geo.features.forEach(f => {
+      const r = byCode.get(f.properties.code);
+      if (!r || !r.n) return;
+      const col = d3.interpolateRgbBasis(ramp)(Math.min(1, share(r) / hi));
+      if (!bucket.has(col)) bucket.set(col, []);
+      bucket.get(col).push(f);
+    });
+    const fills = [...bucket].map(([fill, fs]) => ({ fill,
+      p: path2d({ type: 'FeatureCollection', features: fs }) }));
+    const top = ranked.slice(0, 3).map(r => {
+      const f = geo.features.find(x => x.properties.code === r.code);
+      return { id: prefix + r.code, at: d3.geoCentroid(f),
+               t: f.properties.en.replace(/-dong$/, '').replace(/([a-z])(\d+)$/, '$1 $2'), kind: 'place' };
+    });
+    return { fills, top, scale: { hi, ramp } };
+  }
+  const scales = {};
+
+  // Chinese restaurants as a share of each neighbourhood's restaurants
+  if (cui) {
+    const ci = cui.cuisines.findIndex(c => c.ko === CHINESE);
+    const rows = cui.dongs.map(d => ({ code: d.code, k: d.v[ci] || 0, n: d.n }));
+    const r = shareLayer(rows, cui.minDong, cui.cuisines[ci].n / cui.grand, 'cn-');
+    L.chinese = r.fills; scales.chinese = r.scale;
+    // at city scale the leading three are neighbours and their names pile up,
+    // so the cluster is named once, at the highest of them
+    L.chineseTop = r.top.length ? [{ ...r.top[0], id: 'cn-daerim', t: 'Daerim-dong' }] : [];
+
+    // 'other foreign' (the register's type for Indian, Thai and the like):
+    // the leaders are Itaewon and its neighbours, so the cluster is named once
+    const fi = cui.cuisines.findIndex(c => c.ko === '외국음식전문점(인도,태국등)');
+    if (fi >= 0) {
+      const rowsF = cui.dongs.map(d => ({ code: d.code, k: d.v[fi] || 0, n: d.n }));
+      const rf = shareLayer(rowsF, cui.minDong, cui.cuisines[fi].n / cui.grand, 'fo-');
+      L.foreign = rf.fills; scales.foreign = rf.scale;
+      const it1 = geo.features.find(f => f.properties.code === '11170650');
+      L.foreignTop = it1 ? [{ id: 'fo-itaewon', at: d3.geoCentroid(it1), t: 'Itaewon', kind: 'place' }] : [];
+    }
+  }
+
+  // raw fish as the register licenses it (횟집), over the same restaurants the
+  // type explorer counts, so this map and the explorer's are one and the same
+  if (cui) {
+    const ri = cui.cuisines.findIndex(c => c.ko === '횟집');
+    if (ri >= 0) {
+      const rows = cui.dongs.map(d => ({ code: d.code, k: d.v[ri] || 0, n: d.n }));
+      const r = shareLayer(rows, cui.minDong, cui.cuisines[ri].n / cui.grand, 'fs-');
+      L.fishShare = r.fills; scales.fish = r.scale;
+      const near = (a, m) => Math.hypot(a[0] - m.x, (a[1] - m.y) * 1.25) < 0.02;
+      L.fishTop = fish ? r.top.filter(l => !Object.values(fish.markets).some(m => near(l.at, m))) : r.top;
+    }
+  }
+
+  const traced = (pts, group) => {
+    const w = pts.map(q => P(q[0], q[1]));
+    const cum = [0];
+    for (let i = 1; i < w.length; i++)
+      cum.push(cum[i - 1] + Math.hypot(w[i][0] - w[i - 1][0], w[i][1] - w[i - 1][1]));
+    return { group, w, cum, len: cum[cum.length - 1] };
+  };
+  L.routes = [];
+  if (bus && bus.p) L.routes.push(traced(bus.p, 'bus'));
+  if (fish) {
+    L.markets = merge(Object.values(fish.markets).map(m => line2d(m.p, true)));
+    // only the neighbourhoods the share map names get a route, so the map
+    // keeps its labels when the markets come in
+    const named = new Set((L.fishTop || []).map(l => l.id.replace(/^fs-/, '')));
+    fish.origins.filter(o => named.has(o.code)).forEach(o =>
+      L.routes.push(traced(o.p, o.market === 'guri' ? 'routesGuri' : 'routesNory')));
+    const pad = (x0, y0, x1, y1) => [x0, y0, x1, y1];
+    const extent = key => {
+      const os = fish.origins.filter(o => o.market === key);
+      const xs = os.flatMap(o => o.p.map(q => q[0])).concat([fish.markets[key].x]);
+      const ys = os.flatMap(o => o.p.map(q => q[1])).concat([fish.markets[key].y]);
+      return pad(Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys));
+    };
+    boxes.guri = extent('guri');
+    boxes.noryangjin = extent('noryangjin');
+  }
+
+  /* ---- labels, per layer ------------------------------------------- */
+  // of the neighbourhoods on one route map, the western is labelled to its
+  // left and the eastern to its right, so two close ones never stack
+  const originLabels = key => {
+    const os = fish.origins.filter(o => o.market === key).slice().sort((a, b) => a.x - b.x);
+    return os.map((o, i) => ({ id: 'or-' + o.code, at: [o.x, o.y], t: o.en, kind: 'origin',
+      side: os.length > 1 ? (i === 0 ? -1 : 1) : 0 }));
+  };
+  const LABELS = {
+    pickDaerim: [{ id: 'p-dr', at: [126.8955, 37.4935], t: 'Daerim-dong', kind: 'pick' }],
+    pickItaewon: [{ id: 'p-it', at: [126.9945, 37.5345], t: 'Itaewon', kind: 'pick' }],
+    jokbalTop: jok ? jok.clusters.slice(0, 3)
+      .concat(jok.clusters.filter(c => c.code === JANGCHUNG))
+      .filter((c, i, a) => a.indexOf(c) === i)
+      .map(c => ({ id: 'jk-' + c.code, at: [c.x, c.y], t: c.en.replace(/-dong$/, ''), kind: 'place' })) : [],
+    jangLabels: L.arenaAt ? [{ id: 'arena', at: L.arenaAt, t: 'Jangchung Arena', kind: 'landmark' }] : [],
+    chineseTop: L.chineseTop || [],
+    fishTop: L.fishTop || [],
+    foreignTop: L.foreignTop || [],
+    marketLabels: fish ? Object.entries(fish.markets).map(([k, m]) =>
+      ({ id: 'mk-' + k, at: [m.x, m.y], t: m.en, kind: 'landmark' })) : [],
+    routesGuri: [],                           // the share map's own labels name the starts
+    routesNory: [],
+    busLabels: bus && bus.p ? [
+      { id: 'bus-a', at: [bus.from.x, bus.from.y], t: bus.from.t, kind: 'origin', side: -1 },
+      { id: 'bus-b', at: [bus.to.x, bus.to.y], t: bus.to.t, kind: 'origin', side: 1 },
+    ] : [],
+    itPins: [],                               // filled in by setPins()
+  };
+
+  /* ---- canvas and overlay ------------------------------------------ */
+  const cv = document.createElement('canvas');
+  cv.className = 'sm-canvas';
+  host.append(cv);
+  const ctx = cv.getContext('2d');
+  const svg = d3.select(host).append('svg').attr('class', 'sm-labels').attr('aria-hidden', 'true');
+  host.setAttribute('role', 'img');
+  host.setAttribute('aria-label', 'A map of Seoul that follows the story from neighbourhood to neighbourhood.');
+
+  let W = 0, H = 0, dpr = 1;
+  let cam = { x: 500, y: 500, w: 1000 };    // centre and visible width, in world units
+  let focus = { x: 0, y: 0, w: 1, h: 1 };   // the part of the screen the map frames into
+  let scene = null, raf = 0, flying = null;
+  const alpha = {};                          // layer -> current opacity
+  const target = {};                         // layer -> wanted opacity
+  const routeT = {};                         // route group -> 0..1 drawn
+  let pins = [], activePin = -1, morphT = 0, postT = 0;
+  const FADE_END = 0.18;      // share of the morph spent clearing the other dots
+
+  function resize() {
+    const r = host.getBoundingClientRect();
+    W = Math.max(320, r.width); H = Math.max(320, r.height);
+    dpr = Math.min(2, window.devicePixelRatio || 1);
+    cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
+    cv.style.width = W + 'px'; cv.style.height = H + 'px';
+    svg.attr('width', W).attr('height', H).attr('viewBox', `0 0 ${W} ${H}`);
+    // on a wide screen the cards run down the right; the map frames to the left
+    const side = W > 900 ? Math.min(30 * 16 + 64, W * 0.4) : 0;
+    focus = { x: (W - side) / 2, y: H / 2, w: W - side, h: H };
+    if (scene) cam = camFor(scene);
+    kick();
+  }
+
+  function camFor(name) {
+    const s = SCENES[name];
+    const b = typeof s.box === 'string' ? boxes[s.box] : s.box;
+    const [x0, y0] = P(b[0], b[3]), [x1, y1] = P(b[2], b[1]);
+    const pad = s.pad || 1.18;
+    const bw = (x1 - x0) * pad, bh = (y1 - y0) * pad;
+    const w = Math.max(bw, bh * (focus.w / focus.h));
+    return { x: (x0 + x1) / 2, y: (y0 + y1) / 2, w };
+  }
+
+  const toScreen = (wx, wy, c = cam) => {
+    const k = focus.w / c.w;
+    return [focus.x + (wx - c.x) * k, focus.y + (wy - c.y) * k];
+  };
+
+  /* ---- drawing ------------------------------------------------------ */
+  function draw() {
+    const k = focus.w / cam.w;           // screen px per world unit
+    // outside the city a step darker, so Seoul's own shape reads
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.fillStyle = C['land-out'];
+    ctx.fillRect(0, 0, cv.width, cv.height);
+    ctx.setTransform(dpr * k, 0, 0, dpr * k,
+      dpr * (focus.x - cam.x * k), dpr * (focus.y - cam.y * k));
+    const px = n => n / k;               // a width of n screen pixels, in world units
+
+    // the city underneath every scene
+    ctx.fillStyle = C['paper-2']; ctx.fill(L.dongs);
+    if (L.water) { ctx.fillStyle = C.water; ctx.fill(L.water); }
+    for (const key of ['chinese', 'foreign', 'fishShare']) {
+      if (!L[key] || !(alpha[key] > 0)) continue;
+      ctx.globalAlpha = alpha[key];
+      L[key].forEach(b => { ctx.fillStyle = b.fill; ctx.fill(b.p); });
+      ctx.globalAlpha = 1;
+    }
+    ctx.strokeStyle = C.paper; ctx.lineJoin = 'round'; ctx.lineCap = 'round';
+    ctx.lineWidth = px(0.7); ctx.stroke(L.dongs);
+    if (L.trunk) { ctx.lineWidth = px(1.4); ctx.stroke(L.trunk); }
+    if (L.motorway) { ctx.lineWidth = px(2.2); ctx.stroke(L.motorway); }
+
+    // close-up street maps, only once the camera is near enough to read them
+    // street detail comes in from about neighbourhood scale
+    const near = Math.max(0, Math.min(1, (k - 3) / 5));
+    if (near > 0) {
+      if (L.buildings && alpha.near > 0) {
+        ctx.globalAlpha = alpha.near * near;
+        ctx.fillStyle = C.rule; ctx.fill(L.buildings);
+        ctx.strokeStyle = C.paper;
+        ctx.lineWidth = px(2.2); ctx.stroke(L.nearSmall);
+        ctx.lineWidth = px(4.5); ctx.stroke(L.nearBig);
+      }
+      const itS = Math.max(alpha.itStreets || 0, 0.3 * (alpha.itStreetsDim || 0));
+      if (L.itSmall && itS > 0) {
+        ctx.globalAlpha = itS * near;
+        ctx.strokeStyle = C.paper;
+        ctx.lineWidth = px(2); ctx.stroke(L.itSmall);
+        ctx.lineWidth = px(4); ctx.stroke(L.itBig);
+      }
+      ctx.globalAlpha = 1;
+    }
+    if (L.arena && alpha.arena > 0) {
+      ctx.globalAlpha = alpha.arena;
+      ctx.fillStyle = C['accent-2']; ctx.fill(L.arena);
+      ctx.globalAlpha = 1;
+    }
+
+    if (L.heat && alpha.jokbalHeat > 0) {
+      ctx.globalAlpha = alpha.jokbalHeat * 0.55;
+      L.heat.forEach(h => { ctx.fillStyle = h.fill; ctx.fill(h.p); });
+      ctx.globalAlpha = 1;
+    }
+
+    const dots = (list, a, r, fill, op) => {
+      if (!(a > 0)) return;
+      ctx.globalAlpha = a * op; ctx.fillStyle = fill;
+      const rr = px(r);
+      ctx.beginPath();
+      for (const q of list) { const [x, y] = q.xy || q; ctx.moveTo(x + rr, y); ctx.arc(x, y, rr, 0, 6.2832); }
+      ctx.fill();
+      ctx.globalAlpha = 1;
+    };
+    dots(jokPts, alpha.jokbalDots, k > 8 ? 4.5 : 2.4, C.accent, 0.8);
+    dots(fishPts, alpha.fishDots, k > 3 ? 3 : 2.1, C.accent, 0.65);
+    if (alpha.itDots > 0) {
+      // The restaurants that are not in the chart leave first, and only then
+      // does anything move. Many restaurants share one building's point, so if
+      // they faded while the others flew, every departing dot would seem to
+      // leave a copy of itself behind.
+      const stay = 1 - Math.min(1, morphT / FADE_END);
+      const left = itPts.filter(p => !unit || !p.one || morphT === 0);
+      dots(left, alpha.itDots * (morphT ? stay : 1), 3, C.accent, 0.75);
+    }
+
+    if (L.markets && alpha.markets > 0) {
+      ctx.globalAlpha = alpha.markets;
+      ctx.fillStyle = C.ink; ctx.fill(L.markets);
+      ctx.globalAlpha = 1;
+    }
+
+    // the routes draw along the road as their scene arrives
+    if (L.routes.length) {
+      ctx.strokeStyle = C.ink; ctx.lineWidth = px(3);
+      for (const r of L.routes) {
+        const t = routeT[r.group] || 0;
+        if (t <= 0) continue;
+        const stop = r.len * t;
+        ctx.beginPath();
+        ctx.moveTo(r.w[0][0], r.w[0][1]);
+        for (let i = 1; i < r.w.length; i++) {
+          if (r.cum[i] <= stop) { ctx.lineTo(r.w[i][0], r.w[i][1]); continue; }
+          const f = (stop - r.cum[i - 1]) / (r.cum[i] - r.cum[i - 1] || 1);
+          ctx.lineTo(r.w[i - 1][0] + (r.w[i][0] - r.w[i - 1][0]) * f,
+                     r.w[i - 1][1] + (r.w[i][1] - r.w[i - 1][1]) * f);
+          break;
+        }
+        ctx.stroke();
+      }
+    }
+
+    drawUnit();
+    drawLabels();
+  }
+
+  /** Where the chart sits on screen, and where each of its dots goes. */
+  function unitLayout() {
+    const rowsN = unit.rows.length;
+    const lab = Math.min(170, focus.w * 0.3);
+    const x0 = focus.x - focus.w / 2 + 28 + lab;
+    const avail = focus.w - lab - 28 - 70;
+    const lines = 3;
+    // the widest a row can get: its own dots, or the tick for Seoul's share
+    const maxCols = Math.max(...unit.rows.map(r =>
+      Math.ceil(Math.max(r.n, (r.city || 0) * unit.total) / lines)));
+    const step = Math.max(3, Math.min(7, avail / maxCols));
+    const rowH = lines * step + 13;
+    const y0 = focus.y - (rowsN * rowH) / 2 + 10;
+    return { x0, step, rowH, y0, lines, lab };
+  }
+
+  /** Top of row r's dots: in the full chart, or moved to the centre once
+   *  only the highlighted rows are left. */
+  function rowY(g, r, emph) {
+    const full = g.y0 + r * g.rowH;
+    const k = unit.keep.indexOf(r);
+    if (k < 0 || !emph) return full;
+    const centred = focus.y - (unit.keep.length * g.rowH) / 2 + 10 + k * g.rowH;
+    return full + (centred - full) * emph;
+  }
+
+  function drawUnit() {
+    if (!unit || morphT <= 0) { chartLabels(0); return; }
+    const g = unitLayout();
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    const dotR = Math.max(1.4, g.step * 0.36);
+    const emph = d3.easeCubicInOut(Math.min(1, postT / 0.45));
+    unit.members.forEach((ms, r) => {
+      // a row's dots are taken left to right as they sit on the map, so the
+      // flight reads as the street rearranging itself, not as noise
+      const order = ms.slice().sort((a, b) => a.xy[0] - b.xy[0]);
+      order.forEach((p, j) => {
+        // rows set off one after another, after the others have gone
+        const delay = FADE_END + (r / unit.members.length) * 0.28 + (j / Math.max(1, order.length)) * 0.08;
+        const t = d3.easeCubicInOut(Math.max(0, Math.min(1, (morphT - delay) / (1 - FADE_END - 0.36))));
+        const [mx, my] = toScreen(p.xy[0], p.xy[1]);
+        const tx = g.x0 + Math.floor(j / g.lines) * g.step + g.step / 2;
+        const ty = rowY(g, r, emph) + (j % g.lines) * g.step;
+        const x = mx + (tx - mx) * t, y = my + (ty - my) * t;
+        const fade = HIGHLIGHT.has(unit.rows[r].en) ? 1 : 1 - emph;
+        if (fade <= 0) return;
+        ctx.globalAlpha = (alpha.itDots || 1) * (0.75 + 0.25 * t) * fade;
+        ctx.fillStyle = C.accent;
+        ctx.beginPath(); ctx.arc(x, y, 3 + (dotR - 3) * t, 0, 6.2832); ctx.fill();
+      });
+    });
+    ctx.globalAlpha = 1;
+    chartLabels(Math.max(0, (morphT - 0.6) / 0.4));
+  }
+
+  /** Row names, shares and the Seoul ticks, faded in once the dots land. */
+  const gChart = svg.append('g').attr('class', 'unit');
+  function chartLabels(a) {
+    if (!unit || a <= 0) { gChart.attr('opacity', 0); return; }
+    const g = unitLayout();
+    gChart.attr('opacity', a);
+    const f = d3.format('.0%');
+    const rows = gChart.selectAll('g.r').data(unit.rows).join(enter => {
+      const n = enter.append('g').attr('class', 'r');
+      n.append('text').attr('class', 'nm');
+      n.append('text').attr('class', 'pc');
+      n.append('line').attr('class', 'tk');
+      n.append('text').attr('class', 'tl');
+      return n;
+    });
+    const emph = d3.easeCubicInOut(Math.min(1, postT / 0.45));
+    rows.each(function (r, i) {
+      const n = d3.select(this);
+      const hot = HIGHLIGHT.has(r.en);
+      const dim = hot ? 1 : 1 - emph;
+      n.attr('display', dim <= 0.01 ? 'none' : null);
+      const top = rowY(g, i, emph) - g.step / 2;
+      const mid = top + (g.lines * g.step) / 2;
+      const end = g.x0 + Math.ceil(r.n / g.lines) * g.step;
+      const halo = s => s.attr('stroke', C['paper-2']).attr('stroke-width', 4)
+        .attr('stroke-linejoin', 'round').attr('paint-order', 'stroke');
+      n.select('.nm').attr('x', g.x0 - 12).attr('y', mid + 5).attr('text-anchor', 'end')
+        .attr('font-size', 14.5).attr('font-weight', hot ? 700 : 600).attr('fill', C.ink)
+        .attr('opacity', dim).call(halo).text(r.en);
+      n.select('.pc').attr('x', end + 8).attr('y', mid + 5)
+        .attr('font-size', hot ? 15 : 13.5).attr('font-weight', 700).attr('fill', C.accent)
+        .attr('opacity', dim).call(halo).text(f(r.here));
+      // Seoul's tick slides from the start of the row to where Seoul's share
+      // would end it, each row a moment after the one above
+      const goal = r.city == null ? null : g.x0 + (r.city * unit.total / g.lines) * g.step;
+      const lag = Math.max(0, unit.keep.indexOf(i)) * 0.1;
+      const go = d3.easeCubicOut(Math.max(0, Math.min(1, (postT - 0.5 - lag) / 0.4)));
+      const cx = goal == null ? null : g.x0 + (goal - g.x0) * go;
+      const shown = hot && cx != null && postT > 0.5 + lag;
+      n.select('.tk').attr('display', shown ? null : 'none')
+        .attr('x1', cx).attr('x2', cx).attr('y1', top - 3).attr('y2', top + g.lines * g.step + 3)
+        .attr('stroke', C.ink).attr('stroke-width', 2).attr('opacity', Math.min(1, go * 3));
+      // the tick is named once, on the first kept row
+      n.select('.tl').attr('display', i === unit.keep[0] && shown ? null : 'none')
+        .attr('opacity', go)
+        .attr('x', cx).attr('y', top - 8).attr('text-anchor', 'middle')
+        .attr('font-size', 12.5).attr('font-weight', 600).attr('fill', C.ink).call(halo)
+        .text('Seoul');
+    });
+  }
+
+  function drawLabels() {
+    const items = [];
+    for (const [layer, list] of Object.entries(LABELS)) {
+      const a = alpha[layer] || 0;
+      if (a <= 0.01) continue;
+      for (const l of list) items.push({ ...l, a });
+    }
+    const g = svg.selectAll('g.l').data(items, d => d.id).join(enter => {
+      const n = enter.append('g').attr('class', 'l');
+      n.append('circle');
+      n.append('text').attr('class', 't1');
+      n.append('text').attr('class', 't2');
+      return n;
+    });
+    g.each(function (l) {
+      const [x, y] = toScreen(...P(l.at[0], l.at[1]));
+      const n = d3.select(this).attr('opacity', l.dim ? l.a * 0.35 : l.a);
+      const big = l.kind === 'pick';
+      const below = l.kind === 'landmark';
+      const r = l.kind === 'pick' ? 7 : l.kind === 'origin' ? 5 : l.kind === 'pin' ? (l.on ? 7 : 4.5) : 0;
+      n.select('circle').attr('cx', x).attr('cy', y).attr('r', r)
+        .attr('fill', l.kind === 'pick' ? C.accent : l.kind === 'pin' && l.on ? C.ink : C.paper)
+        .attr('stroke', l.kind === 'pick' ? C.paper : C.ink).attr('stroke-width', 2);
+      const side = l.side || (x > focus.x + focus.w * 0.25 ? -1 : 1);
+      const lx = below ? x : x + side * (r + 7);
+      const ly = below ? y - 12 : y + 5;
+      const anchor = below ? 'middle' : side > 0 ? 'start' : 'end';
+      const halo = s => s.attr('stroke', C['paper-2']).attr('stroke-width', 5)
+        .attr('stroke-linejoin', 'round').attr('paint-order', 'stroke');
+      n.select('.t1').attr('x', lx).attr('y', ly).attr('text-anchor', anchor)
+        .attr('font-size', big ? 19 : 15.5).attr('font-weight', 700)
+        .attr('fill', C.ink).call(halo).text(l.t);
+      n.select('.t2').attr('x', lx).attr('y', ly + 18).attr('text-anchor', anchor)
+        .attr('font-size', 14).attr('font-weight', 500).attr('fill', C['ink-2'])
+        .call(halo).text(l.sub || '');
+    });
+  }
+
+  /* ---- the loop: runs while anything is moving, then sleeps ------- */
+  let last = 0;
+  function tick(now) {
+    raf = 0;
+    const dt = Math.min(64, now - (last || now)); last = now;
+    let moving = false;
+    // layers ease toward their target opacity
+    for (const k of new Set([...Object.keys(target), ...Object.keys(alpha)])) {
+      const a = alpha[k] || 0, t = target[k] || 0;
+      if (Math.abs(a - t) > 0.004) {
+        alpha[k] = a + (t - a) * Math.min(1, dt / 140);
+        moving = true;
+      } else alpha[k] = t;
+    }
+    // the Itaewon dots fly into the chart, and back onto the map
+    {
+      const want = target.itChart ? 1 : 0, t = morphT;
+      if (t !== want) {
+        morphT = want ? Math.min(1, t + dt / 2200) : Math.max(0, t - dt / 1500);
+        moving = true;
+      }
+      // the emphasis and the ticks start only once every dot has landed,
+      // and go first on the way back
+      const wantPost = target.itSeoul && morphT >= 1 ? 1 : 0;
+      if (postT !== wantPost) {
+        postT = wantPost ? Math.min(1, postT + dt / 2000) : Math.max(0, postT - dt / 900);
+        moving = true;
+      }
+    }
+    // routes draw on, and undraw when their scene leaves
+    for (const g of ['routesGuri', 'routesNory', 'bus']) {
+      const want = target[g] ? 1 : 0, t = routeT[g] || 0;
+      if (t !== want && !(flying && want)) {
+        const step = dt / (want ? 1500 : 400);
+        routeT[g] = want ? Math.min(1, t + step) : Math.max(0, t - step);
+        moving = true;
+      }
+    }
+    if (flying) {
+      const p = Math.min(1, (now - flying.t0) / flying.D);
+      const e = d3.easeCubicInOut(p);
+      const [x, y, w] = flying.i(e);
+      cam = { x, y, w };
+      if (p >= 1) flying = null;
+      moving = true;
+    }
+    draw();
+    if (moving) raf = requestAnimationFrame(tick);
+  }
+  const kick = () => { if (!raf) { last = 0; raf = requestAnimationFrame(tick); } };
+
+  /** Fly to a scene and fade its layers in. */
+  function go(name, animate = true) {
+    if (!SCENES[name] || name === scene) return;
+    scene = name;
+    const s = SCENES[name];
+    Object.keys(target).forEach(k => { target[k] = 0; });
+    s.layers.forEach(k => { target[k] = 1; });
+    const to = camFor(name);
+    if (animate && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      const i = d3.interpolateZoom([cam.x, cam.y, cam.w], [to.x, to.y, to.w]);
+      flying = { i, t0: performance.now(), D: Math.max(900, Math.min(2600, i.duration * 0.9)) };
+    } else {
+      cam = to; flying = null;
+      s.layers.forEach(k => { alpha[k] = 1; });
+    }
+    if (caption) renderCaption(s);
+    kick();
+  }
+
+  function renderCaption(s) {
+    let html = s.title ? `<span class="fig-title">${s.title}</span>` : '';
+    if (s.legend && scales[s.legend]) {
+      const { hi, ramp } = scales[s.legend];
+      const f = d3.format(hi >= 0.2 ? '.0%' : '.1%');
+      html += '<div class="scale">' + ramp.map((c, i) =>
+        `<div class="scale-step"><i style="background:${c}"></i><em>${i ? f(i / 4 * hi).replace('%', '') : '0'}</em></div>`
+      ).join('') + `<div class="scale-end">${f(hi)}</div></div>`;
+    }
+    if (s.legend === 'itChart' || s.legend === 'itSeoul') {
+      html = '<div class="unit-key"><span><i class="u-dot"></i>One restaurant in Itaewon 1-dong</span>' +
+        (s.legend === 'itSeoul' ? '<span><i class="u-tick"></i>Where the row would end at Seoul\'s share</span>' : '') +
+        '</div>';
+    }
+    caption.innerHTML = html;
+    caption.classList.toggle('is-empty', !html);
+  }
+
+  /** The Itaewon photo pins; the one for the card on screen is lit. */
+  function setPins(list) {
+    pins = list;
+    LABELS.itPins = pins.map((p, i) => ({ id: 'pin-' + i, at: [p.x, p.y], t: p.kind,
+      kind: 'pin', on: i === activePin }));
+    kick();
+  }
+  function setActivePin(i) {
+    activePin = i;
+    LABELS.itPins.forEach((l, j) => { l.on = j === i; l.dim = i >= 0 && j !== i; });
+    kick();
+  }
+
+  new ResizeObserver(resize).observe(host);
+  resize();
+  go('seoul', false);
+  const state = () => ({ scene, cam: { ...cam }, flying: !!flying, raf, focus });
+  return { go, setPins, setActivePin, state, scenes: Object.keys(SCENES) };
+}

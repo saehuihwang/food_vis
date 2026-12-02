@@ -1,0 +1,223 @@
+/* ============================================================
+   A graphic that stays in the background while the text scrolls
+   over it, after The Pudding's beer map.
+   ============================================================ */
+
+.scrolly-bg { position: relative; }
+
+.bg-graphic {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  display: grid;
+  place-items: center;
+  z-index: 0;
+}
+.bg-inner {
+  width: 100%;
+  max-width: 48rem;
+  padding: 0 var(--gut);
+  display: grid;
+  justify-items: center;
+}
+.bg-inner.bg-wide { max-width: 64rem; }
+/* a map that is the whole screen: it breaks out of the text column to the
+   window's edges, and has no frame of its own */
+.scrolly-bg.bleed { margin-inline: calc(50% - 50vw); }
+.bg-inner.bg-full { max-width: none; padding: 0; height: 100svh; }
+.scrolly-bg.bleed .bg-steps { padding-inline: var(--gut); }
+/* when photographs scroll down the right, the graphic sits left of them */
+.bg-inner.bg-left { justify-self: start; max-width: 40rem; }
+@media (max-width: 900px) { .bg-inner.bg-left { justify-self: center; max-width: none; } }
+.bg-inner > p { margin: 0 0 0.5rem; align-self: start; justify-self: start;
+  position: relative; z-index: 2; }
+/* the map's own labels can reach the title, so it carries the paper with it */
+.bg-inner > p .fig-title { display: inline-block; background: var(--paper);
+  padding: 0.1rem 0.5rem 0.1rem 0; }
+.bg-inner > div { width: 100%; }
+
+.bg-steps {
+  position: relative;
+  z-index: 1;
+  pointer-events: none;
+  /* the first card should not cover the map before the reader has seen it */
+  padding-top: 42svh;
+  padding-bottom: 46svh;
+}
+.bg-step {
+  min-height: 150svh;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+}
+.bg-step .card {
+  pointer-events: auto;
+  background: rgba(251, 250, 246, 0.94);
+  border: 1px solid var(--rule);
+  padding: clamp(1.1rem, 2vw, 1.6rem);
+  max-width: 23rem;
+  box-shadow: 0 14px 34px -24px rgba(23, 21, 15, 0.35);
+}
+/* photographs rather than text cards: one per screen, scrolling past the map */
+.bg-steps-photo .bg-step { justify-content: flex-end; min-height: 100svh; }
+.place-step .place {
+  pointer-events: auto;
+  margin: 0;
+  width: min(27rem, 46vw);
+  box-shadow: 0 18px 44px -28px rgba(23, 21, 15, 0.45);
+}
+.place-step img, .place-step .ph { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; display: block; }
+.place-step figcaption {
+  background: var(--paper);
+  border: 1px solid var(--rule); border-top: 0;
+  padding: 0.7rem 0.85rem 0.8rem;
+  display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.2rem 0.8rem;
+  margin: 0;
+}
+.place-step .place-kind { flex: 0 0 100%; }
+.place-step .place-link { margin-left: auto; margin-top: 0; }
+
+@media (max-width: 900px) {
+  .bg-steps-photo .bg-step { min-height: 0; }
+  .place-step .place { width: 100%; }
+}
+
+.bg-step .card p { margin: 0; font-size: 1.02rem; }
+.bg-step .card p + p { margin-top: 0.8rem; }
+
+@media (max-width: 900px) {
+  .bg-graphic { height: 62svh; background: var(--paper); border-bottom: 1px solid var(--rule); z-index: 3; }
+  .bg-steps { padding-top: 1.5rem; padding-bottom: 20svh; }
+  .bg-step { min-height: 0; padding-bottom: 34svh; justify-content: stretch; }
+  .bg-step .card { max-width: none; width: 100%; }
+}
+
+/* ============================================================
+   Beats: one graphic pinned for the whole section, cards scrolling up
+   over it, after The Pudding's "Table for One" (2017/07/eating-alone).
+   ============================================================ */
+.beats { position: relative; }
+.beats-stage {
+  position: sticky; top: 0; height: 100svh;
+  display: grid; place-items: center;
+  padding: 0 var(--gut);
+}
+.beats-layer {
+  grid-area: 1 / 1;
+  /* as wide as the column allows, but never taller than the screen */
+  width: min(100%, 64rem, calc((100svh - 4rem) / 0.74));
+  opacity: 0; transition: opacity 600ms ease;
+  pointer-events: none;
+}
+.beats-layer[data-layer="chart"] { width: min(100%, 64rem, calc((100svh - 3rem) / 0.56)); }
+.beats-layer.is-on { opacity: 1; pointer-events: auto; }
+.beats-prose {
+  position: relative; z-index: 1;
+  max-width: 30rem; margin: -100svh auto 0;
+  padding: 58svh var(--gut) 40svh;
+  pointer-events: none;
+}
+.beat { padding-bottom: 90svh; }
+.beat:last-child { padding-bottom: 30svh; }
+.beat p {
+  pointer-events: auto;
+  margin: 0; padding: 1rem 1.15rem;
+  background: rgba(251, 250, 246, 0.95);
+  border-radius: 3px;
+  box-shadow: 0 0 1px 2px var(--rule);
+  font-size: 1.12rem; line-height: 1.5;
+}
+
+/* ============================================================
+   The story map. A full-screen map pinned behind the chapters, with
+   the story in cards down the right, after The Pudding's "A Tale of
+   Two Cities" and "Happy Map".
+   ============================================================ */
+.story { position: relative; }
+.story-map {
+  position: sticky; top: 0; height: 100svh; width: 100%;
+  overflow: hidden; background: var(--paper-2);
+}
+#story-map-canvas { position: absolute; inset: 0; }
+.sm-canvas { position: absolute; inset: 0; display: block; }
+.sm-labels { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+.sm-labels text { font-family: var(--sans); }
+.story-caption {
+  position: absolute; top: 1.25rem; left: var(--gut); z-index: 2;
+  max-width: 26rem; padding: 0.55rem 0.8rem 0.4rem;
+  background: rgba(251, 250, 246, 0.92); border-radius: 3px;
+  box-shadow: 0 0 1px 2px var(--rule);
+  transition: opacity 400ms ease;
+}
+.story-caption.is-empty { opacity: 0; }
+.story-caption .fig-title { margin: 0; }
+.story-caption .scale { margin: 0.45rem 0 0.15rem; }
+
+.story-flow {
+  position: relative; z-index: 1;
+  margin-top: -100svh;
+  padding: 55svh var(--gut) 70svh;
+  pointer-events: none;
+}
+.sc {
+  pointer-events: auto;
+  width: min(30rem, 100%);
+  margin: 0 0 62svh auto;
+  padding: 1.15rem 1.3rem;
+  background: rgba(251, 250, 246, 0.96);
+  border-radius: 3px;
+  box-shadow: 0 0 1px 2px var(--rule), 0 18px 40px -30px rgba(23, 21, 15, 0.45);
+}
+.sc p { margin: 0 0 0.9rem; font-size: 1.06rem; line-height: 1.55; }
+.sc p:last-child { margin-bottom: 0; }
+.sc h2 { margin: 0 0 0.8rem; font-size: clamp(1.9rem, 3vw, 2.5rem); }
+.sc .lede { font-size: 1.15rem; }
+.sc-img { display: block; width: 100%; height: auto; margin-top: 0.9rem; border-radius: 2px; }
+.sc-photos { padding: 0.6rem; }
+.sc-photos .sc-img:first-child { margin-top: 0; }
+.sc-photos .ph { aspect-ratio: 4 / 3; margin-top: 0.6rem; }
+.sc-photos .ph:first-child { margin-top: 0; }
+.sc-photos .spotify-embed { margin: 0.6rem 0 0; }
+.sc-fig { margin: 0.9rem 0; }
+.sc-fig svg { width: 100%; height: auto; }
+.sc-place { padding: 0; overflow: hidden; }
+.sc-place .place { margin: 0; }
+.sc-place img { display: block; width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: cover; }
+.sc-place figcaption {
+  display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.2rem 0.8rem;
+  padding: 0.75rem 1rem 0.85rem; margin: 0; border: 0;
+}
+.sc-place .place-kind { flex: 0 0 100%; }
+.sc-place .place-link { margin-left: auto; margin-top: 0; }
+
+/* the line that opens the story sits in the middle, larger, and plainer */
+.sc-turn {
+  margin-left: auto; margin-right: auto; width: min(34rem, 100%);
+  text-align: center; background: rgba(251, 250, 246, 0.9);
+  padding: 1.4rem 1.6rem;
+}
+.sc-turn p {
+  font-family: var(--serif); font-size: clamp(1.7rem, 3vw, 2.4rem);
+  line-height: 1.22; letter-spacing: -0.01em; margin: 0;
+}
+.sc-turn .hl { font-style: italic; }
+
+@media (max-width: 900px) {
+  .sc { margin: 0 auto 70svh; width: min(34rem, 100%); }
+  .story-caption { right: var(--gut); max-width: none; }
+}
+
+/* the unit chart's key, in the map caption */
+.unit-key { display: flex; flex-wrap: wrap; align-items: center; gap: 0.35rem 0.5rem;
+  font-family: var(--sans); font-size: 0.84rem; color: var(--ink-2); }
+.unit-key i { display: inline-block; flex: none; }
+.unit-key .u-dot { width: 9px; height: 9px; border-radius: 50%; background: var(--accent); }
+.unit-key span { display: inline-flex; align-items: center; gap: 0.5rem; margin-right: 0.6rem; }
+.unit-key .u-tick { width: 2px; height: 14px; background: var(--ink); }
+.sc-chart .fig-title { margin: 0; font-size: 1.05rem; }
+
+/* a card followed by a longer run of map alone, so a new plot can be read
+   before the next card arrives over it */
+.sc.sc-linger { margin-bottom: 125svh; }
+.sc.sc-spacer { visibility: hidden; height: 1px; min-height: 0; padding: 0; border: 0; box-shadow: none; }
+@media (max-width: 900px) { .sc.sc-linger { margin-bottom: 120svh; } }
