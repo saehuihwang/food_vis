@@ -1,7 +1,7 @@
-import { readTokens, fmt, responsive } from './core.js?v=66';
-import { makeCuisine } from './cuisine.js?v=66';
-import { makeHistory } from './history.js?v=66';
-import { makeHero } from './hero.js?v=66';
+import { readTokens, fmt, responsive } from './core.js?v=74';
+import { makeCuisine } from './cuisine.js?v=74';
+import { makeHistory } from './history.js?v=74';
+import { makeHero } from './hero.js?v=74';
 
 const $  = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -73,7 +73,7 @@ function drop(sel) {
 async function storyMap() {
   const host = $('#story-map-canvas');
   if (!host) return;
-  const { makeStoryMap } = await import('./storymap.js?v=66');
+  const { makeStoryMap } = await import('./storymap.js?v=74');
   const map = await makeStoryMap(host, { caption: $('#story-caption') });
   $$('[data-fish="n"]').forEach(x => { x.textContent = '961'; });
 
@@ -115,7 +115,7 @@ async function storyMap() {
 async function cityStage() {
   const sec = $('#city');
   if (!sec) return;
-  const { makePoints } = await import('./points.js?v=66');
+  const { makePoints } = await import('./points.js?v=74');
   const [map, chart] = await Promise.all([
     makePoints($('#raw-map'), { ratio: 0.74 }),
     makeHistory($('#history-chart'), { tableHost: $('#history-table'), manual: true })

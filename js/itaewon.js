@@ -3,7 +3,7 @@
    them, and a pin for each place in the photographs. The pin for
    the photograph you are looking at is the one that lights up.
    ============================================================ */
-import { C, responsive } from './core.js?v=66';
+import { C, responsive } from './core.js?v=74';
 
 const ROAD_W = { motorway: 3.4, trunk: 3.4, primary: 2.6, secondary: 2.0,
                  tertiary: 1.5, residential: 0.9, unclassified: 0.8,

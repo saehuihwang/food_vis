@@ -142,38 +142,55 @@ section { position: relative; }
 
 .hero-mark { margin-bottom: 2rem; }
 
-/* the opening menu: ten dishes drawn by hand, and where each is found */
-#hero h1 { font-size: clamp(2.8rem, 7vw, 5.6rem); }
-.menu {
-  display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
-  gap: 2.2rem 2rem;
-  margin-top: clamp(2rem, 5vh, 3.5rem);
+/* the opening page: an abstract Seoul, its dishes around it, an arrow to each */
+#hero { position: relative; max-width: none; overflow: hidden; display: block;
+  min-height: max(100svh, 40rem); padding: 0; }
+#hero .hero-mid { position: relative; z-index: 3; max-width: 31rem; margin: 0;
+  padding: clamp(2rem, 7vh, 5rem) 0 0 var(--gut); text-align: left; }
+#hero h1 { font-size: clamp(2.6rem, 5.2vw, 4.8rem); }
+#hero .deck { font-size: clamp(1.05rem, 1.35vw, 1.3rem); }
+.menu { position: absolute; inset: 0; z-index: 1; pointer-events: none; }
+.hero-map { position: absolute; inset: 0; overflow: visible; }
+.hero-map .land-ink path { fill: none; stroke: #1c1915; stroke-width: 5; stroke-linejoin: round; }
+.hero-map .land-fill path { fill: #bfe0c5; stroke: #bfe0c5; stroke-width: 2.6; stroke-linejoin: round; }
+.hero-map .river path { fill: #8ec2dd; stroke: #1c1915; stroke-width: 1.6; stroke-linejoin: round; }
+.hero-map .shaft, .hero-map .head { fill: none; stroke: #1c1915; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+.hero-map .spot { fill: #1c1915; stroke: var(--paper); stroke-width: 2; }
+.dish {
+  position: absolute; margin: 0; z-index: 2;
+  left: var(--dx); top: var(--dy);
+  width: min(calc(var(--dw) * 1vw), calc(var(--dw) * 1.75vh));
+  transform: translate(-50%, -50%);
+  text-align: center;
 }
-.dish { margin: 0; text-align: center; }
-.dish svg { display: block; width: 100%; max-width: 150px; margin: 0 auto; overflow: visible; }
-.dish .art { fill: none; stroke: var(--ink); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
-.dish .dab { fill: var(--accent-2); opacity: 0.4; }
-.dish figcaption { display: flex; flex-direction: column; align-items: center; gap: 0.1rem; margin-top: 0.3rem; }
-.dish-ko { font-family: "Nanum Pen Script", var(--display); font-size: 2.1rem; line-height: 1; color: var(--ink); }
-.dish-place { font-family: var(--display); font-size: 0.82rem; color: var(--ink-2); letter-spacing: 0.01em; }
+.dish svg { display: block; width: 100%; overflow: visible; }
+.dish figcaption { display: flex; flex-direction: column; align-items: center; margin-top: -0.3rem; }
+.dish-ko { font-family: "Nanum Pen Script", var(--display); font-size: clamp(1.4rem, 2vw, 2.1rem); line-height: 1; color: var(--ink); }
+.dish-place { font-family: "Nanum Pen Script", var(--display); font-size: clamp(1rem, 1.3vw, 1.35rem); line-height: 1.1; color: var(--ink-2); }
 
-/* each drawing inks on, one after another; the dab and the paper fills
-   come in as the lines finish, so nothing shows before its outline */
 @media (prefers-reduced-motion: no-preference) {
-  .dish .art > * { stroke-dasharray: 1 1; stroke-dashoffset: 1; fill-opacity: 0;
-    transition: stroke-dashoffset 1.3s cubic-bezier(.45,.05,.35,1) calc(var(--i) * 0.13s),
-                fill-opacity 0.4s ease calc(var(--i) * 0.13s + 0.7s); }
-  .dish .dab { opacity: 0; transition: opacity 0.6s ease calc(var(--i) * 0.13s + 0.6s); }
-  .dish figcaption { opacity: 0; transform: translateY(4px);
-    transition: opacity 0.5s ease calc(var(--i) * 0.13s + 0.5s), transform 0.5s ease calc(var(--i) * 0.13s + 0.5s); }
-  .menu.is-drawn .art > * { stroke-dashoffset: 0; fill-opacity: 1; }
-  .menu.is-drawn .dab { opacity: 0.4; }
-  .menu.is-drawn figcaption { opacity: 1; transform: none; }
+  .dish .dish-in { opacity: 0; transform: scale(0.88) rotate(-4deg);
+    transition: opacity 0.7s ease calc(var(--i) * 0.09s), transform 0.9s cubic-bezier(.2,.8,.2,1.15) calc(var(--i) * 0.09s); }
+  .menu.is-in .dish-in { opacity: 1; transform: none; }
+  .menu.is-in .dish svg { animation: bob var(--dur) ease-in-out calc(var(--i) * -0.7s) infinite alternate; }
+  .hero-map .land { opacity: 0; transition: opacity 0.8s ease; }
+  .menu.is-in .hero-map .land { opacity: 1; }
+  .hero-map .shaft, .hero-map .head { stroke-dasharray: 1 1; stroke-dashoffset: 1; }
+  .hero-map .shaft { transition: stroke-dashoffset 0.7s ease calc(0.9s + var(--i) * 0.09s); }
+  .hero-map .head { transition: stroke-dashoffset 0.25s ease calc(1.55s + var(--i) * 0.09s); }
+  .hero-map .spot { opacity: 0; transition: opacity 0.3s ease calc(1.6s + var(--i) * 0.09s); }
+  .menu.is-in .shaft, .menu.is-in .head { stroke-dashoffset: 0; }
+  .menu.is-in .spot { opacity: 1; }
 }
+@keyframes bob { from { transform: translateY(-3px) rotate(-1deg); } to { transform: translateY(4px) rotate(1deg); } }
+
 @media (max-width: 760px) {
-  .menu { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.8rem 1rem; }
+  #hero { min-height: max(118svh, 52rem); }
+  #hero .hero-mid { padding-right: var(--gut); }
+  .dish { left: var(--mx); top: var(--my); width: calc(var(--mw) * 1vw); }
 }
+
+
 
 .scroll-cue {
   font-family: var(--sans); font-size: 0.6875rem; letter-spacing: 0.01em; color: var(--muted);

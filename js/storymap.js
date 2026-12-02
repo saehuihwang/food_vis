@@ -12,7 +12,7 @@
    Drawn on canvas so a zoom across ten thousand streets stays smooth;
    the labels sit in an SVG on top so text never scales.
    ============================================================ */
-import { C } from './core.js?v=66';
+import { C } from './core.js?v=74';
 
 const JANGCHUNG = '11140580';
 const CHINESE = '중국식';
