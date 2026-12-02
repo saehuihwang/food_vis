@@ -270,7 +270,7 @@
    stays through its chapter, so the line reads over the map and the cards */
 .explore-span { position: relative; }
 .sc.sc-explore.is-band { top: 0; z-index: 4; width: auto; max-width: none;
-  margin: 0 calc(-1 * var(--gut)) 60svh; padding: 1.1rem var(--gut) 0.9rem;
+  margin: 0 calc(-1 * var(--gut)) 105svh; padding: 1.1rem var(--gut) 0.9rem;
   background: rgba(251, 250, 246, 0.95); box-shadow: 0 1px 0 var(--rule); text-shadow: none; }
 .sc-explore.is-done .nudge { display: none; }
 .pick select:disabled { cursor: default; opacity: 1; color: var(--accent); }

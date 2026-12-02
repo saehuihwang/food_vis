@@ -12,7 +12,7 @@
    Drawn on canvas so a zoom across ten thousand streets stays smooth;
    the labels sit in an SVG on top so text never scales.
    ============================================================ */
-import { C } from './core.js?v=119';
+import { C } from './core.js?v=120';
 
 const JANGCHUNG = '11140580';
 const CHINESE = '중국식';
@@ -35,8 +35,7 @@ const SCENES = {
   daerimCity: { box: 'seoul', layers: ['chinese', 'chineseTop'],
                 title: '', legend: 'chinese' },
   // Itaewon opens at city scale, like Daerim, and only then goes close
-  itaewonCity: { box: 'seoul', layers: ['foreign', 'foreignTop'],
-                title: 'Proportion of restaurants that serve other foreign food', legend: 'foreign' },
+  itaewonCity: { box: 'seoul', layers: ['foreign', 'foreignTop'], title: '', legend: 'foreign' },
   itaewon:    { box: [126.9868, 37.5246, 127.0209, 37.5504], layers: ['itStreets', 'itDots', 'itPins'],
                 title: 'Itaewon 1-dong, Itaewon 2-dong and Hannam-dong' },
   // the three neighbourhoods' restaurants lift off the map into one row per cuisine
@@ -45,11 +44,10 @@ const SCENES = {
   // then only Other foreign and Western stay, and Seoul's shares come in
   itaewonSeoul: { box: [126.9868, 37.5246, 127.0209, 37.5504],
                 layers: ['itStreetsDim', 'itDots', 'itChart', 'itSeoul'], title: '', legend: 'itSeoul' },
-  fish:       { box: 'seoulGuri', pad: 1.32, layers: ['fishShare', 'fishTop'],
-                title: 'Proportion of restaurants that serve raw fish', legend: 'fish' },
+  fish:       { box: 'seoulGuri', pad: 1.32, layers: ['fishShare', 'fishTop'], title: '', legend: 'fish' },
   fishRoutes: { box: 'seoulGuri', pad: 1.32,
                 layers: ['fishShare', 'fishTop', 'markets', 'marketLabels', 'routesGuri', 'routesNory'],
-                title: 'Proportion of restaurants that serve raw fish', legend: 'fish' },
+                title: '', legend: 'fish' },
 };
 
 export async function makeStoryMap(host, opts = {}) {
@@ -696,7 +694,7 @@ export async function makeStoryMap(host, opts = {}) {
     caption.innerHTML = html;
     caption.classList.toggle('is-empty', !html);
     // an explorer map's legend sits at the bottom right, as at the end
-    caption.classList.toggle('at-corner', s.legend === 'pick' || s.legend === 'chinese');
+    caption.classList.toggle('at-corner', ['pick', 'chinese', 'foreign', 'fish'].includes(s.legend));
   }
 
   /** The Itaewon photo pins; the one for the card on screen is lit. */

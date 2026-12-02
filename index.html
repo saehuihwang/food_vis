@@ -155,14 +155,15 @@
 
     </div><!-- /explore-span -->
 
-    <!-- back to the explorer, this time pointed at Itaewon's food -->
-    <div class="sc-hold">
-      <div class="sc sc-explore" data-scene="explore" data-key="8" data-next="#itaewon">
+    <!-- back to the explorer, held until Other foreign is picked; the pick
+         stays at the top through the Itaewon chapter -->
+    <div class="explore-span">
+      <div class="sc sc-explore is-band" data-scene="explore" data-key="8" data-lock="1"
+        data-next="#itaewon">
         <p class="fig-title explore-title">Proportion of restaurants that are
           <span class="pick"><select aria-label="Restaurant type"></select></span></p>
         <p class="nudge" aria-live="polite">Now try <button type="button" class="nudge-key">Other foreign</button>.</p>
       </div>
-    </div>
 
     <!-- ---------------- Itaewon ---------------- -->
     <div class="sc sc-head" data-scene="itaewonCity" id="itaewon">
@@ -232,8 +233,19 @@
         Hannam-dong against Seoul</p>
     </div>
 
+    </div><!-- /explore-span -->
+
+    <!-- the explorer once more, held until Raw fish is picked; the pick stays
+         at the top through the raw fish chapter -->
+    <div class="explore-span">
+      <div class="sc sc-explore is-band" data-scene="explore" data-key="14" data-lock="1"
+        data-next="#rawfish">
+        <p class="fig-title explore-title">Proportion of restaurants that are
+          <span class="pick"><select aria-label="Restaurant type"></select></span></p>
+        <p class="nudge" aria-live="polite">Now try <button type="button" class="nudge-key">Raw fish</button>.</p>
+      </div>
+
     <!-- ---------------- Raw fish ---------------- -->
-    <div class="sc sc-spacer sc-linger" data-scene="fish" aria-hidden="true"></div>
     <div class="sc sc-head" data-scene="fish" id="rawfish">
       <h2>Hwe (Raw fish / sashimi)</h2>
     </div>
@@ -251,6 +263,7 @@
       <img class="sc-img" width="1700" height="1133" src="img/seafood-3.jpg" alt="Seafood at a market." loading="lazy">
     </div>
 
+    </div><!-- /explore-span -->
   </div>
 </section>
 
@@ -295,6 +308,6 @@
 <script src="js/vendor/d3.v7.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/topojson-client@3.1.0/dist/topojson-client.min.js"></script>
 <script src="https://www.youtube.com/iframe_api" async></script>
-<script type="module" src="js/main.js?v=119"></script>
+<script type="module" src="js/main.js?v=120"></script>
 </body>
 </html>
