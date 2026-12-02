@@ -227,20 +227,20 @@ const DISHES = [
 const SVGNS = 'http://www.w3.org/2000/svg';
 const phone = () => window.matchMedia('(max-width: 760px)').matches;
 
-/** The abstract map, the dishes around it, and an arrow from each to its place. */
+/** Seoul's streets and rivers, as the story's own map draws them, and the
+    dishes around it. */
 export async function makeHero(host) {
   if (!host) return;
   const hero = host.closest('#hero') || host.parentElement;
-  // a hand-drawn wobble, shared by every drawing, the map and the arrows
   host.innerHTML = `
     <svg class="hero-map" aria-hidden="true">
-      <defs><filter id="marker" x="-5%" y="-5%" width="110%" height="110%">
-        <feTurbulence type="fractalNoise" baseFrequency="0.03" numOctaves="2" seed="4"/>
-        <feDisplacementMap in="SourceGraphic" scale="2.6"/></filter>
+      <defs>
+        <filter id="marker" x="-5%" y="-5%" width="110%" height="110%">
+          <feTurbulence type="fractalNoise" baseFrequency="0.03" numOctaves="2" seed="4"/>
+          <feDisplacementMap in="SourceGraphic" scale="2.6"/></filter>
         <clipPath id="seoul-clip"></clipPath></defs>
-      <g class="land" filter="url(#marker)"><g class="land-ink"></g><g class="land-fill"></g>
-        <g class="river" clip-path="url(#seoul-clip)"></g></g>
-      <g class="arrows" filter="url(#marker)"></g>
+      <g class="land"><g class="land-ink"></g><g class="land-fill"></g>
+        <g clip-path="url(#seoul-clip)"><path class="water"/><path class="trunk"/><path class="motorway"/></g></g>
     </svg>` +
     DISHES.map((d, i) => `
     <figure class="dish" style="--i:${i};--dx:${d.d[0]}%;--dy:${d.d[1]}%;--dw:${d.d[2]};--mx:${d.m[0]}%;--my:${d.m[1]}%;--mw:${d.m[2]};--dur:${6 + (i * 7) % 5}s">
@@ -253,18 +253,17 @@ export async function makeHero(host) {
       </div>
     </figure>`).join('');
 
+  const go = () => requestAnimationFrame(() => host.classList.add('is-in'));
+  (document.fonts ? document.fonts.ready : Promise.resolve()).then(go);
+  setTimeout(go, 1500);
+
   const svg = d3.select(host).select('svg.hero-map');
-  const [geo, water] = await Promise.all([
+  const [geo, base] = await Promise.all([
     fetch('data/seoul_dongs.geojson').then(r => r.json()),
-    fetch('data/seoul_river.json').then(r => r.json()).catch(() => ({ river: [] })),
+    fetch('data/basemap.json').then(r => r.json()),
   ]);
-  // d3 reads a ring's winding to know which side is inside; a ring wound the
-  // other way would cover the whole globe, so each is turned if it needs to be
-  const river = { type: 'MultiPolygon', coordinates: water.river.map(r => {
-    const ring = r.concat([r[0]]);
-    return d3.geoArea({ type: 'Polygon', coordinates: [ring] }) > 2 * Math.PI ? [ring.reverse()] : [ring];
-  }) };
-  const figs = [...host.querySelectorAll('.dish')];
+  const motor = base.roads.filter(r => r.k === 'motorway');
+  const trunk = base.roads.filter(r => r.k !== 'motorway');
 
   function layout() {
     const W = hero.clientWidth, H = hero.clientHeight;
@@ -272,57 +271,22 @@ export async function makeHero(host) {
     // the map's box: right of the title on a wide screen, under it on a phone
     const box = phone()
       ? [[W * 0.1, H * 0.5], [W * 0.9, H * 0.81]]
-      : [[W * 0.37, H * 0.25], [W * 0.82, H * 0.80]];
+      : [[W * 0.37, H * 0.24], [W * 0.82, H * 0.82]];
     const proj = d3.geoMercator().fitExtent(box, geo);
     const path = d3.geoPath(proj);
-    // every neighbourhood drawn twice: a thick ink line, then the fill on top,
-    // so only the city's outer edge keeps its line
+    // lines and rings are projected point by point, as flat shapes, the way
+    // the story's map draws them
+    const flat = (pts, close) => 'M' + pts.map(p => proj(p).map(v => v.toFixed(1)).join(',')).join('L') + (close ? 'Z' : '');
+    // every neighbourhood drawn twice, an outline then the fill on top, so only
+    // the city's outer edge keeps its line
     svg.select('.land-ink').selectAll('path').data(geo.features).join('path').attr('d', path);
     svg.select('.land-fill').selectAll('path').data(geo.features).join('path').attr('d', path);
     svg.select('#seoul-clip').selectAll('path').data(geo.features).join('path').attr('d', path);
-    svg.select('.river').selectAll('path').data([river]).join('path').attr('d', path);
-
-    // arrows: from the edge of each drawing to its place, bowed a little
-    // (measured from the layout, not the screen, so the entrance and the
-    // gentle floating never move an arrow)
-    const arrows = DISHES.map((d, i) => {
-      const [tx, ty] = proj(d.at);
-      const f = figs[i];
-      // the drawing and its label together, so no arrow crosses the words
-      const art = { width: f.offsetWidth * 0.9, height: f.offsetHeight };
-      const cx = f.offsetLeft, cy = f.offsetTop;
-      let dx = tx - cx, dy = ty - cy;
-      const len = Math.hypot(dx, dy) || 1; dx /= len; dy /= len;
-      // leave the drawing where the line to the place crosses its box
-      const t = Math.min(Math.abs((art.width / 2) / (dx || 1e-6)), Math.abs((art.height / 2) / (dy || 1e-6))) + 4;
-      const sx = cx + dx * t, sy = cy + dy * t;
-      const ex = tx - dx * 8, ey = ty - dy * 8;
-      const bow = (cx < tx ? -1 : 1) * Math.min(60, len * 0.18);
-      const qx = (sx + ex) / 2 - dy * bow, qy = (sy + ey) / 2 + dx * bow;
-      let hx = ex - qx, hy = ey - qy; const hl = Math.hypot(hx, hy) || 1; hx /= hl; hy /= hl;
-      const head = a => {
-        const c = Math.cos(a), s = Math.sin(a);
-        return [ex - (hx * c - hy * s) * 9, ey - (hx * s + hy * c) * 9];
-      };
-      const [l, r] = [head(0.5), head(-0.5)];
-      return { d: `M${sx},${sy} Q${qx},${qy} ${ex},${ey}`, h: `M${l[0]},${l[1]} L${ex},${ey} L${r[0]},${r[1]}`, tx, ty, i };
-    });
-    const g = svg.select('.arrows').selectAll('g.a').data(arrows).join(enter => {
-      const n = enter.append('g').attr('class', 'a');
-      n.append('path').attr('class', 'shaft').attr('pathLength', 1);
-      n.append('path').attr('class', 'head').attr('pathLength', 1);
-      n.append('circle').attr('class', 'spot');
-      return n;
-    });
-    g.style('--i', a => a.i);
-    g.select('.shaft').attr('d', a => a.d);
-    g.select('.head').attr('d', a => a.h);
-    g.select('.spot').attr('cx', a => a.tx).attr('cy', a => a.ty).attr('r', 4);
+    svg.select('.water').attr('d', base.water.filter(r => r.length > 3).map(r => flat(r, true)).join(''));
+    svg.select('.trunk').attr('d', trunk.map(r => flat(r.p)).join(''));
+    svg.select('.motorway').attr('d', motor.map(r => flat(r.p)).join(''));
   }
 
   layout();
   new ResizeObserver(() => layout()).observe(hero);
-  const go = () => requestAnimationFrame(() => { layout(); host.classList.add('is-in'); });
-  (document.fonts ? document.fonts.ready : Promise.resolve()).then(go);
-  setTimeout(go, 1500);
 }

@@ -4,7 +4,7 @@
      lq   colour each dong by how over-represented one trade is
      sig  colour by how distinctive the dong is overall (its top trade)
    ============================================================ */
-import { S, C, lqColor, lq, cnt, cell, tip, lqTxt, fmt, bus, responsive, signature } from './core.js?v=74';
+import { S, C, lqColor, lq, cnt, cell, tip, lqTxt, fmt, bus, responsive, signature } from './core.js?v=81';
 
 export function makeMap(host, opts = {}) {
   const { interactive = true, labels = true } = opts;

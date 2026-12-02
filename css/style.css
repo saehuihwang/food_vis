@@ -142,6 +142,24 @@ section { position: relative; }
 
 .hero-mark { margin-bottom: 2rem; }
 
+/* the second page: Seoul pulls back to the world, over a muted film */
+.fly { position: relative; height: 330svh; background: #101b26; }
+.fly-stage { position: sticky; top: 0; height: 100svh; overflow: hidden; }
+.fly-video { position: absolute; inset: 0; pointer-events: none; }
+.fly-video iframe {
+  position: absolute; top: 50%; left: 50%; border: 0;
+  width: max(100vw, 177.78svh); height: max(56.25vw, 100svh);
+  transform: translate(-50%, -50%) scale(1.3);   /* crops YouTube's title bar off */
+}
+.fly-dim { position: absolute; inset: 0; background: rgba(12, 22, 34, 0.62); }
+.fly canvas { position: absolute; inset: 0; }
+.fly-text { position: relative; margin-top: 115svh; padding: 0 var(--gut); }
+.fly-text p {
+  margin: 0 auto; max-width: 24ch; text-align: center; color: #fffaf0;
+  font-family: var(--display); font-size: clamp(1.6rem, 3.6vw, 2.75rem);
+  line-height: 1.22; letter-spacing: -0.018em; text-shadow: 0 2px 18px rgba(0,0,0,0.55);
+}
+
 /* the opening page: an abstract Seoul, its dishes around it, an arrow to each */
 #hero { position: relative; max-width: none; overflow: hidden; display: block;
   min-height: max(100svh, 40rem); padding: 0; }
@@ -151,11 +169,11 @@ section { position: relative; }
 #hero .deck { font-size: clamp(1.05rem, 1.35vw, 1.3rem); }
 .menu { position: absolute; inset: 0; z-index: 1; pointer-events: none; }
 .hero-map { position: absolute; inset: 0; overflow: visible; }
-.hero-map .land-ink path { fill: none; stroke: #1c1915; stroke-width: 5; stroke-linejoin: round; }
-.hero-map .land-fill path { fill: #bfe0c5; stroke: #bfe0c5; stroke-width: 2.6; stroke-linejoin: round; }
-.hero-map .river path { fill: #8ec2dd; stroke: #1c1915; stroke-width: 1.6; stroke-linejoin: round; }
-.hero-map .shaft, .hero-map .head { fill: none; stroke: #1c1915; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
-.hero-map .spot { fill: #1c1915; stroke: var(--paper); stroke-width: 2; }
+.hero-map .land-ink path { fill: none; stroke: #1c1915; stroke-width: 3; stroke-linejoin: round; }
+.hero-map .land-fill path { fill: #e4eedf; stroke: #e4eedf; stroke-width: 1.2; stroke-linejoin: round; }
+.hero-map .water { fill: #a9d1e8; fill-rule: nonzero; }
+.hero-map .trunk { fill: none; stroke: #ffffff; stroke-width: 1.1; stroke-linecap: round; stroke-linejoin: round; }
+.hero-map .motorway { fill: none; stroke: #f2cf6e; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .dish {
   position: absolute; margin: 0; z-index: 2;
   left: var(--dx); top: var(--dy);
@@ -175,12 +193,6 @@ section { position: relative; }
   .menu.is-in .dish svg { animation: bob var(--dur) ease-in-out calc(var(--i) * -0.7s) infinite alternate; }
   .hero-map .land { opacity: 0; transition: opacity 0.8s ease; }
   .menu.is-in .hero-map .land { opacity: 1; }
-  .hero-map .shaft, .hero-map .head { stroke-dasharray: 1 1; stroke-dashoffset: 1; }
-  .hero-map .shaft { transition: stroke-dashoffset 0.7s ease calc(0.9s + var(--i) * 0.09s); }
-  .hero-map .head { transition: stroke-dashoffset 0.25s ease calc(1.55s + var(--i) * 0.09s); }
-  .hero-map .spot { opacity: 0; transition: opacity 0.3s ease calc(1.6s + var(--i) * 0.09s); }
-  .menu.is-in .shaft, .menu.is-in .head { stroke-dashoffset: 0; }
-  .menu.is-in .spot { opacity: 1; }
 }
 @keyframes bob { from { transform: translateY(-3px) rotate(-1deg); } to { transform: translateY(4px) rotate(1deg); } }
 

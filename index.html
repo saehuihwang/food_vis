@@ -26,10 +26,21 @@
 </header>
 
 <!-- ==================== OPENING ==================== -->
-<section class="statement media-statement">
-  <div class="media-bg"><div class="ph">Photo or video &middot; Seoul at night &middot; credit here</div></div>
-  <p><span class="line">Nearly <strong>12.8 million</strong> people visit Seoul every year.
-    Most come for a city known for K-pop, beauty and fashion.</span></p>
+<!-- Seoul pulls back to the world and the routes into Incheon draw in, over
+     a muted excerpt of VisitSeoul TV's film (start and end are in the src) -->
+<section class="fly" id="fly">
+  <div class="fly-stage">
+    <div class="fly-video">
+      <iframe src="https://www.youtube-nocookie.com/embed/tli25GoI8yg?autoplay=1&amp;mute=1&amp;controls=0&amp;loop=1&amp;playlist=tli25GoI8yg&amp;start=20&amp;end=80&amp;playsinline=1&amp;rel=0&amp;disablekb=1&amp;iv_load_policy=3&amp;modestbranding=1"
+        title="Seoul x BTS, VisitSeoul TV" allow="autoplay; encrypted-media" tabindex="-1" loading="eager"></iframe>
+    </div>
+    <div class="fly-dim"></div>
+    <canvas aria-hidden="true"></canvas>
+  </div>
+  <div class="fly-text">
+    <p><span class="line">Nearly <strong>12.8 million</strong> people visit Seoul every year.
+      Most come for a city known for K-pop, beauty and fashion.</span></p>
+  </div>
 </section>
 
 <!-- ==================== THE CITY ==================== -->
@@ -262,6 +273,7 @@
 </footer>
 
 <script src="js/vendor/d3.v7.min.js"></script>
-<script type="module" src="js/main.js?v=74"></script>
+<script src="https://cdn.jsdelivr.net/npm/topojson-client@3.1.0/dist/topojson-client.min.js"></script>
+<script type="module" src="js/main.js?v=81"></script>
 </body>
 </html>
