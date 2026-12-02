@@ -42,7 +42,7 @@ export async function makeBgVideo(section, { id, start, end }) {
   // so the page passes from paper to film and back without an edge
   // The last line fades as it scrolls away, and the words turn from white to
   // ink with it, so they stay legible on whatever is behind them
-  const lines = [...section.querySelectorAll('.statement p')];
+  const lines = [...section.querySelectorAll('.film-lines p')];
   const ink = d3.interpolateRgb('#17150F', '#fbf7ee');
   const fade = () => {
     const r = section.getBoundingClientRect(), vh = window.innerHeight;
@@ -54,10 +54,20 @@ export async function makeBgVideo(section, { id, start, end }) {
     // so YouTube's pause mark never appears on screen
     const now = o > 0.01;
     if (now !== want) { want = now; if (want) go(); else if (ready) player.pauseVideo(); }
-    for (const p of lines) {
+    // across the one pinned screen, the first line hands over to the second
+    const span = r.height - vh;
+    const t = span > 0 ? Math.max(0, Math.min(1, -r.top / span)) : 0;
+    // the first is gone before the second comes, so they never overlap
+    const ease = (a, b) => { const x = Math.max(0, Math.min(1, (t - a) / (b - a))); return x * x * (3 - 2 * x); };
+    const gone = ease(0.32, 0.48), come = ease(0.52, 0.68);
+    lines.forEach((p, i) => {
       p.style.color = ink(o);
       p.style.textShadow = `0 2px 20px rgba(0,0,0,${(0.6 * o).toFixed(2)})`;
-    }
+      if (lines.length === 2) {
+        p.style.opacity = (i ? come : 1 - gone).toFixed(3);
+        p.style.transform = `translateY(${((i ? 1 - come : -gone) * 14).toFixed(1)}px)`;
+      }
+    });
   };
   addEventListener('scroll', fade, { passive: true }); addEventListener('resize', fade); fade();
 }

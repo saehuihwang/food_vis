@@ -3,7 +3,7 @@
    one scale. Shading is a share of each neighbourhood's restaurants, on
    a single sequential hue.
    ============================================================ */
-import { C, tip, fmt, el, responsive, tableView } from './core.js?v=111';
+import { C, tip, fmt, el, responsive, tableView } from './core.js?v=112';
 
 const RAMP = ['paper-2', 'lq-hi-1', 'lq-hi-2', 'lq-hi-3', 'lq-hi-4'];
 
