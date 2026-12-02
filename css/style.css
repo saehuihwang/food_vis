@@ -793,3 +793,13 @@ footer li { margin-bottom: 0.35rem; }
   font-family: var(--serif); font-weight: 400; font-size: clamp(1.45rem, 2.6vw, 1.9rem);
   line-height: 1.45; letter-spacing: -0.005em; color: #fbf7ee; }
 
+
+/* the explorer, wherever it appears: a larger title line carrying the
+   dropdown, centred, and the legend at the bottom right of the map */
+.explore-title, #cuisine-note .fig-title { font-size: clamp(1.45rem, 2.4vw, 1.95rem); line-height: 1.3;
+  letter-spacing: -0.005em; text-align: center; }
+.sc.sc-explore p.explore-title { font-size: clamp(1.45rem, 2.4vw, 1.95rem); line-height: 1.3; }
+#cuisine-note { text-align: center; margin: 0 0 0.5rem; }
+#cuisine .chart-frame { position: relative; }
+#cuisine-legend { position: absolute; right: 0; bottom: 0; z-index: 1; }
+#cuisine-legend .scale { margin: 0; }

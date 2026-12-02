@@ -251,24 +251,17 @@
 @media (min-width: 900px) { #city .beats-layer[data-layer="compare"] { width: min(50vw, 44rem); } }
 #compare-chart .fig-title { margin: 0 0 0.9rem; }
 
-/* the explore card holds in place while the reader picks */
+/* the explore stops: the end explorer's title line, centred over the map,
+   with no card around it; the legend moves to the bottom right */
 .sc-hold { height: 170svh; margin-bottom: 40svh; pointer-events: none; }
-.sc.sc-explore { position: sticky; top: 22svh; margin-bottom: 0; width: min(31rem, 100%); }
-.dd { position: relative; display: inline-block; }
-.sc-explore .explore-line { margin: 0; }
-.dd-btn { display: inline-flex; align-items: center; gap: 0.45rem; cursor: pointer;
-  font: inherit; font-weight: 700; color: var(--accent); background: none;
-  border: 0; border-bottom: 1.5px solid var(--accent); padding: 0 0.1rem 0.05rem; border-radius: 0; }
-.dd-btn::after { content: ""; width: 0.4em; height: 0.4em; margin-top: -0.25em;
-  border-right: 1.5px solid currentColor; border-bottom: 1.5px solid currentColor; transform: rotate(45deg); }
-.dd-btn[aria-expanded="true"]::after { transform: rotate(225deg); margin-top: 0.2em; }
-.dd-list { position: absolute; left: 0; top: calc(100% + 0.4rem); z-index: 5; margin: 0; padding: 0.35rem 0;
-  list-style: none; min-width: 15rem; max-height: 50svh; overflow: auto;
-  background: var(--paper); border-radius: 3px;
-  box-shadow: 0 0 1px 1px var(--rule), 0 18px 40px -20px rgba(23, 21, 15, 0.45); }
-.dd-list [role="option"] { padding: 0.5rem 0.95rem; cursor: pointer; font: 400 1rem/1.3 var(--sans); color: var(--ink); }
-.dd-list [role="option"]:hover, .dd-list [role="option"]:focus { background: var(--paper-2); outline: none; }
-.dd-list [aria-selected="true"] { font-weight: 700; }
-/* the type the story turns to next: in the accent, in its usual place */
-.dd-list .dd-key { color: var(--accent); }
-@media (max-width: 900px) { .sc-hold { margin-bottom: 40svh; } .sc.sc-explore { margin: 0 auto; } }
+.sc.sc-explore { position: sticky; top: 1.75rem; margin: 0 auto; width: min(100%, 52rem);
+  background: none; box-shadow: none; padding: 0; text-align: center;
+  text-shadow: 0 0 10px var(--paper), 0 0 4px var(--paper), 0 0 2px var(--paper); }
+.sc.sc-explore .explore-title { margin: 0; }
+.sc-explore .nudge { margin: 0.6rem 0 0; font-family: var(--sans); font-size: 1.05rem; color: var(--accent);
+  opacity: 0; transform: translateY(4px); transition: opacity 0.5s, transform 0.5s; }
+.sc-explore.is-nudging .nudge { opacity: 1; transform: none; }
+.nudge-key { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer;
+  border-bottom: 1.5px solid currentColor; font-weight: 600; }
+.story-caption.at-corner { top: auto; left: auto; bottom: 1.5rem; right: var(--gut); }
+@media (max-width: 900px) { .sc-hold { margin-bottom: 40svh; } }

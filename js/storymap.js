@@ -12,7 +12,7 @@
    Drawn on canvas so a zoom across ten thousand streets stays smooth;
    the labels sit in an SVG on top so text never scales.
    ============================================================ */
-import { C } from './core.js?v=116';
+import { C } from './core.js?v=117';
 
 const JANGCHUNG = '11140580';
 const CHINESE = '중국식';
@@ -689,6 +689,7 @@ export async function makeStoryMap(host, opts = {}) {
     }
     caption.innerHTML = html;
     caption.classList.toggle('is-empty', !html);
+    caption.classList.toggle('at-corner', s.legend === 'pick');
   }
 
   /** The Itaewon photo pins; the one for the card on screen is lit. */
