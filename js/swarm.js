@@ -4,7 +4,7 @@
    evenly across the city or hoarded by two or three streets.
    Drag across the axis to brush a range; the map follows.
    ============================================================ */
-import { S, C, lqColor, lq, cnt, cell, tip, lqTxt, fmt, pct, bus, responsive, ranking } from './core.js?v=101';
+import { S, C, lqColor, lq, cnt, cell, tip, lqTxt, fmt, pct, bus, responsive, ranking } from './core.js?v=105';
 
 export function makeSwarm(host, opts = {}) {
   const { minN = 5, height = 300, onBrush = null } = opts;

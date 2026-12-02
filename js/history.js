@@ -7,7 +7,7 @@
    zero and share the same rules, and each line is labelled in its own
    colour, so neither can be read off the other's axis.
    ============================================================ */
-import { C, fmt, tip, responsive, tableView } from './core.js?v=101';
+import { C, fmt, responsive, tableView } from './core.js?v=105';
 
 const FROM = 1970, TO = 2025;
 const SOLID = 1995;   // the register holds few businesses closed before this
@@ -156,34 +156,6 @@ export async function makeHistory(host, opts = {}) {
     };
     parts.forEach(q => { q.shown = false; });
     setStage(stage, false);
-
-    // hover: one crosshair, both values
-    const hair = root.append('line').attr('stroke', C.ink).attr('stroke-width', 1)
-      .attr('y1', M.t).attr('y2', H - M.b).attr('opacity', 0);
-    const dN = root.append('circle').attr('r', 4).attr('fill', C.accent).attr('opacity', 0);
-    const dG = root.append('circle').attr('r', 4).attr('fill', C.ink).attr('opacity', 0);
-    root.append('rect').attr('x', M.l).attr('y', M.t)
-      .attr('width', W - M.l - M.r).attr('height', H - M.t - M.b)
-      .attr('fill', 'transparent')
-      .on('pointermove', ev => {
-        const [mx] = d3.pointer(ev);
-        const yr = Math.max(FROM, Math.min(TO, Math.round(x.invert(mx))));
-        const r = rows.find(q => q.y === yr);
-        if (!r) return;
-        hair.attr('x1', x(yr)).attr('x2', x(yr)).attr('opacity', 0.3);
-        dN.attr('cx', x(yr)).attr('cy', yN(r.n)).attr('opacity', 1);
-        dG.attr('cx', x(yr)).attr('cy', r.g != null ? yG(r.g) : -99)
-          .attr('opacity', r.g != null ? 1 : 0);
-        tip.show(`<b>${yr}</b>` +
-          `<div class="t-row"><span>Restaurants</span><span>${fmt(r.n)}</span></div>` +
-          (r.g != null
-            ? `<div class="t-row"><span>Income per person</span><span>$${fmt(r.g)}</span></div>`
-            : ''), ev);
-      })
-      .on('pointerleave', () => {
-        tip.hide();
-        hair.attr('opacity', 0); dN.attr('opacity', 0); dG.attr('opacity', 0);
-      });
   }
 
   responsive(host, layout);

@@ -144,10 +144,9 @@ section { position: relative; }
 .hero-mark { margin-bottom: 2rem; }
 
 /* a muted film behind a run of statements */
-.over-film { position: relative; background: #0c0b09; }
+.over-film { position: relative; }
 .over-film .bgv { position: sticky; top: 0; height: 100svh; margin-bottom: -100svh; overflow: hidden;
-  opacity: 0; transition: opacity 1.2s ease; }
-.over-film .bgv.on { opacity: 1; }
+  opacity: 0; background: #0c0b09; }
 .over-film .bgv::after { content: ""; position: absolute; inset: 0; background: rgba(8, 7, 5, 0.55); }
 .over-film .bgv-player, .over-film .bgv iframe {
   position: absolute; top: 50%; left: 50%; border: 0; pointer-events: none;
@@ -155,7 +154,7 @@ section { position: relative; }
   transform: translate(-50%, -50%) scale(1.3);   /* crops YouTube's title bar off */
 }
 .over-film .statement { position: relative; z-index: 1; }
-.over-film .statement p, .over-film .statement .small { color: #fbf7ee; text-shadow: 0 2px 20px rgba(0,0,0,0.6); }
+.over-film .statement p, .over-film .statement .small { color: #fbf7ee; }
 
 /* the title page: ten dishes from above, edge to edge, faded well back */
 #hero { position: relative; max-width: none; overflow: hidden; display: grid;
