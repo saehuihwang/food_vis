@@ -774,3 +774,12 @@ footer li { margin-bottom: 0.35rem; }
 }
 
 .nowrap { white-space: nowrap; }
+
+/* ---------- a paragraph that builds in place ------------------------------ */
+.stack { height: 260svh; padding: 0 var(--gut); }
+.stack-pin { position: sticky; top: 0; height: 100svh; display: grid; place-content: center; }
+.stack p { margin: 0 auto; max-width: 34ch; font-family: var(--serif); font-weight: 400;
+  font-size: clamp(1.45rem, 2.6vw, 1.9rem); line-height: 1.45; letter-spacing: -0.005em; color: var(--ink-2); }
+.stack .line { opacity: 0.12; transition: opacity 0.6s ease; }
+.stack .line.is-on { opacity: 1; }
+@media (prefers-reduced-motion: reduce) { .stack .line { transition: none; } }

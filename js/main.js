@@ -1,9 +1,9 @@
-import { readTokens, fmt, responsive } from './core.js?v=109';
-import { makeCuisine } from './cuisine.js?v=109';
-import { makeHistory } from './history.js?v=109';
-import { makeBgVideo } from './ytbg.js?v=109';
-import { makeOpening } from './opening.js?v=109';
-import { makeHero } from './hero.js?v=109';
+import { readTokens, fmt, responsive } from './core.js?v=110';
+import { makeCuisine } from './cuisine.js?v=110';
+import { makeHistory } from './history.js?v=110';
+import { makeBgVideo } from './ytbg.js?v=110';
+import { makeOpening } from './opening.js?v=110';
+import { makeHero } from './hero.js?v=110';
 
 const $  = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -35,6 +35,7 @@ async function main() {
 
   await Promise.allSettled(jobs);
   revealOnScroll();
+  buildStack($('#growing'));
   document.body.classList.add('ready');
 }
 
@@ -77,7 +78,7 @@ function drop(sel) {
 async function storyMap() {
   const host = $('#story-map-canvas');
   if (!host) return;
-  const { makeStoryMap } = await import('./storymap.js?v=109');
+  const { makeStoryMap } = await import('./storymap.js?v=110');
   const map = await makeStoryMap(host, { caption: $('#story-caption') });
   $$('[data-fish="n"]').forEach(x => { x.textContent = '961'; });
 
@@ -119,7 +120,7 @@ async function storyMap() {
 async function cityStage() {
   const sec = $('#city');
   if (!sec) return;
-  const { makePoints } = await import('./points.js?v=109');
+  const { makePoints } = await import('./points.js?v=110');
   const [map, chart] = await Promise.all([
     makePoints($('#raw-map'), { ratio: 0.74, onCount: (k, n) => {
       $('.drop-count b', sec).textContent = fmt(k);
@@ -133,7 +134,7 @@ async function cityStage() {
   const stage = $('.beats-stage', sec);
   const pin = () => stage.classList.toggle('is-pinned', sec.getBoundingClientRect().top <= 1);
   addEventListener('scroll', pin, { passive: true }); pin();
-  const { makeCompare } = await import('./compare.js?v=109');
+  const { makeCompare } = await import('./compare.js?v=110');
   const compare = makeCompare($('#compare-chart'));
   const layers = $$('.beats-layer', sec);
   const show = (which, draw = 0, drop = false) => {
@@ -151,6 +152,22 @@ async function cityStage() {
   }), { rootMargin: '-48% 0px -48% 0px' });
   $$('.beat', sec).forEach(b => io.observe(b));
   return { map, chart };
+}
+
+/* ---------- a paragraph that builds a sentence at a time ---------------- */
+function buildStack(sec) {
+  if (!sec) return;
+  const lines = $$('.line', sec);
+  const update = () => {
+    const r = sec.getBoundingClientRect();
+    const span = r.height - innerHeight;
+    const p = span > 0 ? -r.top / span : 1;
+    // the first sentence is on as the paragraph pins; the rest follow evenly
+    lines.forEach((l, i) => l.classList.toggle('is-on', i === 0 || p >=(i / lines.length) * 0.85 - 0.02));
+  };
+  addEventListener('scroll', update, { passive: true });
+  addEventListener('resize', update);
+  update();
 }
 
 /* ---------- small reveal ------------------------------------------------ */
