@@ -7,7 +7,7 @@
    zero and share the same rules, and each line is labelled in its own
    colour, so neither can be read off the other's axis.
    ============================================================ */
-import { C, fmt, responsive, tableView } from './core.js?v=117';
+import { C, fmt, responsive, tableView } from './core.js?v=118';
 
 const FROM = 1970, TO = 2025;
 const SOLID = 1995;   // the register holds few businesses closed before this

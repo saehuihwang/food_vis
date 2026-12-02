@@ -12,7 +12,7 @@
    Drawn on canvas so a zoom across ten thousand streets stays smooth;
    the labels sit in an SVG on top so text never scales.
    ============================================================ */
-import { C } from './core.js?v=117';
+import { C } from './core.js?v=118';
 
 const JANGCHUNG = '11140580';
 const CHINESE = '중국식';
@@ -36,13 +36,13 @@ const SCENES = {
   // Itaewon opens at city scale, like Daerim, and only then goes close
   itaewonCity: { box: 'seoul', layers: ['foreign', 'foreignTop'],
                 title: 'Proportion of restaurants that serve other foreign food', legend: 'foreign' },
-  itaewon:    { box: [126.9855, 37.5290, 126.9990, 37.5380], layers: ['itStreets', 'itDots', 'itPins'],
-                title: 'Itaewon' },
-  // Itaewon 1-dong's restaurants lift off the map into one row per cuisine
-  itaewonChart: { box: [126.9855, 37.5290, 126.9990, 37.5380], layers: ['itStreetsDim', 'itDots', 'itChart'],
+  itaewon:    { box: [126.9868, 37.5246, 127.0209, 37.5504], layers: ['itStreets', 'itDots', 'itPins'],
+                title: 'Itaewon 1-dong, Itaewon 2-dong and Hannam-dong' },
+  // the three neighbourhoods' restaurants lift off the map into one row per cuisine
+  itaewonChart: { box: [126.9868, 37.5246, 127.0209, 37.5504], layers: ['itStreetsDim', 'itDots', 'itChart'],
                 title: '', legend: 'itChart' },
   // then only Other foreign and Western stay, and Seoul's shares come in
-  itaewonSeoul: { box: [126.9855, 37.5290, 126.9990, 37.5380],
+  itaewonSeoul: { box: [126.9868, 37.5246, 127.0209, 37.5504],
                 layers: ['itStreetsDim', 'itDots', 'itChart', 'itSeoul'], title: '', legend: 'itSeoul' },
   fish:       { box: 'seoulGuri', pad: 1.32, layers: ['fishShare', 'fishTop'],
                 title: 'Proportion of restaurants that serve raw fish', legend: 'fish' },
@@ -107,12 +107,14 @@ export async function makeStoryMap(host, opts = {}) {
   const pts = arr => arr.map(([x, y]) => P(x, y));
   const jokPts = jok ? pts(jok.places.map(p => [p.x, p.y])) : [];
   const ITAEWON1 = '11170650';
+  // the chapter covers Itaewon 1-dong, Itaewon 2-dong and Hannam-dong
+  const AREA = new Set([ITAEWON1, '11170660', '11170685']);
   const HIGHLIGHT = new Set(['Other foreign', 'Western']);
   const itPts = itR ? itR.places.map(p => ({ xy: P(p.x, p.y), k: p.k,
-    one: p.d === ITAEWON1 && p.q === 1, en: p.en })) : [];
+    one: AREA.has(p.d) && p.q === 1, en: p.en })) : [];
 
   /**
-   * The unit chart: every cuisine-type restaurant in Itaewon 1-dong is one dot,
+   * The unit chart: every cuisine-type restaurant in the three neighbourhoods is one dot,
    * and each cuisine a row of them, so a row's length is that cuisine's share
    * of the neighbourhood. The rows are the ones the old bar chart showed: the
    * cuisines with five or more places here, most over-represented first. The
@@ -120,8 +122,11 @@ export async function makeStoryMap(host, opts = {}) {
    */
   const unit = (() => {
     if (!itR || !cui) return null;
-    const dong = cui.dongs.find(d => d.code === ITAEWON1);
-    if (!dong) return null;
+    // the three neighbourhoods counted together
+    const ds = cui.dongs.filter(d => AREA.has(d.code));
+    if (!ds.length) return null;
+    const dong = { n: d3.sum(ds, d => d.n), v: {} };
+    ds.forEach(d => Object.entries(d.v).forEach(([k, n]) => { dong.v[k] = (dong.v[k] || 0) + n; }));
     const rows = Object.entries(dong.v).map(([k, n]) => {
       const c = cui.cuisines[+k];
       return { en: c.en, n, here: n / dong.n, city: c.share, ratio: (n / dong.n) / c.share };
@@ -465,7 +470,7 @@ export async function makeStoryMap(host, opts = {}) {
     const lab = Math.min(170, focus.w * 0.3);
     const x0 = focus.x - focus.w / 2 + 28 + lab;
     const avail = focus.w - lab - 28 - 70;
-    const lines = 3;
+    const lines = Math.max(3, Math.ceil(unit.total / 220));   // more rows of dots for more places
     // the widest a row can get: its own dots, or the tick for Seoul's share
     const maxCols = Math.max(...unit.rows.map(r =>
       Math.ceil(Math.max(r.n, (r.city || 0) * unit.total) / lines)));
@@ -683,7 +688,7 @@ export async function makeStoryMap(host, opts = {}) {
       ).join('') + `<div class="scale-end">${f(hi)}</div></div>`;
     }
     if (s.legend === 'itChart' || s.legend === 'itSeoul') {
-      html = '<div class="unit-key"><span><i class="u-dot"></i>One restaurant in Itaewon 1-dong</span>' +
+      html = '<div class="unit-key"><span><i class="u-dot"></i>One restaurant in Itaewon 1 and 2-dong or Hannam-dong</span>' +
         (s.legend === 'itSeoul' ? '<span><i class="u-tick"></i>Where the row would end at Seoul\'s share</span>' : '') +
         '</div>';
     }

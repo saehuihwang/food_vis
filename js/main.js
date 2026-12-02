@@ -1,9 +1,9 @@
-import { readTokens, fmt, responsive, el } from './core.js?v=117';
-import { makeCuisine } from './cuisine.js?v=117';
-import { makeHistory } from './history.js?v=117';
-import { makeBgVideo } from './ytbg.js?v=117';
-import { makeOpening } from './opening.js?v=117';
-import { makeHero } from './hero.js?v=117';
+import { readTokens, fmt, responsive, el } from './core.js?v=118';
+import { makeCuisine } from './cuisine.js?v=118';
+import { makeHistory } from './history.js?v=118';
+import { makeBgVideo } from './ytbg.js?v=118';
+import { makeOpening } from './opening.js?v=118';
+import { makeHero } from './hero.js?v=118';
 
 const $  = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -78,7 +78,7 @@ function drop(sel) {
 async function storyMap() {
   const host = $('#story-map-canvas');
   if (!host) return;
-  const { makeStoryMap } = await import('./storymap.js?v=117');
+  const { makeStoryMap } = await import('./storymap.js?v=118');
   const map = await makeStoryMap(host, { caption: $('#story-caption') });
   $$('[data-fish="n"]').forEach(x => { x.textContent = '961'; });
 
@@ -161,7 +161,7 @@ function exploreCard(map, card, list) {
 async function cityStage() {
   const sec = $('#city');
   if (!sec) return;
-  const { makePoints } = await import('./points.js?v=117');
+  const { makePoints } = await import('./points.js?v=118');
   const [map, chart] = await Promise.all([
     makePoints($('#raw-map'), { ratio: 0.74, onCount: (k, n) => {
       $('.drop-count b', sec).textContent = fmt(k);
@@ -175,7 +175,7 @@ async function cityStage() {
   const stage = $('.beats-stage', sec);
   const pin = () => stage.classList.toggle('is-pinned', sec.getBoundingClientRect().top <= 1);
   addEventListener('scroll', pin, { passive: true }); pin();
-  const { makeCompare } = await import('./compare.js?v=117');
+  const { makeCompare } = await import('./compare.js?v=118');
   const compare = makeCompare($('#compare-chart'));
   const layers = $$('.beats-layer', sec);
   const show = (which, draw = 0, drop = false) => {
