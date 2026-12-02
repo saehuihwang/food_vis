@@ -455,13 +455,13 @@ select:focus-visible, input:focus-visible, button:focus-visible, [tabindex]:focu
 .legend-swatch { width: 11px; height: 11px; border: 1px solid rgba(23,21,15,0.25); }
 
 /* stepped colour scale: swatches with the value at each break under them */
-.scale { display: flex; align-items: flex-start; font-family: var(--sans); font-size: 0.78rem;
-  color: var(--muted); font-variant-numeric: tabular-nums; margin: 0.1rem 0 0.9rem; }
+.scale { display: flex; align-items: flex-start; font-family: var(--sans); font-size: 0.9rem; font-weight: 500;
+  color: var(--ink-2); font-variant-numeric: tabular-nums; margin: 0.35rem 0 0.9rem; }
 .scale-step { display: flex; flex-direction: column; }
-.scale-step i { display: block; width: 2.4rem; height: 10px; border-right: 1px solid var(--paper); }
+.scale-step i { display: block; width: 3.4rem; height: 13px; border-right: 1px solid var(--paper); }
 .scale-step:last-of-type i { border-right: 0; }
 .scale-step em { font-style: normal; margin-top: 0.25rem; }
-.scale-end { margin-top: 10px; padding-top: 0.25rem; margin-left: 0.3rem; }
+.scale-end { margin-top: 13px; padding-top: 0.25rem; margin-left: 0.3rem; }
 
 /* every chart clips to its own box: a zoomed map must never paint over the
    text around it */
@@ -720,7 +720,8 @@ footer li { margin-bottom: 0.35rem; }
 .fig-title {
   display: block;
   font-family: var(--sans);
-  font-size: 0.95rem;
+  font-size: 1.1rem;
+  line-height: 1.35;
   font-weight: 600;
   letter-spacing: 0.02em;
   color: var(--ink);
@@ -791,3 +792,4 @@ footer li { margin-bottom: 0.35rem; }
 .film-lines p { grid-area: 1 / 1; margin: 0; max-width: 30ch; text-align: center; text-wrap: balance;
   font-family: var(--serif); font-weight: 400; font-size: clamp(1.45rem, 2.6vw, 1.9rem);
   line-height: 1.45; letter-spacing: -0.005em; color: #fbf7ee; }
+

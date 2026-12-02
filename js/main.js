@@ -1,9 +1,9 @@
-import { readTokens, fmt, responsive } from './core.js?v=115';
-import { makeCuisine } from './cuisine.js?v=115';
-import { makeHistory } from './history.js?v=115';
-import { makeBgVideo } from './ytbg.js?v=115';
-import { makeOpening } from './opening.js?v=115';
-import { makeHero } from './hero.js?v=115';
+import { readTokens, fmt, responsive } from './core.js?v=116';
+import { makeCuisine } from './cuisine.js?v=116';
+import { makeHistory } from './history.js?v=116';
+import { makeBgVideo } from './ytbg.js?v=116';
+import { makeOpening } from './opening.js?v=116';
+import { makeHero } from './hero.js?v=116';
 
 const $  = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -78,7 +78,7 @@ function drop(sel) {
 async function storyMap() {
   const host = $('#story-map-canvas');
   if (!host) return;
-  const { makeStoryMap } = await import('./storymap.js?v=115');
+  const { makeStoryMap } = await import('./storymap.js?v=116');
   const map = await makeStoryMap(host, { caption: $('#story-caption') });
   $$('[data-fish="n"]').forEach(x => { x.textContent = '961'; });
 
@@ -125,8 +125,6 @@ function exploreCard(map, card) {
   const btn = $('.dd-btn', card), list = $('.dd-list', card), val = $('.dd-val', card);
   const opts = $$('[role="option"]', list);
   const key = $('.dd-key', list);
-  let picks = 0, timer = 0;
-  const doNudge = () => { if (!card.classList.contains('is-done')) card.classList.add('is-nudging'); };
 
   const open = on => {
     list.hidden = !on; btn.setAttribute('aria-expanded', String(on));
@@ -139,13 +137,11 @@ function exploreCard(map, card) {
     map.setPick(+o.dataset.i, o.dataset.title);
     if (o === key) {
       // the pick the story wants: on to the cards about it
-      card.classList.remove('is-nudging');
       card.classList.add('is-done');
       const next = $(card.dataset.next);
       if (next) setTimeout(() => next.scrollIntoView({ behavior: 'smooth', block: 'center' }), 1100);
       return;
     }
-    if (++picks >= 2) doNudge();
   };
   btn.addEventListener('click', () => open(list.hidden));
   opts.forEach(o => o.addEventListener('click', () => choose(o)));
@@ -157,11 +153,6 @@ function exploreCard(map, card) {
     else if (e.key === 'Escape') { open(false); btn.focus(); }
   });
   document.addEventListener('click', e => { if (!card.querySelector('.dd').contains(e.target)) open(false); });
-  $('.nudge-key', card).addEventListener('click', () => choose(key));
-  // a reader who looks but does not pick is pointed there too
-  new IntersectionObserver(es => es.forEach(e => {
-    if (e.isIntersecting && !timer) timer = setTimeout(doNudge, 9000);
-  }), { rootMargin: '-40% 0px -40% 0px' }).observe(card);
 }
 
 /**
@@ -172,7 +163,7 @@ function exploreCard(map, card) {
 async function cityStage() {
   const sec = $('#city');
   if (!sec) return;
-  const { makePoints } = await import('./points.js?v=115');
+  const { makePoints } = await import('./points.js?v=116');
   const [map, chart] = await Promise.all([
     makePoints($('#raw-map'), { ratio: 0.74, onCount: (k, n) => {
       $('.drop-count b', sec).textContent = fmt(k);
@@ -186,7 +177,7 @@ async function cityStage() {
   const stage = $('.beats-stage', sec);
   const pin = () => stage.classList.toggle('is-pinned', sec.getBoundingClientRect().top <= 1);
   addEventListener('scroll', pin, { passive: true }); pin();
-  const { makeCompare } = await import('./compare.js?v=115');
+  const { makeCompare } = await import('./compare.js?v=116');
   const compare = makeCompare($('#compare-chart'));
   const layers = $$('.beats-layer', sec);
   const show = (which, draw = 0, drop = false) => {

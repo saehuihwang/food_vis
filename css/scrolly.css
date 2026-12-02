@@ -163,9 +163,7 @@
   text-shadow: 0 0 6px var(--paper), 0 0 2px var(--paper);
   transition: opacity 400ms ease;
 }
-.story-caption .fig-title { font-size: 1.05rem; }
-.story-caption .scale { font-size: 0.95rem; font-weight: 600; color: var(--ink); }
-.story-caption .scale-step i { width: 3.6rem; height: 14px; box-shadow: 0 0 0 0.5px rgba(23, 21, 15, 0.12); }
+.story-caption .scale-step i { box-shadow: 0 0 0 0.5px rgba(23, 21, 15, 0.12); }
 .story-caption.is-empty { opacity: 0; }
 .story-caption .fig-title { margin: 0; }
 .story-caption .scale { margin: 0.45rem 0 0.15rem; }
@@ -187,6 +185,8 @@
 }
 .sc p { margin: 0 0 0.9rem; font-size: 1.06rem; line-height: 1.55; }
 .sc p:last-child { margin-bottom: 0; }
+/* a plot title inside a card keeps the one plot-title size */
+.sc p.fig-title { font-size: 1.1rem; line-height: 1.35; }
 .sc h2 { margin: 0 0 0.8rem; font-size: clamp(1.9rem, 3vw, 2.5rem); }
 .sc .lede { font-size: 1.15rem; }
 .sc-img { display: block; width: 100%; height: auto; margin-top: 0.9rem; border-radius: 2px; }
@@ -231,7 +231,7 @@
 .unit-key .u-dot { width: 9px; height: 9px; border-radius: 50%; background: var(--accent); }
 .unit-key span { display: inline-flex; align-items: center; gap: 0.5rem; margin-right: 0.6rem; }
 .unit-key .u-tick { width: 2px; height: 14px; background: var(--ink); }
-.sc-chart .fig-title { margin: 0; font-size: 1.05rem; }
+.sc-chart .fig-title { margin: 0; }
 
 /* a card followed by a longer run of map alone, so a new plot can be read
    before the next card arrives over it */
@@ -254,31 +254,21 @@
 /* the explore card holds in place while the reader picks */
 .sc-hold { height: 170svh; margin-bottom: 40svh; pointer-events: none; }
 .sc.sc-explore { position: sticky; top: 22svh; margin-bottom: 0; width: min(31rem, 100%); }
-.sc-explore > p:first-child { font-family: var(--serif); font-size: 1.3rem; line-height: 1.4; margin-bottom: 0.7rem; }
-.dd { position: relative; margin: 0.2rem 0 0; }
-.dd-btn { display: inline-flex; align-items: center; gap: 0.6rem; cursor: pointer;
-  font: 600 1.35rem/1.2 var(--serif); color: var(--accent); background: none;
-  border: 0; border-bottom: 1.5px solid var(--accent); padding: 0.1rem 0.15rem 0.2rem; border-radius: 0; }
-.dd-btn::after { content: ""; width: 0.45em; height: 0.45em; margin-top: -0.25em;
+.dd { position: relative; display: inline-block; }
+.sc-explore .explore-line { margin: 0; }
+.dd-btn { display: inline-flex; align-items: center; gap: 0.45rem; cursor: pointer;
+  font: inherit; font-weight: 700; color: var(--accent); background: none;
+  border: 0; border-bottom: 1.5px solid var(--accent); padding: 0 0.1rem 0.05rem; border-radius: 0; }
+.dd-btn::after { content: ""; width: 0.4em; height: 0.4em; margin-top: -0.25em;
   border-right: 1.5px solid currentColor; border-bottom: 1.5px solid currentColor; transform: rotate(45deg); }
 .dd-btn[aria-expanded="true"]::after { transform: rotate(225deg); margin-top: 0.2em; }
 .dd-list { position: absolute; left: 0; top: calc(100% + 0.4rem); z-index: 5; margin: 0; padding: 0.35rem 0;
-  list-style: none; min-width: 16rem; max-height: 50svh; overflow: auto;
+  list-style: none; min-width: 15rem; max-height: 50svh; overflow: auto;
   background: var(--paper); border-radius: 3px;
   box-shadow: 0 0 1px 1px var(--rule), 0 18px 40px -20px rgba(23, 21, 15, 0.45); }
 .dd-list [role="option"] { padding: 0.5rem 0.95rem; cursor: pointer; font: 400 1rem/1.3 var(--sans); color: var(--ink); }
 .dd-list [role="option"]:hover, .dd-list [role="option"]:focus { background: var(--paper-2); outline: none; }
 .dd-list [aria-selected="true"] { font-weight: 700; }
-/* Chinese sits first and in the accent, set off from the rest */
-.dd-list .dd-key { color: var(--accent); font-weight: 700; border-bottom: 1px solid var(--rule);
-  margin-bottom: 0.3rem; padding-bottom: 0.6rem; }
-.dd-list .dd-key::after { content: "\2190  try this"; margin-left: 0.6rem; font-weight: 500; font-size: 0.85rem; opacity: 0.8; }
-.nudge-key { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer;
-  border-bottom: 1.5px solid currentColor; font-weight: 600; }
-.sc-explore .nudge { margin: 0.8rem 0 0; font-family: var(--serif); font-size: 1.15rem; color: var(--accent);
-  opacity: 0; transform: translateY(4px); transition: opacity 0.5s, transform 0.5s; }
-.sc-explore.is-nudging .nudge { opacity: 1; transform: none; }
-.sc-explore.is-nudging .dd-btn { animation: chip-pulse 1.6s ease-in-out infinite; }
-@keyframes chip-pulse { 50% { box-shadow: 0 0 0 5px color-mix(in srgb, var(--accent) 22%, transparent); } }
-@media (prefers-reduced-motion: reduce) { .sc-explore.is-nudging .dd-btn { animation: none; } }
+/* the type the story turns to next: in the accent, in its usual place */
+.dd-list .dd-key { color: var(--accent); }
 @media (max-width: 900px) { .sc-hold { margin-bottom: 40svh; } .sc.sc-explore { margin: 0 auto; } }

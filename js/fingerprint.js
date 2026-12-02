@@ -5,7 +5,7 @@
    represented, inward where it is scarce. A generic neighbourhood
    is a near-circle; a specialist has one spike.
    ============================================================ */
-import { S, C, lqColor, lq, cnt, cell, tip, lqTxt, fmt, pct, bus, responsive, tableView, signature } from './core.js?v=115';
+import { S, C, lqColor, lq, cnt, cell, tip, lqTxt, fmt, pct, bus, responsive, tableView, signature } from './core.js?v=116';
 
 const GROUPS = [
   ['food',    'Eating & drinking'],

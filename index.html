@@ -116,25 +116,22 @@
     <!-- the reader explores here: the card holds while they pick types -->
     <div class="sc-hold">
       <div class="sc sc-explore" data-scene="explore" data-next="#story [data-scene=&quot;chinese&quot;]">
-        <p>Pick a type of restaurant to see where in Seoul it gathers.</p>
-        <div class="dd">
-          <button type="button" class="dd-btn" aria-haspopup="listbox" aria-expanded="false">
-            <span class="dd-val">Choose a type</span></button>
-          <ul class="dd-list" role="listbox" aria-label="Type of restaurant" hidden>
-            <li role="option" tabindex="-1" data-i="6" data-title="are Chinese" class="dd-key">Chinese</li>
+        <p class="explore-line fig-title">Proportion of restaurants that are
+          <span class="dd"><button type="button" class="dd-btn" aria-haspopup="listbox" aria-expanded="false"
+            aria-label="Restaurant type"><span class="dd-val">&hellip;</span></button>
+          <ul class="dd-list" role="listbox" aria-label="Restaurant type" hidden>
             <li role="option" tabindex="-1" data-i="4" data-title="are bunsik (snack bars)">Bunsik (snack bars)</li>
             <li role="option" tabindex="-1" data-i="11" data-title="are charcoal grills">Charcoal grill</li>
+            <li role="option" tabindex="-1" data-i="6" data-title="are Chinese" class="dd-key">Chinese</li>
             <li role="option" tabindex="-1" data-i="19" data-title="serve cold noodles">Cold noodles</li>
             <li role="option" tabindex="-1" data-i="10" data-title="serve fried chicken">Fried chicken</li>
             <li role="option" tabindex="-1" data-i="15" data-title="serve gimbap and lunchboxes">Gimbap & lunchboxes</li>
-            <li role="option" tabindex="-1" data-i="8" data-title="serve other foreign food">Indian, Thai and others</li>
             <li role="option" tabindex="-1" data-i="5" data-title="are Japanese">Japanese</li>
             <li role="option" tabindex="-1" data-i="0" data-title="are Korean">Korean</li>
+            <li role="option" tabindex="-1" data-i="8" data-title="serve other foreign food">Other foreign</li>
             <li role="option" tabindex="-1" data-i="14" data-title="serve raw fish">Raw fish</li>
             <li role="option" tabindex="-1" data-i="3" data-title="are Western">Western</li>
-          </ul>
-        </div>
-        <p class="nudge" aria-live="polite">Now try <button type="button" class="nudge-key">Chinese</button>.</p>
+          </ul></span></p>
       </div>
     </div>
 
@@ -174,12 +171,10 @@
     <!-- back to the explorer, this time pointed at Itaewon's food -->
     <div class="sc-hold">
       <div class="sc sc-explore" data-scene="explore" data-next="#itaewon">
-        <p>Pick another type of restaurant.</p>
-        <div class="dd">
-          <button type="button" class="dd-btn" aria-haspopup="listbox" aria-expanded="false">
-            <span class="dd-val">Choose a type</span></button>
-          <ul class="dd-list" role="listbox" aria-label="Type of restaurant" hidden>
-            <li role="option" tabindex="-1" data-i="8" data-title="serve other foreign food" class="dd-key">Indian, Thai and others</li>
+        <p class="explore-line fig-title">Proportion of restaurants that are
+          <span class="dd"><button type="button" class="dd-btn" aria-haspopup="listbox" aria-expanded="false"
+            aria-label="Restaurant type"><span class="dd-val">&hellip;</span></button>
+          <ul class="dd-list" role="listbox" aria-label="Restaurant type" hidden>
             <li role="option" tabindex="-1" data-i="4" data-title="are bunsik (snack bars)">Bunsik (snack bars)</li>
             <li role="option" tabindex="-1" data-i="11" data-title="are charcoal grills">Charcoal grill</li>
             <li role="option" tabindex="-1" data-i="6" data-title="are Chinese">Chinese</li>
@@ -188,11 +183,10 @@
             <li role="option" tabindex="-1" data-i="15" data-title="serve gimbap and lunchboxes">Gimbap & lunchboxes</li>
             <li role="option" tabindex="-1" data-i="5" data-title="are Japanese">Japanese</li>
             <li role="option" tabindex="-1" data-i="0" data-title="are Korean">Korean</li>
+            <li role="option" tabindex="-1" data-i="8" data-title="serve other foreign food" class="dd-key">Other foreign</li>
             <li role="option" tabindex="-1" data-i="14" data-title="serve raw fish">Raw fish</li>
             <li role="option" tabindex="-1" data-i="3" data-title="are Western">Western</li>
-          </ul>
-        </div>
-        <p class="nudge" aria-live="polite">Now try <button type="button" class="nudge-key">Indian, Thai and others</button>.</p>
+          </ul></span></p>
       </div>
     </div>
 
@@ -291,10 +285,6 @@
 
 <!-- ==================== CUISINE GEOGRAPHY ==================== -->
 <section id="cuisine" class="chart-block wrap">
-  <div class="chart-head">
-    <h2>Seoul's restaurants by type</h2>
-  </div>
-
   <div class="chart-frame">
     <p id="cuisine-note" class="fig-head"></p>
     <div id="cuisine-legend"></div>
@@ -332,6 +322,6 @@
 <script src="js/vendor/d3.v7.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/topojson-client@3.1.0/dist/topojson-client.min.js"></script>
 <script src="https://www.youtube.com/iframe_api" async></script>
-<script type="module" src="js/main.js?v=115"></script>
+<script type="module" src="js/main.js?v=116"></script>
 </body>
 </html>
