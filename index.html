@@ -113,20 +113,18 @@
         with highly developed culinary specialties.</p>
     </div>
 
-    <!-- the reader explores here: the card holds while they pick types -->
-    <div class="sc-hold">
-      <div class="sc sc-explore" data-scene="explore" data-key="6" data-next="#story [data-scene=&quot;chinese&quot;]">
+    <!-- the reader explores here. The page holds until they pick Chinese; the
+         pick then stays at the top, locked, through the Daerim-dong chapter -->
+    <div class="explore-span">
+      <div class="sc sc-explore is-band" data-scene="explore" data-key="6" data-lock="1"
+        data-next="#story [data-scene=&quot;chineseDaerim&quot;]">
         <p class="fig-title explore-title">Proportion of restaurants that are
           <span class="pick"><select aria-label="Restaurant type"></select></span></p>
         <p class="nudge" aria-live="polite">Now try <button type="button" class="nudge-key">Chinese</button>.</p>
       </div>
-    </div>
 
-    <div class="sc" data-scene="chinese">
-      <p>Looking at the proportion of restaurants that are Chinese,</p>
-    </div>
     <div class="sc" data-scene="chineseDaerim">
-      <p>we can see that Daerim-dong stands out.</p>
+      <p>We can see that Daerim-dong stands out.</p>
     </div>
 
     <!-- ---------------- Daerim-dong ---------------- -->
@@ -154,6 +152,8 @@
         is unpacked yet. You can find the best ones in Daerim.</p>
       <img class="sc-img" width="1133" height="1700" src="img/jajangmyun.jpg" alt="A bowl of jajangmyeon." loading="lazy">
     </div>
+
+    </div><!-- /explore-span -->
 
     <!-- back to the explorer, this time pointed at Itaewon's food -->
     <div class="sc-hold">
@@ -295,6 +295,6 @@
 <script src="js/vendor/d3.v7.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/topojson-client@3.1.0/dist/topojson-client.min.js"></script>
 <script src="https://www.youtube.com/iframe_api" async></script>
-<script type="module" src="js/main.js?v=118"></script>
+<script type="module" src="js/main.js?v=119"></script>
 </body>
 </html>

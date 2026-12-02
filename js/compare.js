@@ -1,7 +1,7 @@
 /* Restaurants per 100,000 people: Seoul against Tokyo, New York and Paris.
    World Cities Culture Forum, 2022 (Seoul's figure is Statistics Korea's,
    2019). The bars grow in when the card that cites them arrives. */
-import { C } from './core.js?v=118';
+import { C } from './core.js?v=119';
 
 const ROWS = [
   { city: 'Seoul', v: 1256 }, { city: 'Tokyo', v: 994 },

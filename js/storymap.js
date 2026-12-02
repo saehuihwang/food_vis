@@ -12,7 +12,7 @@
    Drawn on canvas so a zoom across ten thousand streets stays smooth;
    the labels sit in an SVG on top so text never scales.
    ============================================================ */
-import { C } from './core.js?v=118';
+import { C } from './core.js?v=119';
 
 const JANGCHUNG = '11140580';
 const CHINESE = '중국식';
@@ -27,12 +27,13 @@ const SCENES = {
   explore:    { box: 'seoul', layers: ['allDots'], title: '' },
   chinese:    { box: 'seoul', layers: ['chinese'],
                 title: 'Proportion of restaurants that are Chinese', legend: 'chinese' },
+  // the pinned explorer line names these maps, so they carry only the legend
   chineseDaerim: { box: 'seoul', layers: ['chinese', 'daerimEdge', 'chineseTop'],
-                title: 'Proportion of restaurants that are Chinese', legend: 'chinese' },
+                title: '', legend: 'chinese' },
   daerim:     { box: 'seoul', layers: ['chineseDim', 'daerimEdge', 'pickDaerim'], title: '' },
   bus:        { box: 'seoul', layers: ['bus', 'busLabels'], title: '' },
   daerimCity: { box: 'seoul', layers: ['chinese', 'chineseTop'],
-                title: 'Proportion of restaurants that are Chinese', legend: 'chinese' },
+                title: '', legend: 'chinese' },
   // Itaewon opens at city scale, like Daerim, and only then goes close
   itaewonCity: { box: 'seoul', layers: ['foreign', 'foreignTop'],
                 title: 'Proportion of restaurants that serve other foreign food', legend: 'foreign' },
@@ -694,7 +695,8 @@ export async function makeStoryMap(host, opts = {}) {
     }
     caption.innerHTML = html;
     caption.classList.toggle('is-empty', !html);
-    caption.classList.toggle('at-corner', s.legend === 'pick');
+    // an explorer map's legend sits at the bottom right, as at the end
+    caption.classList.toggle('at-corner', s.legend === 'pick' || s.legend === 'chinese');
   }
 
   /** The Itaewon photo pins; the one for the card on screen is lit. */

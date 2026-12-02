@@ -265,3 +265,14 @@
   border-bottom: 1.5px solid currentColor; font-weight: 600; }
 .story-caption.at-corner { top: auto; left: auto; bottom: 1.5rem; right: var(--gut); }
 @media (max-width: 900px) { .sc-hold { margin-bottom: 40svh; } }
+
+/* the held explore stop: a paper band across the top of the screen that
+   stays through its chapter, so the line reads over the map and the cards */
+.explore-span { position: relative; }
+.sc.sc-explore.is-band { top: 0; z-index: 4; width: auto; max-width: none;
+  margin: 0 calc(-1 * var(--gut)) 60svh; padding: 1.1rem var(--gut) 0.9rem;
+  background: rgba(251, 250, 246, 0.95); box-shadow: 0 1px 0 var(--rule); text-shadow: none; }
+.sc-explore.is-done .nudge { display: none; }
+.pick select:disabled { cursor: default; opacity: 1; color: var(--accent); }
+.pick option.key { color: var(--accent); font-weight: 700; }
+.sc-explore.is-done .pick::after { display: none; }
