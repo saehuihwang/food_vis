@@ -273,7 +273,7 @@
 .dd-list .dd-key { color: var(--accent); font-weight: 700; border-bottom: 1px solid var(--rule);
   margin-bottom: 0.3rem; padding-bottom: 0.6rem; }
 .dd-list .dd-key::after { content: "\2190  try this"; margin-left: 0.6rem; font-weight: 500; font-size: 0.85rem; opacity: 0.8; }
-.nudge-cn { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer;
+.nudge-key { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer;
   border-bottom: 1.5px solid currentColor; font-weight: 600; }
 .sc-explore .nudge { margin: 0.8rem 0 0; font-family: var(--serif); font-size: 1.15rem; color: var(--accent);
   opacity: 0; transform: translateY(4px); transition: opacity 0.5s, transform 0.5s; }
