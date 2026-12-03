@@ -11,7 +11,7 @@
    zoom is a canvas transform on top, so no outline is ever re-projected at
    a scale where it could clip inside out. */
 
-import { seoulPath } from './seoulshape.js?v=130';
+import { seoulPath } from './seoulshape.js?v=131';
 
 const VIDEO = 'tli25GoI8yg', VIDEO_START = 23;
 // cities with direct flights to Seoul (Incheon), as [lon, lat]
@@ -130,6 +130,14 @@ export async function makeOpening(section) {
     const tall = H > W * 1.1;
     // the land runs edge to edge across the screen; the sea fills the rest
     proj.fitExtent(tall ? [[0, H * 0.24], [W, H * 0.62]] : [[0, 0], [W, H]], land50);
+    if (!tall) {
+      // then grown until the land covers the screen both ways, edges cropped
+      const [[x0, y0], [x1, y1]] = d3.geoPath(proj).bounds(land50);
+      const grow = Math.max(W / (x1 - x0), H / (y1 - y0));
+      const [tx0, ty0] = proj.translate(), cx = (x0 + x1) / 2, cy = (y0 + y1) / 2;
+      proj.scale(proj.scale() * grow)
+        .translate([W / 2 + (tx0 - cx) * grow, H / 2 + (ty0 - cy) * grow]);
+    }
     P = {}; build();
     // two cameras, as [centre x, centre y, width seen], in the world's pixels
     const a = proj(SEOUL_VIEW[0]), b = proj(SEOUL_VIEW[1]);
