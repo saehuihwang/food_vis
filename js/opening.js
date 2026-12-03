@@ -11,7 +11,7 @@
    zoom is a canvas transform on top, so no outline is ever re-projected at
    a scale where it could clip inside out. */
 
-import { seoulPath } from './seoulshape.js?v=131';
+import { seoulPath } from './seoulshape.js?v=132';
 
 const VIDEO = 'tli25GoI8yg', VIDEO_START = 23;
 // cities with direct flights to Seoul (Incheon), as [lon, lat]

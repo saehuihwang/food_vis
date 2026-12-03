@@ -3,7 +3,7 @@
    alley the story is about. Plays once when scrolled into view;
    a button replays it, and honours prefers-reduced-motion.
    ============================================================ */
-import { C, tip, fmt, el, responsive } from './core.js?v=131';
+import { C, tip, fmt, el, responsive } from './core.js?v=132';
 
 export async function makeDishCityMap(host, index, slug, opts = {}) {
   const {
