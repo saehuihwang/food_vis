@@ -11,7 +11,7 @@
    zoom is a canvas transform on top, so no outline is ever re-projected at
    a scale where it could clip inside out. */
 
-import { seoulPath } from './seoulshape.js?v=129';
+import { seoulPath } from './seoulshape.js?v=130';
 
 const VIDEO = 'tli25GoI8yg', VIDEO_START = 23;
 // cities with direct flights to Seoul (Incheon), as [lon, lat]
@@ -101,8 +101,6 @@ export async function makeOpening(section) {
     const path2 = f => { const p = new Path2D(); d3.geoPath(proj, p)(f); return p; };
     P.land50 = path2(land50);
     if (land10) P.land10 = path2(land10);
-    P.sphere = path2({ type: 'Sphere' });
-    P.grat = path2(d3.geoGraticule10());
     P.seoul = seoulPath(geo, proj);
     lines = routes.map(r => r.pts.map(c => proj(c)));
   }
@@ -130,8 +128,8 @@ export async function makeOpening(section) {
     canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr);
     canvas.style.width = W + 'px'; canvas.style.height = H + 'px';
     const tall = H > W * 1.1;
-    proj.fitExtent(tall ? [[W * 0.02, H * 0.24], [W * 0.98, H * 0.62]] : [[W * 0.03, H * 0.08], [W * 0.97, H * 0.92]],
-      { type: 'Sphere' });
+    // the land runs edge to edge across the screen; the sea fills the rest
+    proj.fitExtent(tall ? [[0, H * 0.24], [W, H * 0.62]] : [[0, 0], [W, H]], land50);
     P = {}; build();
     // two cameras, as [centre x, centre y, width seen], in the world's pixels
     const a = proj(SEOUL_VIEW[0]), b = proj(SEOUL_VIEW[1]);
@@ -203,13 +201,6 @@ export async function makeOpening(section) {
     ctx.setTransform(dpr * kx, 0, 0, dpr * ky, dpr * tx, dpr * ty);
     ctx.lineJoin = 'round'; ctx.lineCap = 'round';
 
-    // the globe's outline and a faint graticule, only while the world is in view
-    const far = 1 - smooth(k, 1.6, 4);
-    if (far > 0) {
-      ctx.globalAlpha = far;
-      ctx.fillStyle = '#0d1a2a'; ctx.fill(P.sphere);
-      ctx.strokeStyle = 'rgba(120,160,196,0.10)'; ctx.lineWidth = px(0.5); ctx.stroke(P.grat);
-    }
     // land: the coarse coastline gives way to the fine one as it nears
     const fine = P.land10 ? smooth(k, 5, 14) : 0;
     ctx.fillStyle = COL.land; ctx.strokeStyle = COL.coast; ctx.lineWidth = px(0.7);
