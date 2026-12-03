@@ -4,7 +4,7 @@
    are picked out; everything else is context. Pick an alley, hover a
    shop, or click a category to pull it out of the crowd.
    ============================================================ */
-import { C, tip, fmt, responsive, el, tableView } from './core.js?v=122';
+import { C, tip, fmt, responsive, el, tableView } from './core.js?v=123';
 
 export async function makeAlleys(hosts) {
   const data = await fetch('data/alleys.json').then(r => r.json());

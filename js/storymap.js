@@ -12,7 +12,7 @@
    Drawn on canvas so a zoom across ten thousand streets stays smooth;
    the labels sit in an SVG on top so text never scales.
    ============================================================ */
-import { C } from './core.js?v=122';
+import { C } from './core.js?v=123';
 
 const JANGCHUNG = '11140580';
 const CHINESE = '중국식';
@@ -588,7 +588,7 @@ export async function makeStoryMap(host, opts = {}) {
       const n = d3.select(this).attr('opacity', l.dim ? l.a * 0.35 : l.a);
       const big = l.kind === 'pick';
       const below = l.kind === 'landmark';
-      const r = l.kind === 'pick' ? 7 : l.kind === 'origin' ? 5 : l.kind === 'pin' ? (l.on ? 7 : 4.5) : 0;
+      const r = l.kind === 'pick' ? 7 : l.kind === 'origin' ? 5 : l.kind === 'pin' ? (l.on ? 7 : 0) : 0;
       n.select('circle').attr('cx', x).attr('cy', y).attr('r', r)
         .attr('fill', l.kind === 'pick' ? C.accent : l.kind === 'pin' && l.on ? C.ink : C.paper)
         .attr('stroke', l.kind === 'pick' ? C.paper : C.ink).attr('stroke-width', 2);
@@ -697,16 +697,16 @@ export async function makeStoryMap(host, opts = {}) {
     caption.classList.toggle('at-corner', ['pick', 'chinese', 'foreign', 'fish'].includes(s.legend));
   }
 
-  /** The Itaewon photo pins; the one for the card on screen is lit. */
+  /** The Itaewon photo pins: unlabelled, and only the one for the card on screen is shown. */
   function setPins(list) {
     pins = list;
-    LABELS.itPins = pins.map((p, i) => ({ id: 'pin-' + i, at: [p.x, p.y], t: p.kind,
+    LABELS.itPins = pins.map((p, i) => ({ id: 'pin-' + i, at: [p.x, p.y], t: '',
       kind: 'pin', on: i === activePin }));
     kick();
   }
   function setActivePin(i) {
     activePin = i;
-    LABELS.itPins.forEach((l, j) => { l.on = j === i; l.dim = i >= 0 && j !== i; });
+    LABELS.itPins.forEach((l, j) => { l.on = j === i; });
     kick();
   }
 
