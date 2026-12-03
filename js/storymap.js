@@ -12,7 +12,7 @@
    Drawn on canvas so a zoom across ten thousand streets stays smooth;
    the labels sit in an SVG on top so text never scales.
    ============================================================ */
-import { C } from './core.js?v=132';
+import { C } from './core.js?v=133';
 
 const JANGCHUNG = '11140580';
 const CHINESE = '중국식';
@@ -715,11 +715,11 @@ export async function makeStoryMap(host, opts = {}) {
         `<div class="scale-step"><i style="background:${c}"></i><em>${i ? f(i / 4 * hi).replace('%', '') : '0'}</em></div>`
       ).join('') + `<div class="scale-end">${f(hi)}</div></div>`;
     }
-    if (s.legend === 'itChart' || s.legend === 'itSeoul') {
-      // the dots stand for restaurants; once they are bars, the bars are shares
-      html = '<div class="unit-key">' + (s.legend === 'itSeoul'
-        ? '<span><i class="u-bar"></i>Itaewon</span><span><i class="u-bar u-seoul"></i>Seoul</span>'
-        : '<span><i class="u-dot"></i>One restaurant in Itaewon 1 and 2-dong or Hannam-dong</span>') + '</div>';
+    if (s.legend === 'itChart') html = '';
+    if (s.legend === 'itSeoul') {
+      // once the dots are bars, the bars are shares
+      html = '<div class="unit-key"><span><i class="u-bar"></i>Itaewon</span>'
+        + '<span><i class="u-bar u-seoul"></i>Seoul</span></div>';
     }
     caption.innerHTML = html;
     caption.classList.toggle('is-empty', !html);
