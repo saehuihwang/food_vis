@@ -12,7 +12,7 @@
    Drawn on canvas so a zoom across ten thousand streets stays smooth;
    the labels sit in an SVG on top so text never scales.
    ============================================================ */
-import { C } from './core.js?v=123';
+import { C } from './core.js?v=124';
 
 const JANGCHUNG = '11140580';
 const CHINESE = '중국식';
@@ -688,7 +688,7 @@ export async function makeStoryMap(host, opts = {}) {
     }
     if (s.legend === 'itChart' || s.legend === 'itSeoul') {
       html = '<div class="unit-key"><span><i class="u-dot"></i>One restaurant in Itaewon 1 and 2-dong or Hannam-dong</span>' +
-        (s.legend === 'itSeoul' ? '<span><i class="u-tick"></i>Where the row would end at Seoul\'s share</span>' : '') +
+        (s.legend === 'itSeoul' ? '<span><i class="u-tick"></i>Seoul</span>' : '') +
         '</div>';
     }
     caption.innerHTML = html;
