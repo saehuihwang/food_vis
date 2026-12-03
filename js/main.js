@@ -1,9 +1,9 @@
-import { readTokens, fmt, responsive, el, makePicker } from './core.js?v=125';
-import { makeCuisine } from './cuisine.js?v=125';
-import { makeHistory } from './history.js?v=125';
-import { makeBgVideo } from './ytbg.js?v=125';
-import { makeOpening } from './opening.js?v=125';
-import { makeHero } from './hero.js?v=125';
+import { readTokens, fmt, responsive, el, makePicker } from './core.js?v=127';
+import { makeCuisine } from './cuisine.js?v=127';
+import { makeHistory } from './history.js?v=127';
+import { makeBgVideo } from './ytbg.js?v=127';
+import { makeOpening } from './opening.js?v=127';
+import { makeHero } from './hero.js?v=127';
 
 const $  = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -78,7 +78,7 @@ function drop(sel) {
 async function storyMap() {
   const host = $('#story-map-canvas');
   if (!host) return;
-  const { makeStoryMap } = await import('./storymap.js?v=125');
+  const { makeStoryMap } = await import('./storymap.js?v=127');
   const map = await makeStoryMap(host, { caption: $('#story-caption') });
   $$('[data-fish="n"]').forEach(x => { x.textContent = '961'; });
 
@@ -206,7 +206,7 @@ function holdPage(card, released) {
 async function cityStage() {
   const sec = $('#city');
   if (!sec) return;
-  const { makePoints } = await import('./points.js?v=125');
+  const { makePoints } = await import('./points.js?v=127');
   const [map, chart] = await Promise.all([
     makePoints($('#raw-map'), { ratio: 0.74, onCount: (k, n) => {
       $('.drop-count b', sec).textContent = fmt(k);
@@ -220,7 +220,7 @@ async function cityStage() {
   const stage = $('.beats-stage', sec);
   const pin = () => stage.classList.toggle('is-pinned', sec.getBoundingClientRect().top <= 1);
   addEventListener('scroll', pin, { passive: true }); pin();
-  const { makeCompare } = await import('./compare.js?v=125');
+  const { makeCompare } = await import('./compare.js?v=127');
   const compare = makeCompare($('#compare-chart'));
   const layers = $$('.beats-layer', sec);
   const show = (which, draw = 0, drop = false) => {

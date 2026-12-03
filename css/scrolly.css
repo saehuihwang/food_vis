@@ -237,7 +237,8 @@
 .unit-key i { display: inline-block; flex: none; }
 .unit-key .u-dot { width: 9px; height: 9px; border-radius: 50%; background: var(--accent); }
 .unit-key span { display: inline-flex; align-items: center; gap: 0.5rem; margin-right: 0.6rem; }
-.unit-key .u-tick { width: 2px; height: 14px; background: var(--ink); }
+.unit-key .u-bar { width: 18px; height: 9px; background: var(--accent); }
+.unit-key .u-bar.u-seoul { background: var(--muted); opacity: 0.55; }
 .sc-chart .fig-title { margin: 0; }
 
 /* a card followed by a longer run of map alone, so a new plot can be read

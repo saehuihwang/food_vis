@@ -10,7 +10,7 @@
    The map fills the screen and stays pinned while the steps scroll
    past. Each step frames its own part of the city and draws its routes.
    ============================================================ */
-import { C, responsive } from './core.js?v=125';
+import { C, responsive } from './core.js?v=127';
 
 const STEPS = [
   { show: [], frame: 'city' },

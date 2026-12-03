@@ -12,7 +12,7 @@
    Drawn on canvas so a zoom across ten thousand streets stays smooth;
    the labels sit in an SVG on top so text never scales.
    ============================================================ */
-import { C } from './core.js?v=125';
+import { C } from './core.js?v=127';
 
 const JANGCHUNG = '11140580';
 const CHINESE = '중국식';
@@ -116,8 +116,9 @@ export async function makeStoryMap(host, opts = {}) {
    * The unit chart: every cuisine-type restaurant in the three neighbourhoods is one dot,
    * and each cuisine a row of them, so a row's length is that cuisine's share
    * of the neighbourhood. The rows are the ones the old bar chart showed: the
-   * cuisines with five or more places here, most over-represented first. The
-   * tick on each row is where the row would end at Seoul's share.
+   * cuisines with five or more places here, most over-represented first. In
+   * the last step the kept rows' dots merge into a bar of their share, with a
+   * grey bar for Seoul's share of the same cuisine under it.
    */
   const unit = (() => {
     if (!itR || !cui) return null;
@@ -507,15 +508,49 @@ export async function makeStoryMap(host, opts = {}) {
         const tx = g.x0 + Math.floor(j / g.lines) * g.step + g.step / 2;
         const ty = rowY(g, r, emph) + (j % g.lines) * g.step;
         const x = mx + (tx - mx) * t, y = my + (ty - my) * t;
-        const fade = HIGHLIGHT.has(unit.rows[r].en) ? 1 : 1 - emph;
+        const fade = HIGHLIGHT.has(unit.rows[r].en) ? 1 - barT(r).merge : 1 - emph;
         if (fade <= 0) return;
         ctx.globalAlpha = (alpha.itDots || 1) * (0.75 + 0.25 * t) * fade;
         ctx.fillStyle = C.accent;
         ctx.beginPath(); ctx.arc(x, y, 3 + (dotR - 3) * t, 0, 6.2832); ctx.fill();
       });
     });
+    // the paired bars: Itaewon's share on top, Seoul's under it, one scale
+    unit.keep.forEach(r => {
+      const { merge, grow } = barT(r);
+      if (merge <= 0) return;
+      const row = unit.rows[r], b = barBox(g, r, emph);
+      const block = g.lines * g.step;
+      ctx.globalAlpha = (alpha.itDots || 1) * merge;
+      ctx.fillStyle = C.accent;
+      ctx.fillRect(b.x, b.top, b.wHere, block + (b.h - block) * merge);
+      if (grow > 0 && row.city != null) {
+        ctx.globalAlpha = (alpha.itDots || 1) * Math.min(1, grow * 3);
+        ctx.fillStyle = C.muted;
+        ctx.globalAlpha *= 0.55;
+        ctx.fillRect(b.x, b.top + b.h + b.gap, b.wCity * grow, b.h);
+      }
+    });
     ctx.globalAlpha = 1;
     chartLabels(Math.max(0, (morphT - 0.6) / 0.4));
+  }
+
+  /** How far row r is into the last step: its dots merging into a bar, then
+   *  Seoul's bar growing in under it, each kept row a moment after the last. */
+  function barT(r) {
+    const lag = Math.max(0, unit.keep.indexOf(r)) * 0.1;
+    const merge = d3.easeCubicInOut(Math.max(0, Math.min(1, (postT - 0.45 - lag) / 0.25)));
+    const grow = d3.easeCubicOut(Math.max(0, Math.min(1, (postT - 0.65 - lag) / 0.3)));
+    return { merge, grow };
+  }
+  /** Row r's two bars: each half the height of its block of dots. */
+  function barBox(g, r, emph) {
+    const row = unit.rows[r], gap = 3;
+    const top = rowY(g, r, emph) - g.step / 2;
+    const h = (g.lines * g.step - gap) / 2;
+    const per = g.step / g.lines;              // px per restaurant, as the dots were laid
+    return { x: g.x0, top, h, gap,
+      wHere: row.n * per, wCity: row.city == null ? 0 : row.city * unit.total * per };
   }
 
   /** Row names, shares and the Seoul ticks, faded in once the dots land. */
@@ -529,8 +564,7 @@ export async function makeStoryMap(host, opts = {}) {
       const n = enter.append('g').attr('class', 'r');
       n.append('text').attr('class', 'nm');
       n.append('text').attr('class', 'pc');
-      n.append('line').attr('class', 'tk');
-      n.append('text').attr('class', 'tl');
+      n.append('text').attr('class', 'sc');
       return n;
     });
     const emph = d3.easeCubicInOut(Math.min(1, postT / 0.45));
@@ -547,25 +581,20 @@ export async function makeStoryMap(host, opts = {}) {
       n.select('.nm').attr('x', g.x0 - 12).attr('y', mid + 5).attr('text-anchor', 'end')
         .attr('font-size', 14.5).attr('font-weight', hot ? 700 : 600).attr('fill', C.ink)
         .attr('opacity', dim).call(halo).text(r.en);
-      n.select('.pc').attr('x', end + 8).attr('y', mid + 5)
+      // once a kept row is two bars, each share sits at the end of its own bar
+      const bt = hot ? barT(i) : { merge: 0, grow: 0 };
+      const b = hot ? barBox(g, i, emph) : null;
+      const pcX = hot ? end + (b.x + b.wHere - end) * bt.merge : end;
+      const pcY = hot ? mid + (b.top + b.h / 2 - mid) * bt.merge : mid;
+      n.select('.pc').attr('x', pcX + 8).attr('y', pcY + 5)
         .attr('font-size', hot ? 15 : 13.5).attr('font-weight', 700).attr('fill', C.accent)
         .attr('opacity', dim).call(halo).text(f(r.here));
-      // Seoul's tick slides from the start of the row to where Seoul's share
-      // would end it, each row a moment after the one above
-      const goal = r.city == null ? null : g.x0 + (r.city * unit.total / g.lines) * g.step;
-      const lag = Math.max(0, unit.keep.indexOf(i)) * 0.1;
-      const go = d3.easeCubicOut(Math.max(0, Math.min(1, (postT - 0.5 - lag) / 0.4)));
-      const cx = goal == null ? null : g.x0 + (goal - g.x0) * go;
-      const shown = hot && cx != null && postT > 0.5 + lag;
-      n.select('.tk').attr('display', shown ? null : 'none')
-        .attr('x1', cx).attr('x2', cx).attr('y1', top - 3).attr('y2', top + g.lines * g.step + 3)
-        .attr('stroke', C.ink).attr('stroke-width', 2).attr('opacity', Math.min(1, go * 3));
-      // the tick is named once, on the first kept row
-      n.select('.tl').attr('display', i === unit.keep[0] && shown ? null : 'none')
-        .attr('opacity', go)
-        .attr('x', cx).attr('y', top - 8).attr('text-anchor', 'middle')
-        .attr('font-size', 12.5).attr('font-weight', 600).attr('fill', C.ink).call(halo)
-        .text('Seoul');
+      const showCity = hot && r.city != null && bt.grow > 0;
+      n.select('.sc').attr('display', showCity ? null : 'none')
+        .attr('x', showCity ? b.x + b.wCity * bt.grow + 8 : 0)
+        .attr('y', showCity ? b.top + b.h + b.gap + b.h / 2 + 5 : 0)
+        .attr('font-size', 15).attr('font-weight', 700).attr('fill', C.muted)
+        .attr('opacity', bt.grow).call(halo).text(r.city == null ? '' : f(r.city));
     });
   }
 
@@ -687,9 +716,10 @@ export async function makeStoryMap(host, opts = {}) {
       ).join('') + `<div class="scale-end">${f(hi)}</div></div>`;
     }
     if (s.legend === 'itChart' || s.legend === 'itSeoul') {
-      html = '<div class="unit-key"><span><i class="u-dot"></i>One restaurant in Itaewon 1 and 2-dong or Hannam-dong</span>' +
-        (s.legend === 'itSeoul' ? '<span><i class="u-tick"></i>Seoul</span>' : '') +
-        '</div>';
+      // the dots stand for restaurants; once they are bars, the bars are shares
+      html = '<div class="unit-key">' + (s.legend === 'itSeoul'
+        ? '<span><i class="u-bar"></i>Itaewon</span><span><i class="u-bar u-seoul"></i>Seoul</span>'
+        : '<span><i class="u-dot"></i>One restaurant in Itaewon 1 and 2-dong or Hannam-dong</span>') + '</div>';
     }
     caption.innerHTML = html;
     caption.classList.toggle('is-empty', !html);
