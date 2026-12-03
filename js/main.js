@@ -1,9 +1,8 @@
-import { readTokens, fmt, responsive, el, makePicker } from './core.js?v=127';
-import { makeCuisine } from './cuisine.js?v=127';
-import { makeHistory } from './history.js?v=127';
-import { makeBgVideo } from './ytbg.js?v=127';
-import { makeOpening } from './opening.js?v=127';
-import { makeHero } from './hero.js?v=127';
+import { readTokens, fmt, responsive, el, makePicker } from './core.js?v=129';
+import { makeHistory } from './history.js?v=129';
+import { makeBgVideo } from './ytbg.js?v=129';
+import { makeOpening } from './opening.js?v=129';
+import { makeHero } from './hero.js?v=129';
 
 const $  = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -24,13 +23,6 @@ async function main() {
     // --- the chapters, all on one map ---------------------------------------
     storyMap().catch(e => console.warn('story map:', e)),
 
-    // --- explore -------------------------------------------------------------
-    makeCuisine({
-      main: $('#cuisine-map'), note: $('#cuisine-note'),
-      legend: $('#cuisine-legend'), picker: $('#cuisine-table'),
-    }).then(api => {
-      $$('[data-cuisine-stat="n"]').forEach(x => x.textContent = fmt(api.data.grand));
-    }).catch(e => console.warn('cuisine maps:', e)),
   ];
 
   await Promise.allSettled(jobs);
@@ -78,7 +70,7 @@ function drop(sel) {
 async function storyMap() {
   const host = $('#story-map-canvas');
   if (!host) return;
-  const { makeStoryMap } = await import('./storymap.js?v=127');
+  const { makeStoryMap } = await import('./storymap.js?v=129');
   const map = await makeStoryMap(host, { caption: $('#story-caption') });
   $$('[data-fish="n"]').forEach(x => { x.textContent = '961'; });
 
@@ -127,7 +119,7 @@ async function explore(map) {
   cards.forEach(card => exploreCard(map, card, list));
 }
 function exploreCard(map, card, list) {
-  const key = +card.dataset.key;
+  const key = card.dataset.key == null ? null : +card.dataset.key;   // none at the end
   // the type the story turns to is in the accent, in its usual place
   const picker = makePicker($('.pick', card), list.map(c => ({ value: c.i, label: c.en })),
     { key, onChange: i => choose(i) });
@@ -150,6 +142,12 @@ function exploreCard(map, card, list) {
     if (++picks >= 2) nudge();
   }
   if (card.dataset.lock) holdPage(card, done);
+  // a stop that arrives with nothing picked shows every restaurant, not the
+  // last stop's pick, so the map and the line agree
+  new IntersectionObserver(es => es.forEach(e => {
+    if (e.isIntersecting && !picks && !done()) map.clearPick();
+  })).observe(card);
+  if (key == null) return;
   $('.nudge-key', card).addEventListener('click', () => choose(key));
   // a reader who looks but does not pick is pointed there too; after the
   // first stop they know how it works, so the pointer is there from the start
@@ -206,7 +204,7 @@ function holdPage(card, released) {
 async function cityStage() {
   const sec = $('#city');
   if (!sec) return;
-  const { makePoints } = await import('./points.js?v=127');
+  const { makePoints } = await import('./points.js?v=129');
   const [map, chart] = await Promise.all([
     makePoints($('#raw-map'), { ratio: 0.74, onCount: (k, n) => {
       $('.drop-count b', sec).textContent = fmt(k);
@@ -220,7 +218,7 @@ async function cityStage() {
   const stage = $('.beats-stage', sec);
   const pin = () => stage.classList.toggle('is-pinned', sec.getBoundingClientRect().top <= 1);
   addEventListener('scroll', pin, { passive: true }); pin();
-  const { makeCompare } = await import('./compare.js?v=127');
+  const { makeCompare } = await import('./compare.js?v=129');
   const compare = makeCompare($('#compare-chart'));
   const layers = $$('.beats-layer', sec);
   const show = (which, draw = 0, drop = false) => {

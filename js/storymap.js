@@ -12,7 +12,7 @@
    Drawn on canvas so a zoom across ten thousand streets stays smooth;
    the labels sit in an SVG on top so text never scales.
    ============================================================ */
-import { C } from './core.js?v=127';
+import { C } from './core.js?v=129';
 
 const JANGCHUNG = '11140580';
 const CHINESE = '중국식';
@@ -769,5 +769,15 @@ export async function makeStoryMap(host, opts = {}) {
   resize();
   go('seoul', false);
   const state = () => ({ scene, cam: { ...cam }, flying: !!flying, raf, focus });
-  return { go, setPins, setActivePin, setPick, state, scenes: Object.keys(SCENES) };
+  /** Back to every restaurant, before the reader has picked at this stop. */
+  function clearPick() {
+    const s = SCENES.explore;
+    s.layers = ['allDots']; s.legend = undefined;
+    if (scene === 'explore') {
+      target.allDots = 1; target.pick = 0; target.pickTop = 0;
+      if (caption) renderCaption(s);
+    }
+    kick();
+  }
+  return { go, setPins, setActivePin, setPick, clearPick, state, scenes: Object.keys(SCENES) };
 }

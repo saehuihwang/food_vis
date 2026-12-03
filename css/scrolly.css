@@ -282,3 +282,6 @@
   background: rgba(251, 250, 246, 0.95); box-shadow: 0 1px 0 var(--rule); text-shadow: none; }
 .sc-explore.is-done .nudge { display: none; }
 
+
+/* the end explorer stays at the top for a while before the sources */
+#cuisine.explore-span { padding-bottom: 60svh; }
