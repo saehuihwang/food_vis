@@ -10,7 +10,7 @@ Claude Code was used for:
 - Scripts for cleaning the restaurant data
 - Editing the demo video: recording the screen and editing together with audio recording
 
-What I did myself:
+AI was NOT used for:
 - Finding and obtaining high quality data from Korean government websites
 - Data exploration, choosing neighborhoods to feature
 - All creative writing and the voiceover
