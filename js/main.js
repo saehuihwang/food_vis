@@ -1,9 +1,9 @@
-import { readTokens, fmt, responsive, el, makePicker } from './core.js?v=124';
-import { makeCuisine } from './cuisine.js?v=124';
-import { makeHistory } from './history.js?v=124';
-import { makeBgVideo } from './ytbg.js?v=124';
-import { makeOpening } from './opening.js?v=124';
-import { makeHero } from './hero.js?v=124';
+import { readTokens, fmt, responsive, el, makePicker } from './core.js?v=125';
+import { makeCuisine } from './cuisine.js?v=125';
+import { makeHistory } from './history.js?v=125';
+import { makeBgVideo } from './ytbg.js?v=125';
+import { makeOpening } from './opening.js?v=125';
+import { makeHero } from './hero.js?v=125';
 
 const $  = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -78,7 +78,7 @@ function drop(sel) {
 async function storyMap() {
   const host = $('#story-map-canvas');
   if (!host) return;
-  const { makeStoryMap } = await import('./storymap.js?v=124');
+  const { makeStoryMap } = await import('./storymap.js?v=125');
   const map = await makeStoryMap(host, { caption: $('#story-caption') });
   $$('[data-fish="n"]').forEach(x => { x.textContent = '961'; });
 
@@ -167,20 +167,25 @@ function exploreCard(map, card, list) {
 function holdPage(card, released) {
   const span = card.parentElement;
   const at = () => span.getBoundingClientRect().top + scrollY;
-  const held = () => !released() && scrollY >= at() - 2;
-  // once the band is in the top half of the screen on the way down, it is
-  // carried the rest of the way, so the reader never has to line it up
+  // as soon as the band shows at the bottom of the screen on the way down, it
+  // is carried to the top, so the reader never has to line it up; their own
+  // scrolling is set aside until it arrives
   let lastY = scrollY, snapping = false;
+  const held = () => snapping || (!released() && scrollY >= at() - 2);
   addEventListener('scroll', () => {
     const y = scrollY, down = y > lastY; lastY = y;
     if (released()) return;
     const top = at();
     if (y > top + 1) { scrollTo({ top, behavior: 'instant' }); return; }
     const gap = top - y;
-    if (down && !snapping && gap > 2 && gap < innerHeight * 0.5) {
+    if (snapping && gap <= 2) snapping = false;
+    if (down && !snapping && gap > 2 && gap < innerHeight) {
       snapping = true;
       scrollTo({ top, behavior: 'smooth' });
-      setTimeout(() => { snapping = false; }, 900);
+      setTimeout(() => {
+        snapping = false;
+        if (!released() && Math.abs(at() - scrollY) > 2) scrollTo({ top: at(), behavior: 'instant' });
+      }, 1100);
     }
   }, { passive: true });
   addEventListener('wheel', e => { if (e.deltaY > 0 && held()) e.preventDefault(); }, { passive: false });
@@ -201,7 +206,7 @@ function holdPage(card, released) {
 async function cityStage() {
   const sec = $('#city');
   if (!sec) return;
-  const { makePoints } = await import('./points.js?v=124');
+  const { makePoints } = await import('./points.js?v=125');
   const [map, chart] = await Promise.all([
     makePoints($('#raw-map'), { ratio: 0.74, onCount: (k, n) => {
       $('.drop-count b', sec).textContent = fmt(k);
@@ -215,7 +220,7 @@ async function cityStage() {
   const stage = $('.beats-stage', sec);
   const pin = () => stage.classList.toggle('is-pinned', sec.getBoundingClientRect().top <= 1);
   addEventListener('scroll', pin, { passive: true }); pin();
-  const { makeCompare } = await import('./compare.js?v=124');
+  const { makeCompare } = await import('./compare.js?v=125');
   const compare = makeCompare($('#compare-chart'));
   const layers = $$('.beats-layer', sec);
   const show = (which, draw = 0, drop = false) => {
