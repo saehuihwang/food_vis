@@ -41,6 +41,12 @@
 
   --measure: 34rem;
   --gut: clamp(1.25rem, 5vw, 4rem);
+
+  /* easing: the built-in curves are too weak to read as deliberate. Entrances
+     and exits use ease-out, so the movement starts at once; the long editorial
+     crossfades between pinned layers stay on plain `ease`. */
+  --ease-out:    cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
 }
 
 *, *::before, *::after { box-sizing: border-box; }
@@ -180,7 +186,9 @@ section { position: relative; }
 #hero .deck { font-size: clamp(1.08rem, 1.5vw, 1.38rem); margin: 0 auto; max-width: 34rem; }
 #hero .byline { display: block; margin: 1.4rem 0 0; padding: 0; font-family: var(--display); font-size: 0.95rem; font-weight: 600; color: var(--ink-2); }
 @media (prefers-reduced-motion: no-preference) {
-  #hero .table img { opacity: 0; transition: opacity 1.2s ease calc(var(--i) * 0.07s), transform 6s ease-out; }
+  #hero .table img { opacity: 0;
+    transition: opacity 1.2s ease calc(var(--i) * 0.07s),
+                transform 6s ease-out calc(var(--i) * 0.07s); }
   #hero .table.is-in img { opacity: 0.2; transform: scale(1); }
 }
 @media (max-width: 760px) {
@@ -404,7 +412,8 @@ figcaption {
   overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
 }
 .jump-inline { text-decoration: underline; text-decoration-color: var(--accent); cursor: pointer; }
-.reveal { opacity: 0; transform: translateY(14px); transition: opacity .7s ease, transform .7s ease; }
+.reveal { opacity: 0; transform: translateY(14px);
+  transition: opacity .7s var(--ease-out), transform .7s var(--ease-out); }
 .reveal.in { opacity: 1; transform: none; }
 body:not(.ready) .scroll-cue { opacity: 0; }
 
@@ -439,7 +448,11 @@ body:not(.ready) .scroll-cue { opacity: 0; }
 }
 .seg button:last-child { border-right: 0; }
 .seg button[aria-pressed="true"] { background: var(--ink); color: var(--paper); }
-.seg button:hover:not([aria-pressed="true"]) { background: var(--paper-2); }
+@media (hover: hover) and (pointer: fine) {
+  .seg button:hover:not([aria-pressed="true"]) { background: var(--paper-2); }
+}
+.seg button { transition: transform 160ms var(--ease-out), background-color 160ms ease; }
+.seg button:active { transform: scale(0.97); }
 
 select, input[type="search"] {
   font-family: var(--sans); font-size: 0.8rem; color: var(--ink);
@@ -476,13 +489,16 @@ svg text { font-family: var(--sans); fill: var(--ink-2); }
 .annot { font-size: 0.92rem; fill: var(--ink-2); }
 .annot-lead { stroke: var(--ink-2); stroke-width: 1; fill: none; }
 
-/* tooltip */
+/* tooltip. It follows the cursor by transform alone: left/top are layout
+   properties, and setting them on every pointer move costs a layout pass over
+   whatever chart is under the cursor. */
 .tip {
-  position: fixed; z-index: 90; pointer-events: none;
+  position: fixed; left: 0; top: 0; z-index: 90; pointer-events: none;
   background: var(--ink); color: var(--paper);
   font-family: var(--sans); font-size: 0.88rem; line-height: 1.45;
   padding: 0.5rem 0.65rem; max-width: 17rem;
-  opacity: 0; transform: translate(-50%, -115%); transition: opacity 0.1s;
+  opacity: 0; transform: translate(-50%, -115%);
+  transition: opacity 120ms var(--ease-out);
 }
 .tip.on { opacity: 1; }
 .tip b { font-weight: 600; }
@@ -509,7 +525,9 @@ svg text { font-family: var(--sans); fill: var(--ink-2); }
   align-items: baseline; padding: 0.3rem 0; border-bottom: 1px solid var(--rule);
   font-size: 0.92rem; cursor: pointer;
 }
-.rank-list li:hover { background: var(--accent-wash); }
+@media (hover: hover) and (pointer: fine) {
+  .rank-list li:hover { background: var(--accent-wash); }
+}
 .rank-list li .r { font-family: var(--sans); font-size: 0.7rem; color: var(--muted); }
 .rank-list li .v { font-family: var(--sans); font-variant-numeric: tabular-nums; color: var(--accent); font-weight: 600; font-size: 0.8rem; }
 
@@ -555,7 +573,21 @@ footer li { margin-bottom: 0.35rem; }
 
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
-  *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+  /* Movement goes; the crossfades stay. The story is told by one pinned
+     graphic fading into the next, and a hard cut between two pinned layers is
+     more jarring than a fade, not less. So: no animation, nothing moves, and
+     opacity is the only property still allowed to transition. */
+  *, *::before, *::after {
+    animation: none !important;
+    transition-property: opacity !important;
+    transition-duration: 200ms !important;
+  }
+  /* the things that fade in from an offset land in place instead */
+  .reveal { transform: none; }
+  .sc-explore .nudge { transform: none; }
+  .scroll-cue::after { transform: scaleX(1); }
+  /* a press confirms itself by the control's own state, not by moving */
+  .seg button:active, .pick-btn:active, .nudge-key:active { transform: none; }
 }
 
 /* print / forced colors: identity never by color alone */
@@ -630,7 +662,9 @@ footer li { margin-bottom: 0.35rem; }
   border-bottom: 1px solid var(--rule);
   cursor: pointer;
 }
-.cat-list li:hover { background: var(--accent-wash); }
+@media (hover: hover) and (pointer: fine) {
+  .cat-list li:hover { background: var(--accent-wash); }
+}
 .cat-list .lab {
   font-size: 0.92rem;
   white-space: nowrap;
@@ -714,7 +748,9 @@ footer li { margin-bottom: 0.35rem; }
   font-family: var(--sans); font-size: 0.76rem; color: var(--muted);
   text-decoration: none; margin-top: 0.1rem;
 }
-.place-link:hover { color: var(--accent); text-decoration: underline; }
+@media (hover: hover) and (pointer: fine) {
+  .place-link:hover { color: var(--accent); text-decoration: underline; }
+}
 
 /* figure titles: a line of label text above the chart, not a sentence */
 .fig-title {
@@ -738,14 +774,28 @@ footer li { margin-bottom: 0.35rem; }
 }
 .pick-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .pick-btn:disabled { cursor: default; color: var(--accent); }
+.pick-btn { transition: transform 160ms var(--ease-out); }
+.pick-btn:active:not(:disabled) { transform: scale(0.97); }
 .pick.is-locked::after { display: none; }
+/* The list grows out of the word that opens it, so it reads as that word
+   unfolding rather than a layer arriving over the page. Closed is the base
+   state, and it is the faster of the two: the reader has already chosen. */
 .pick-list { position: absolute; left: 0; top: calc(100% + 0.4rem); z-index: 10; margin: 0; padding: 0.35rem 0;
   list-style: none; min-width: 14rem; max-height: 55svh; overflow: auto;
   background: var(--paper); border-radius: 3px; text-shadow: none;
-  box-shadow: 0 0 1px 1px var(--rule), 0 18px 40px -20px rgba(23, 21, 15, 0.45); }
+  box-shadow: 0 0 1px 1px var(--rule), 0 18px 40px -20px rgba(23, 21, 15, 0.45);
+  transform-origin: top left;
+  opacity: 0; transform: scale(0.97);
+  transition: opacity 140ms var(--ease-out), transform 140ms var(--ease-out); }
+.pick-list[data-open] {
+  opacity: 1; transform: scale(1);
+  transition: opacity 180ms var(--ease-out), transform 180ms var(--ease-out); }
 .pick-list [role="option"] { padding: 0.45rem 0.95rem; cursor: pointer; white-space: nowrap;
   font: 400 1rem/1.3 var(--sans); letter-spacing: 0; color: var(--ink); }
-.pick-list [role="option"]:hover, .pick-list [role="option"]:focus { background: var(--paper-2); outline: none; }
+.pick-list [role="option"]:focus { background: var(--paper-2); outline: none; }
+@media (hover: hover) and (pointer: fine) {
+  .pick-list [role="option"]:hover { background: var(--paper-2); }
+}
 .pick-list [aria-selected="true"] { font-weight: 700; }
 /* the type the story turns to next */
 .pick-list .is-key { color: var(--accent); font-weight: 700; }
@@ -794,7 +844,6 @@ footer li { margin-bottom: 0.35rem; }
   font-size: clamp(1.45rem, 2.6vw, 1.9rem); line-height: 1.45; letter-spacing: -0.005em; color: var(--ink-2); }
 .stack .line { opacity: 0.12; transition: opacity 0.6s ease; }
 .stack .line.is-on { opacity: 1; }
-@media (prefers-reduced-motion: reduce) { .stack .line { transition: none; } }
 
 /* the two lines over the film share one pinned screen */
 .over-film { height: 200svh; }

@@ -267,10 +267,13 @@
   text-shadow: 0 0 10px var(--paper), 0 0 4px var(--paper), 0 0 2px var(--paper); }
 .sc.sc-explore .explore-title { margin: 0; }
 .sc-explore .nudge { margin: 0.6rem 0 0; font-family: var(--sans); font-size: 1.05rem; color: var(--accent);
-  opacity: 0; transform: translateY(4px); transition: opacity 0.5s, transform 0.5s; }
+  opacity: 0; transform: translateY(4px);
+  transition: opacity 400ms var(--ease-out), transform 400ms var(--ease-out); }
 .sc-explore.is-nudging .nudge { opacity: 1; transform: none; }
 .nudge-key { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer;
-  border-bottom: 1.5px solid currentColor; font-weight: 600; }
+  border-bottom: 1.5px solid currentColor; font-weight: 600;
+  transition: transform 160ms var(--ease-out); }
+.nudge-key:active { transform: scale(0.97); }
 .story-caption.at-corner { top: auto; left: auto; bottom: 1.5rem; right: var(--gut); }
 @media (max-width: 900px) { .sc-hold { margin-bottom: 40svh; } }
 

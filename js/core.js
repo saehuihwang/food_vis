@@ -96,19 +96,26 @@ export function lqColor(v) {
 }
 
 /* --- tooltip ------------------------------------------------------------ */
-let tipEl;
+/* The tip follows the cursor by transform alone. left/top are layout
+   properties, and writing them on every pointer move forces a layout pass
+   over whatever chart is under the cursor; a transform runs on the
+   compositor. Which side of the cursor it sits on is decided once per hover,
+   not per move, so it never jumps across the cursor while it is being read. */
+let tipEl, tipBelow = false;
 export const tip = {
   show(html, ev) {
     if (!tipEl) { tipEl = document.createElement('div'); tipEl.className = 'tip'; document.body.appendChild(tipEl); }
+    const first = !tipEl.classList.contains('on');
     tipEl.innerHTML = html;
     tipEl.classList.add('on');
     const pad = 10, w = tipEl.offsetWidth, h = tipEl.offsetHeight;
-    let x = ev.clientX, y = ev.clientY;
-    x = Math.max(w / 2 + pad, Math.min(window.innerWidth - w / 2 - pad, x));
-    if (y - h - pad < 0) { tipEl.style.transform = 'translate(-50%, 24px)'; }
-    else { tipEl.style.transform = 'translate(-50%, -115%)'; }
-    tipEl.style.left = x + 'px';
-    tipEl.style.top = y + 'px';
+    if (first) tipBelow = ev.clientY - h - pad < 0;
+    const x = Math.max(w / 2 + pad, Math.min(window.innerWidth - w / 2 - pad, ev.clientX));
+    const y = tipBelow
+      ? Math.min(ev.clientY, window.innerHeight - h - 24 - pad)
+      : Math.max(ev.clientY, h * 1.15 + pad);
+    tipEl.style.transform = `translate3d(${Math.round(x)}px, ${Math.round(y)}px, 0) `
+                          + `translate(-50%, ${tipBelow ? '24px' : '-115%'})`;
   },
   hide() { if (tipEl) tipEl.classList.remove('on'); },
 };
@@ -169,13 +176,27 @@ export function makePicker(host, items, { value = null, key = null, label = 'Res
     btn.textContent = it ? it.label : '\u2026';
     opts.forEach(o => o.setAttribute('aria-selected', String(o.dataset.v === String(v))));
   };
+  /* The list grows out of the word that opens it and fades back into it, so
+     `hidden` can only go back on once the fade is over. It is still what
+     closes the list: display:none is the one state that reliably takes it out
+     of the tab order, the accessibility tree and the way of a click. */
+  const EXIT = 140;                            // matches .pick-list's exit
+  let closing = 0;
+  const isOpen = () => list.hasAttribute('data-open');
   const open = on => {
     if (off) on = false;
-    list.hidden = !on; btn.setAttribute('aria-expanded', String(on));
+    clearTimeout(closing);
+    btn.setAttribute('aria-expanded', String(on));
     if (on) {
+      list.hidden = false;
+      void list.offsetHeight;                  // start the grow from scale(.97)
+      list.setAttribute('data-open', '');
       const o = opts.find(x => x.dataset.v === String(cur)) || opts[0];
       o.focus({ preventScroll: true });
       o.scrollIntoView({ block: 'nearest' });
+    } else {
+      list.removeAttribute('data-open');
+      closing = setTimeout(() => { list.hidden = true; }, EXIT);
     }
   };
   const choose = o => {
@@ -183,7 +204,7 @@ export function makePicker(host, items, { value = null, key = null, label = 'Res
     set(it.value); open(false); btn.focus({ preventScroll: true });
     if (onChange) onChange(it.value);
   };
-  btn.addEventListener('click', () => open(list.hidden));
+  btn.addEventListener('click', () => open(!isOpen()));
   opts.forEach(o => o.addEventListener('click', () => choose(o)));
   list.addEventListener('keydown', e => {
     const i = opts.indexOf(document.activeElement);
