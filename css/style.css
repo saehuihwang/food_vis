@@ -3,51 +3,8 @@
    Design system
    ============================================================ */
 
-:root {
-  /* surfaces & ink */
-  --paper:      #FBFAF6;
-  --paper-2:    #F3F1E9;
-  --rule:       #DCD8CB;
-  --ink:        #17150F;
-  --ink-2:      #444034;
-  --ink-3:      #78736410;
-  --muted:      #7A7464;
-
-  /* the two accents of the Galaktioni reference: a cerulean blue for the
-     data, a soft mustard for highlighting. Blue carries every mark and every
-     shaded map; yellow is the highlighter, never a data colour. */
-  --accent:     #2A87BD;  /* cerulean — restaurants, lines, the share maps */
-  --accent-2:   #E9BF5C;  /* mustard  — the highlighter                    */
-  --accent-wash:#E3EFF5;
-  --accent-2-wash:#F7EBC9;
-  --water:      #E2E4E0;  /* the Han: a neutral grey, so it never reads as data */
-  --land-out:   #E9E5D9;  /* land beyond the city line */
-
-  /* diverging ramp, kept for the explorer's comparison colours */
-  --lq-lo-3:    #8C6A12;
-  --lq-lo-2:    #C49A35;
-  --lq-lo-1:    #E6CF97;
-  --lq-mid:     #E9E5DC;
-  /* the single-hue scale every shaded map uses: paper to deep blue */
-  --lq-hi-1:    #CFE4EE;
-  --lq-hi-2:    #8EC2DD;
-  --lq-hi-3:    #3F97C7;
-  --lq-hi-4:    #1F5F8B;
-
-  --serif:  "Newsreader", "Pretendard Variable", Pretendard, Georgia, "Times New Roman", serif;
-  --ko:     "Pretendard Variable", Pretendard, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
-  --display:"Libre Franklin", "Helvetica Neue", Arial, sans-serif;
-  --sans:   "Libre Franklin", -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
-
-  --measure: 34rem;
-  --gut: clamp(1.25rem, 5vw, 4rem);
-
-  /* easing: the built-in curves are too weak to read as deliberate. Entrances
-     and exits use ease-out, so the movement starts at once; the long editorial
-     crossfades between pinned layers stay on plain `ease`. */
-  --ease-out:    cubic-bezier(0.23, 1, 0.32, 1);
-  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
-}
+/* Every token lives in css/tokens.css, generated from design/DESIGN.md.
+   Add or change a value there, then run: python3 design/ds_theme.py */
 
 *, *::before, *::after { box-sizing: border-box; }
 
@@ -67,6 +24,8 @@ body {
   line-height: 1.62;
   font-variant-numeric: oldstyle-nums proportional-nums;
   -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  font-synthesis: none;  /* a missing weight should look broken, not faked */
 }
 
 /* ---------- typography -------------------------------------------------- */
@@ -92,7 +51,7 @@ a { color: var(--ink); text-decoration-color: var(--accent); text-underline-offs
 a:hover { color: var(--accent); }
 
 em { font-style: italic; }
-strong { font-weight: 650; }
+strong { font-weight: 600; }  /* Newsreader loads 300-600; 650 clamped here anyway */
 
 .ko {
   font-family: var(--ko);

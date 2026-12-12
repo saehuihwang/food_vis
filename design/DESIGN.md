@@ -1,0 +1,381 @@
+---
+version: alpha
+name: A love letter to Seoul's food
+description: Editorial scrollytelling about Seoul's restaurants. Two surfaces (paper and film), two accents (cerulean and mustard), one warm neutral ramp.
+
+colors:
+  # ---- primitives: scale names, no meaning. Components never use these. ----
+  neutral:
+    "50":  "#FBFAF6"
+    "100": "#F3F1E9"
+    "200": "#E9E5DC"
+    "300": "#DCD8CB"
+    "400": "#CFC9BB"
+    "600": "#7A7464"
+    "700": "#444034"
+    "900": "#17150F"
+    "950": "#0C0B09"
+  cream:
+    "50":  "#FBF7EE"
+  navy:
+    "800": "#15243A"
+    "900": "#0A1420"
+  cerulean:
+    "50":  "#E3EFF5"
+    "100": "#CFE4EE"
+    "300": "#8EC2DD"
+    "500": "#3F97C7"
+    "600": "#2A87BD"
+    "800": "#1F5F8B"
+  mustard:
+    "50":  "#F7EBC9"
+    "200": "#E6CF97"
+    "400": "#E9BF5C"
+    "600": "#C49A35"
+    "800": "#8C6A12"
+  water:
+    "200": "#E2E4E0"
+
+  # ---- roles: the job, not the colour. Everything in the page uses these. ----
+  surface-page:      "{colors.neutral.50}"
+  surface-raised:    "{colors.neutral.100}"
+  surface-overlay:   "{colors.neutral.50 / 0.95}"
+  surface-film:      "{colors.navy.900}"
+  surface-video:     "{colors.neutral.950}"
+
+  content-primary:   "{colors.neutral.900}"
+  content-secondary: "{colors.neutral.700}"
+  content-tertiary:  "{colors.neutral.600}"
+  content-on-film:   "{colors.cream.50}"
+
+  border-default:    "{colors.neutral.300}"
+  border-strong:     "{colors.neutral.900 / 0.25}"
+  border-hairline:   "{colors.neutral.900 / 0.04}"
+
+  accent:            "{colors.cerulean.600}"
+  accent-wash:       "{colors.cerulean.50}"
+  highlight:         "{colors.mustard.400}"
+  highlight-wash:    "{colors.mustard.50}"
+  selection:         "{colors.mustard.400 / 0.30}"
+
+  scrim-film:        "{colors.navy.900 / 0.50}"
+  scrim-video:       "{colors.neutral.950 / 0.55}"
+
+  map-dong:          "{colors.neutral.100}"
+  map-water:         "{colors.water.200}"
+  map-land-outside:  "{colors.neutral.300}"
+  mark-comparison:   "{colors.neutral.400}"
+
+  ramp-low-3:        "{colors.mustard.800}"
+  ramp-low-2:        "{colors.mustard.600}"
+  ramp-low-1:        "{colors.mustard.200}"
+  ramp-neutral:      "{colors.neutral.200}"
+  ramp-high-1:       "{colors.cerulean.100}"
+  ramp-high-2:       "{colors.cerulean.300}"
+  ramp-high-3:       "{colors.cerulean.500}"
+  ramp-high-4:       "{colors.cerulean.800}"
+
+families:
+  serif:  "\"Newsreader\", \"Pretendard Variable\", Pretendard, Georgia, \"Times New Roman\", serif"
+  sans:   "\"Libre Franklin\", -apple-system, BlinkMacSystemFont, \"Helvetica Neue\", Arial, sans-serif"
+  korean: "\"Pretendard Variable\", Pretendard, \"Apple SD Gothic Neo\", \"Noto Sans KR\", sans-serif"
+
+typography:
+  label-xs:
+    fontFamily: "{families.sans}"
+    fontSize: 0.6875rem
+    fontWeight: 600
+    lineHeight: 1.35
+    letterSpacing: 0.01em
+  label:
+    fontFamily: "{families.sans}"
+    fontSize: 0.8125rem
+    fontWeight: 600
+    lineHeight: 1.35
+    letterSpacing: 0.01em
+  ui:
+    fontFamily: "{families.sans}"
+    fontSize: 0.9375rem
+    fontWeight: 600
+    lineHeight: 1.35
+    letterSpacing: 0
+  body-sm:
+    fontFamily: "{families.serif}"
+    fontSize: 1.0625rem
+    fontWeight: 400
+    lineHeight: 1.62
+    letterSpacing: -0.01em
+  body:
+    fontFamily: "{families.serif}"
+    fontSize: clamp(1.0625rem, 0.55vw + 0.95rem, 1.1875rem)
+    fontWeight: 400
+    lineHeight: 1.62
+    letterSpacing: -0.01em
+  lede:
+    fontFamily: "{families.serif}"
+    fontSize: 1.1875rem
+    fontWeight: 400
+    lineHeight: 1.5
+    letterSpacing: -0.01em
+  h3:
+    fontFamily: "{families.sans}"
+    fontSize: 1.375rem
+    fontWeight: 700
+    lineHeight: 1.22
+    letterSpacing: -0.018em
+  deck:
+    fontFamily: "{families.serif}"
+    fontSize: clamp(1.15rem, 1.6vw, 1.5rem)
+    fontWeight: 400
+    lineHeight: 1.45
+    letterSpacing: -0.01em
+  pull:
+    fontFamily: "{families.serif}"
+    fontSize: clamp(1.45rem, 2.6vw, 1.9rem)
+    fontWeight: 400
+    lineHeight: 1.45
+    letterSpacing: -0.01em
+  stat:
+    fontFamily: "{families.sans}"
+    fontSize: clamp(1.7rem, 3vw, 2.3rem)
+    fontWeight: 800
+    lineHeight: 1
+    letterSpacing: -0.02em
+  h2:
+    fontFamily: "{families.sans}"
+    fontSize: clamp(1.9rem, 4.2vw, 3.1rem)
+    fontWeight: 800
+    lineHeight: 1.05
+    letterSpacing: -0.025em
+  display-2:
+    fontFamily: "{families.sans}"
+    fontSize: clamp(2.2rem, 4.4vw, 3.6rem)
+    fontWeight: 800
+    lineHeight: 1
+    letterSpacing: -0.02em
+  display-1:
+    fontFamily: "{families.sans}"
+    fontSize: clamp(2.8rem, 7vw, 6.2rem)
+    fontWeight: 800
+    lineHeight: 1.05
+    letterSpacing: -0.035em
+
+spacing:
+  "3xs": 0.125rem
+  "2xs": 0.25rem
+  xs: 0.375rem
+  sm: 0.5rem
+  md: 0.75rem
+  base: 1rem
+  lg: 1.5rem
+  xl: 2rem
+  "2xl": 3rem
+  "3xl": 4rem
+  "4xl": 6rem
+  gutter: clamp(1.25rem, 5vw, 4rem)
+  measure: 34rem
+
+rounded:
+  none: "0"
+  sm: 3px
+  full: 50%
+
+shadow:
+  hairline: "0 1px 0 {colors.border-default}"
+  ring:     "0 0 0 0.5px {colors.neutral.900 / 0.12}"
+  raised:   "0 1px 0 {colors.neutral.900 / 0.04}, 0 14px 34px -22px {colors.neutral.900 / 0.30}"
+  overlay:  "0 0 1px 1px {colors.neutral.900 / 0.10}, 0 18px 40px -22px {colors.neutral.900 / 0.45}"
+
+motion:
+  press:
+    duration: 80ms
+    timingFunction: "{motion.ease-out}"
+  exit:
+    duration: 140ms
+    timingFunction: "{motion.ease-out}"
+  base:
+    duration: 160ms
+    timingFunction: "{motion.ease-out}"
+  enter:
+    duration: 180ms
+    timingFunction: "{motion.ease-out}"
+  slow:
+    duration: 400ms
+    timingFunction: "{motion.ease-out}"
+  crossfade:
+    duration: 600ms
+    timingFunction: ease
+  ease-out: cubic-bezier(0.23, 1, 0.32, 1)
+  ease-in-out: cubic-bezier(0.77, 0, 0.175, 1)
+
+deprecated:
+  accent: "{colors.accent}"
+  accent-wash: "{colors.accent-wash}"
+  paper: "{colors.surface-page}"
+  paper-2: "{colors.surface-raised}"
+  rule: "{colors.border-default}"
+  ink: "{colors.content-primary}"
+  ink-2: "{colors.content-secondary}"
+  muted: "{colors.content-tertiary}"
+  accent-2: "{colors.highlight}"
+  accent-2-wash: "{colors.highlight-wash}"
+  water: "{colors.map-water}"
+  land-out: "{colors.map-land-outside}"
+  lq-lo-3: "{colors.ramp-low-3}"
+  lq-lo-2: "{colors.ramp-low-2}"
+  lq-lo-1: "{colors.ramp-low-1}"
+  lq-mid: "{colors.ramp-neutral}"
+  lq-hi-1: "{colors.ramp-high-1}"
+  lq-hi-2: "{colors.ramp-high-2}"
+  lq-hi-3: "{colors.ramp-high-3}"
+  lq-hi-4: "{colors.ramp-high-4}"
+  serif: "{families.serif}"
+  sans: "{families.sans}"
+  display: "{families.sans}"
+  ko: "{families.korean}"
+  measure: "{spacing.measure}"
+  gut: "{spacing.gutter}"
+  ease-out: "{motion.ease-out}"
+  ease-in-out: "{motion.ease-in-out}"
+
+omitted:
+  - section: Voice & Content Strategy
+    reason: The article's prose rules live in CLAUDE.md, not here.
+---
+
+## Overview
+
+An editorial piece, not a product. It is read top to bottom once, so hierarchy
+has to work at a glance and nothing on screen explains itself in prose. The
+reference points are The Pudding and NYT interactives.
+
+The page has two surfaces that coexist rather than two themes that swap. **Paper**
+is the default: a warm off-white with near-black serif text. **Film** is the video
+and statement sections: a cool near-black with cream text over footage. A
+reader scrolls between them, so both are always live and neither is a
+preference. That is why there are no `light:` and `dark:` blocks above.
+
+## Colors
+
+The two accents come from the Galaktioni reference. Each has one job. Cerulean is the data: every mark, every line,
+every shaded map. Mustard is the highlighter, never a data colour — the moment
+mustard encodes a value, a reader has to ask which of the two scales they are
+looking at.
+
+- **surface-page**: The article's background, and the ground every chart sits on.
+- **surface-raised**: Cards, the explorer band, and the default dong fill on a map.
+- **surface-overlay**: Sticky bars and floating panels that let the page show through.
+  - Use: anything pinned over scrolling content.
+  - Avoid: a solid panel. It replaced five hand-tuned paper alphas (0.90–0.96);
+    picking a sixth is how that happened. One opacity for all of them.
+- **surface-film** / **surface-video**: The two dark grounds. Film is the cool navy
+  under the opening map; video is the warm black behind footage.
+- **content-primary**: Body copy and headings on paper.
+- **content-secondary**: Captions, ledes, footer, and the second line of a chart label.
+- **content-tertiary**: Axis labels, tick text, keys, timestamps.
+  - Avoid: anything longer than one line. It is too light to read at length —
+    use `content-secondary`.
+- **content-on-film**: All text on `surface-film` and `surface-video`.
+- **border-default**: Rules between sections and around figures.
+- **border-strong**: Swatch outlines and anything that must hold its edge on a
+  coloured fill.
+- **border-hairline**: The top edge of a raised card, under its shadow.
+- **accent-wash** / **highlight-wash**: Fills behind text, never text itself. Both
+  sit above 0.94 lightness.
+- **selection**: `::selection` on film. On paper, selection uses `accent-wash`.
+- **map-land-outside**: The field beyond the city line, under the whole canvas.
+  - Use: `storymap`'s backdrop, so Seoul's silhouette reads against it.
+  - Avoid: any fill inside the city. It is now two steps below `map-dong`,
+    which is the contrast that makes the outline work.
+- **ramp-neutral**: The diverging scale's zero point, where a dong matches the
+  city average.
+  - Avoid: a background. It is a data value — on a map it means something.
+- **mark-comparison**: Non-Seoul marks beside Seoul's own.
+
+Contrast on `surface-page` (#FBFAF6): content-primary 15.7:1, content-secondary
+8.9:1, content-tertiary 4.6:1 — all pass AA for body text. On `surface-film`
+(#0A1420), content-on-film is 16.4:1. `accent` on paper is 4.0:1, which clears
+AA for the 22px and larger text it is used on, and for marks and borders, but
+not for body copy.
+
+## Typography
+
+Two faces. **Newsreader** (serif) carries the article: everything a reader reads
+in sentences. **Libre Franklin** (sans) carries the interface and the display
+type: headings, labels, numbers, controls. **Pretendard** sets Korean. The old
+`--display` and `--sans` tokens were the same stack under two names; there is
+one now.
+
+Each type token carries its own size, weight, leading and tracking, because
+those four move together and splitting them is how a page ends up with forty
+sizes and eleven line-heights. Pick a role, not a size.
+
+- **label-xs** (11px): Axis labels, legend keys, scale ends. The floor.
+- **label** (13px): Captions, tick text, place kind, figure meta.
+- **ui** (15px): Controls, buttons, the picker, nudges.
+- **body-sm** (17px): Body copy inside a card or a scrolly step.
+- **body** (17→19px fluid): The article's own paragraphs.
+- **lede** (19px): The first paragraph of a chapter.
+- **h3** (22px): Sub-headings and place names.
+- **deck**: The hero deck and chapter ledes.
+- **pull**: Statements and pull quotes over film.
+- **stat**: A single number read as a figure.
+- **h2**: Section headings.
+- **display-2**: The one big count in the explorer.
+- **display-1**: The article title. Used once.
+
+`strong` is weight 600. It was 650, which is outside Newsreader's loaded 300–600
+range, so it clamped to 600 and the token lied. `font-synthesis: none` is set so
+the next missing weight is visible instead of faked.
+
+The drop cap (`.drop::first-letter`, 4.1em at 0.78 leading) is sized against its
+own paragraph, so it stays off the scale by design.
+
+## Layout & Spacing
+
+A 2px-based scale: 2, 4, 6, 8, 12, 16, 24, 32, 48, 64, 96px. `gutter` is the
+page's side margin and `measure` caps a reading column at 34rem (about 65
+characters at body size).
+
+Space siblings with `gap` on the parent. Chapters are two columns above 1000px,
+one below.
+
+## Elevation & Depth
+
+Four levels, and nothing between them. `hairline` is a 1px rule standing in for
+a border. `ring` outlines a swatch. `raised` lifts a card off the page. `overlay`
+lifts a menu off everything. Every shadow is tinted with `neutral.900` rather
+than black, so it reads as the paper darkening rather than as grey laid on top.
+
+## Shapes
+
+`sm` (3px) on everything that has a radius: cards, photos, controls. `full` is
+for dots only. The page is editorial, so most edges are square.
+
+## Motion & Micro-interaction
+
+Five UI durations and one editorial one. Entrances and exits both use `ease-out`,
+so movement starts the instant it is triggered; `enter` (180ms) is slower than
+`exit` (140ms) because leaving should not be an entrance played backwards.
+`crossfade` (600ms, plain `ease`) is the long dissolve between pinned scrolly
+layers, which is the only motion a reader watches rather than causes.
+
+Scene-length animations in keyframes (0.7s–6s) are timed to their own content
+and stay as literals.
+
+Every transition names its properties. `transition: all` is never correct here:
+the page animates during scroll, and animating a layout property drops frames.
+
+## Components
+
+Reusable components and their metadata live in `design/components/`.
+
+## Do's and Don'ts
+
+- Use a role, never a primitive. `--color-neutral-300` in a rule is a bug;
+  `--color-border-default` is the same colour with a reason.
+- Mustard never encodes a value.
+- Do not add a token until a job exists that no token does. Adding one is a line
+  here; removing one is an edit at every call site.
+- `design/DESIGN.md` is the only place a value is decided. `site/css/tokens.css`
+  is generated from it — edit it and the next build overwrites you.

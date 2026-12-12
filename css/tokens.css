@@ -1,0 +1,208 @@
+/* GENERATED FILE -- do not edit.
+   Source: design/DESIGN.md.  Rebuild: python3 design/ds_theme.py */
+
+:root {
+
+  /* ---- primitives: scale names, no meaning. Never used in a rule. ---- */
+  --color-neutral-50:          #FBFAF6;
+  --color-neutral-100:         #F3F1E9;
+  --color-neutral-200:         #E9E5DC;
+  --color-neutral-300:         #DCD8CB;
+  --color-neutral-400:         #CFC9BB;
+  --color-neutral-600:         #7A7464;
+  --color-neutral-700:         #444034;
+  --color-neutral-900:         #17150F;
+  --color-neutral-950:         #0C0B09;
+  --color-cream-50:            #FBF7EE;
+  --color-navy-800:            #15243A;
+  --color-navy-900:            #0A1420;
+  --color-cerulean-50:         #E3EFF5;
+  --color-cerulean-100:        #CFE4EE;
+  --color-cerulean-300:        #8EC2DD;
+  --color-cerulean-500:        #3F97C7;
+  --color-cerulean-600:        #2A87BD;
+  --color-cerulean-800:        #1F5F8B;
+  --color-mustard-50:          #F7EBC9;
+  --color-mustard-200:         #E6CF97;
+  --color-mustard-400:         #E9BF5C;
+  --color-mustard-600:         #C49A35;
+  --color-mustard-800:         #8C6A12;
+  --color-water-200:           #E2E4E0;
+
+  /* ---- roles: the job, not the colour. Rules use these. ---- */
+  --color-surface-page:        #FBFAF6;
+  --color-surface-raised:      #F3F1E9;
+  --color-surface-overlay:     rgba(251, 250, 246, 0.95);
+  --color-surface-film:        #0A1420;
+  --color-surface-video:       #0C0B09;
+  --color-content-primary:     #17150F;
+  --color-content-secondary:   #444034;
+  --color-content-tertiary:    #7A7464;
+  --color-content-on-film:     #FBF7EE;
+  --color-border-default:      #DCD8CB;
+  --color-border-strong:       rgba(23, 21, 15, 0.25);
+  --color-border-hairline:     rgba(23, 21, 15, 0.04);
+  --color-accent:              #2A87BD;
+  --color-accent-wash:         #E3EFF5;
+  --color-highlight:           #E9BF5C;
+  --color-highlight-wash:      #F7EBC9;
+  --color-selection:           rgba(233, 191, 92, 0.3);
+  --color-scrim-film:          rgba(10, 20, 32, 0.5);
+  --color-scrim-video:         rgba(12, 11, 9, 0.55);
+  --color-map-dong:            #F3F1E9;
+  --color-map-water:           #E2E4E0;
+  --color-map-land-outside:    #DCD8CB;
+  --color-mark-comparison:     #CFC9BB;
+  --color-ramp-low-3:          #8C6A12;
+  --color-ramp-low-2:          #C49A35;
+  --color-ramp-low-1:          #E6CF97;
+  --color-ramp-neutral:        #E9E5DC;
+  --color-ramp-high-1:         #CFE4EE;
+  --color-ramp-high-2:         #8EC2DD;
+  --color-ramp-high-3:         #3F97C7;
+  --color-ramp-high-4:         #1F5F8B;
+
+  /* ---- families ---- */
+  --font-serif:                "Newsreader", "Pretendard Variable", Pretendard, Georgia, "Times New Roman", serif;
+  --font-sans:                 "Libre Franklin", -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
+  --font-korean:               "Pretendard Variable", Pretendard, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
+
+  /* ---- type: size, weight, leading and tracking move together ---- */
+  --text-label-xs-family:      "Libre Franklin", -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
+  --text-label-xs-size:        0.6875rem;
+  --text-label-xs-weight:      600;
+  --text-label-xs-leading:     1.35;
+  --text-label-xs-tracking:    0.01em;
+  --text-label-family:         "Libre Franklin", -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
+  --text-label-size:           0.8125rem;
+  --text-label-weight:         600;
+  --text-label-leading:        1.35;
+  --text-label-tracking:       0.01em;
+  --text-ui-family:            "Libre Franklin", -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
+  --text-ui-size:              0.9375rem;
+  --text-ui-weight:            600;
+  --text-ui-leading:           1.35;
+  --text-ui-tracking:          0;
+  --text-body-sm-family:       "Newsreader", "Pretendard Variable", Pretendard, Georgia, "Times New Roman", serif;
+  --text-body-sm-size:         1.0625rem;
+  --text-body-sm-weight:       400;
+  --text-body-sm-leading:      1.62;
+  --text-body-sm-tracking:     -0.01em;
+  --text-body-family:          "Newsreader", "Pretendard Variable", Pretendard, Georgia, "Times New Roman", serif;
+  --text-body-size:            clamp(1.0625rem, 0.55vw + 0.95rem, 1.1875rem);
+  --text-body-weight:          400;
+  --text-body-leading:         1.62;
+  --text-body-tracking:        -0.01em;
+  --text-lede-family:          "Newsreader", "Pretendard Variable", Pretendard, Georgia, "Times New Roman", serif;
+  --text-lede-size:            1.1875rem;
+  --text-lede-weight:          400;
+  --text-lede-leading:         1.5;
+  --text-lede-tracking:        -0.01em;
+  --text-h3-family:            "Libre Franklin", -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
+  --text-h3-size:              1.375rem;
+  --text-h3-weight:            700;
+  --text-h3-leading:           1.22;
+  --text-h3-tracking:          -0.018em;
+  --text-deck-family:          "Newsreader", "Pretendard Variable", Pretendard, Georgia, "Times New Roman", serif;
+  --text-deck-size:            clamp(1.15rem, 1.6vw, 1.5rem);
+  --text-deck-weight:          400;
+  --text-deck-leading:         1.45;
+  --text-deck-tracking:        -0.01em;
+  --text-pull-family:          "Newsreader", "Pretendard Variable", Pretendard, Georgia, "Times New Roman", serif;
+  --text-pull-size:            clamp(1.45rem, 2.6vw, 1.9rem);
+  --text-pull-weight:          400;
+  --text-pull-leading:         1.45;
+  --text-pull-tracking:        -0.01em;
+  --text-stat-family:          "Libre Franklin", -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
+  --text-stat-size:            clamp(1.7rem, 3vw, 2.3rem);
+  --text-stat-weight:          800;
+  --text-stat-leading:         1;
+  --text-stat-tracking:        -0.02em;
+  --text-h2-family:            "Libre Franklin", -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
+  --text-h2-size:              clamp(1.9rem, 4.2vw, 3.1rem);
+  --text-h2-weight:            800;
+  --text-h2-leading:           1.05;
+  --text-h2-tracking:          -0.025em;
+  --text-display-2-family:     "Libre Franklin", -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
+  --text-display-2-size:       clamp(2.2rem, 4.4vw, 3.6rem);
+  --text-display-2-weight:     800;
+  --text-display-2-leading:    1;
+  --text-display-2-tracking:   -0.02em;
+  --text-display-1-family:     "Libre Franklin", -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
+  --text-display-1-size:       clamp(2.8rem, 7vw, 6.2rem);
+  --text-display-1-weight:     800;
+  --text-display-1-leading:    1.05;
+  --text-display-1-tracking:   -0.035em;
+
+  /* ---- spacing ---- */
+  --space-3xs:                 0.125rem;
+  --space-2xs:                 0.25rem;
+  --space-xs:                  0.375rem;
+  --space-sm:                  0.5rem;
+  --space-md:                  0.75rem;
+  --space-base:                1rem;
+  --space-lg:                  1.5rem;
+  --space-xl:                  2rem;
+  --space-2xl:                 3rem;
+  --space-3xl:                 4rem;
+  --space-4xl:                 6rem;
+  --space-gutter:              clamp(1.25rem, 5vw, 4rem);
+  --space-measure:             34rem;
+
+  /* ---- shape ---- */
+  --radius-none:               0;
+  --radius-sm:                 3px;
+  --radius-full:               50%;
+
+  /* ---- elevation ---- */
+  --shadow-hairline:           0 1px 0 #DCD8CB;
+  --shadow-ring:               0 0 0 0.5px rgba(23, 21, 15, 0.12);
+  --shadow-raised:             0 1px 0 rgba(23, 21, 15, 0.04), 0 14px 34px -22px rgba(23, 21, 15, 0.3);
+  --shadow-overlay:            0 0 1px 1px rgba(23, 21, 15, 0.1), 0 18px 40px -22px rgba(23, 21, 15, 0.45);
+
+  /* ---- motion ---- */
+  --motion-press-duration:     80ms;
+  --motion-press-ease:         cubic-bezier(0.23, 1, 0.32, 1);
+  --motion-exit-duration:      140ms;
+  --motion-exit-ease:          cubic-bezier(0.23, 1, 0.32, 1);
+  --motion-base-duration:      160ms;
+  --motion-base-ease:          cubic-bezier(0.23, 1, 0.32, 1);
+  --motion-enter-duration:     180ms;
+  --motion-enter-ease:         cubic-bezier(0.23, 1, 0.32, 1);
+  --motion-slow-duration:      400ms;
+  --motion-slow-ease:          cubic-bezier(0.23, 1, 0.32, 1);
+  --motion-crossfade-duration: 600ms;
+  --motion-crossfade-ease:     ease;
+  --motion-ease-out:           cubic-bezier(0.23, 1, 0.32, 1);
+  --motion-ease-in-out:        cubic-bezier(0.77, 0, 0.175, 1);
+
+  /* ---- deprecated aliases: old names kept working while call sites move ---- */
+  --accent:                    #2A87BD;
+  --accent-wash:               #E3EFF5;
+  --paper:                     #FBFAF6;
+  --paper-2:                   #F3F1E9;
+  --rule:                      #DCD8CB;
+  --ink:                       #17150F;
+  --ink-2:                     #444034;
+  --muted:                     #7A7464;
+  --accent-2:                  #E9BF5C;
+  --accent-2-wash:             #F7EBC9;
+  --water:                     #E2E4E0;
+  --land-out:                  #DCD8CB;
+  --lq-lo-3:                   #8C6A12;
+  --lq-lo-2:                   #C49A35;
+  --lq-lo-1:                   #E6CF97;
+  --lq-mid:                    #E9E5DC;
+  --lq-hi-1:                   #CFE4EE;
+  --lq-hi-2:                   #8EC2DD;
+  --lq-hi-3:                   #3F97C7;
+  --lq-hi-4:                   #1F5F8B;
+  --serif:                     "Newsreader", "Pretendard Variable", Pretendard, Georgia, "Times New Roman", serif;
+  --sans:                      "Libre Franklin", -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
+  --display:                   "Libre Franklin", -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
+  --ko:                        "Pretendard Variable", Pretendard, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
+  --measure:                   34rem;
+  --gut:                       clamp(1.25rem, 5vw, 4rem);
+  --ease-out:                  cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out:               cubic-bezier(0.77, 0, 0.175, 1);
+}
