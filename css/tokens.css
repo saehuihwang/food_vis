@@ -202,10 +202,8 @@
   --motion-crossfade-ease:        ease;
   --motion-reveal-duration:       700ms;
   --motion-reveal-ease:           cubic-bezier(0.23, 1, 0.32, 1);
-  --motion-hero-fade-duration:    1200ms;
-  --motion-hero-fade-ease:        ease;
-  --motion-hero-drift-duration:   6000ms;
-  --motion-hero-drift-ease:       ease-out;
+  --motion-hero-enter-duration:   700ms;
+  --motion-hero-enter-ease:       cubic-bezier(0.23, 1, 0.32, 1);
   --motion-hero-stagger-duration: 70ms;
   --motion-hero-stagger-ease:     ease;
   --motion-video-fade-duration:   1400ms;

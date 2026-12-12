@@ -1,8 +1,7 @@
-import { readTokens, fmt, responsive, el, makePicker } from './core.js?v=137';
-import { makeHistory } from './history.js?v=137';
-import { makeBgVideo } from './ytbg.js?v=137';
-import { makeOpening } from './opening.js?v=137';
-import { makeHero } from './hero.js?v=137';
+import { readTokens, fmt, responsive, el, makePicker } from './core.js?v=138';
+import { makeHistory } from './history.js?v=138';
+import { makeBgVideo } from './ytbg.js?v=138';
+import { makeOpening } from './opening.js?v=138';
 
 /* A page-length scroll the reader did not start is the worst motion there
    is for anyone sensitive to it, so the story's own scrolls jump instead. */
@@ -15,7 +14,6 @@ main();
 
 async function main() {
   readTokens();
-  makeHero($('#hero-table'));
   makeBgVideo($('#eaten'), { id: '2-eLityiAVs', start: 84, end: 129 }).catch(e => console.warn('film:', e));
   makeOpening($('#open')).catch(e => console.warn('opening:', e));
   layoutChapters();          // must run before any chart measures its container
@@ -74,7 +72,7 @@ function drop(sel) {
 async function storyMap() {
   const host = $('#story-map-canvas');
   if (!host) return;
-  const { makeStoryMap } = await import('./storymap.js?v=137');
+  const { makeStoryMap } = await import('./storymap.js?v=138');
   const map = await makeStoryMap(host, { caption: $('#story-caption') });
   $$('[data-fish="n"]').forEach(x => { x.textContent = '961'; });
 
@@ -234,7 +232,7 @@ function holdPage(card, released, arrived = () => {}) {
 async function cityStage() {
   const sec = $('#city');
   if (!sec) return;
-  const { makePoints } = await import('./points.js?v=137');
+  const { makePoints } = await import('./points.js?v=138');
   const [map, chart] = await Promise.all([
     makePoints($('#raw-map'), { ratio: 0.74, onCount: (k, n) => {
       $('.drop-count b', sec).textContent = fmt(k);
@@ -248,7 +246,7 @@ async function cityStage() {
   const stage = $('.beats-stage', sec);
   const pin = () => stage.classList.toggle('is-pinned', sec.getBoundingClientRect().top <= 1);
   addEventListener('scroll', pin, { passive: true }); pin();
-  const { makeCompare } = await import('./compare.js?v=137');
+  const { makeCompare } = await import('./compare.js?v=138');
   const compare = makeCompare($('#compare-chart'));
   const layers = $$('.beats-layer', sec);
   const show = (which, draw = 0, drop = false) => {

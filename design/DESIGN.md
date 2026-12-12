@@ -239,12 +239,9 @@ motion:
   reveal:
     duration: 700ms
     timingFunction: "{motion.ease-out}"
-  hero-fade:
-    duration: 1200ms
-    timingFunction: ease
-  hero-drift:
-    duration: 6000ms
-    timingFunction: ease-out
+  hero-enter:
+    duration: 700ms
+    timingFunction: "{motion.ease-out}"
   hero-stagger:
     duration: 70ms
     timingFunction: ease
