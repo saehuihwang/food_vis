@@ -61,7 +61,7 @@
 .story { position: relative; }
 .story-map {
   position: sticky; top: 0; height: 100svh; width: 100%;
-  overflow: hidden; background: var(--color-surface-raised);
+  overflow: hidden; background: var(--color-surface-page);
 }
 #story-map-canvas { position: absolute; inset: 0; }
 .sm-canvas { position: absolute; inset: 0; display: block; }

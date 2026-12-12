@@ -12,7 +12,7 @@
    Drawn on canvas so a zoom across ten thousand streets stays smooth;
    the labels sit in an SVG on top so text never scales.
    ============================================================ */
-import { C } from './core.js?v=144';
+import { C } from './core.js?v=145';
 
 const JANGCHUNG = '11140580';
 const CHINESE = '중국식';
@@ -343,9 +343,11 @@ export async function makeStoryMap(host, opts = {}) {
   /* ---- drawing ------------------------------------------------------ */
   function draw() {
     const k = focus.w / cam.w;           // screen px per world unit
-    // outside the city a step darker, so Seoul's own shape reads
+    // The field beyond the city is the page itself, so the map has no edge
+    // where it meets the sections above and below it. Seoul reads because the
+    // city is a step darker than the page, not because the field is.
     ctx.setTransform(1, 0, 0, 1, 0, 0);
-    ctx.fillStyle = C['map-land-outside'];
+    ctx.fillStyle = C['surface-page'];
     ctx.fillRect(0, 0, cv.width, cv.height);
     ctx.setTransform(dpr * k, 0, 0, dpr * k,
       dpr * (focus.x - cam.x * k), dpr * (focus.y - cam.y * k));

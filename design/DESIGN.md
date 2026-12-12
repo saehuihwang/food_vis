@@ -5,46 +5,47 @@ description: Editorial scrollytelling about Seoul's restaurants. Two surfaces (p
 
 colors:
   # ---- primitives: scale names, no meaning. Components never use these. ----
-  neutral:
+  # Every step of a family holds one OKLCH hue, so a ramp does not drift as it
+  # darkens; only L and C move. neutral and cream sit on 92 deg, cerulean on
+  # 236 and mustard on 86. There is one blue, not two: the night sea is the
+  # bottom of the cerulean ramp, not a separate navy.
+  neutral:            # H 92
     "50":  "#FBFAF6"
     "100": "#F3F1E9"
-    "200": "#E9E5DC"
+    "200": "#E8E5DC"
     "300": "#DCD8CB"
-    "400": "#CFC9BB"
-    "600": "#7A7464"
+    "400": "#CEC9BB"
+    "600": "#777262"
     "700": "#444034"
     "900": "#17150F"
     "950": "#0C0B09"
-  cream:
-    "50":  "#FBF7EE"
-  navy:
-    "800": "#15243A"
-    "900": "#0A1420"
-  cerulean:
-    "50":  "#E3EFF5"
-    "100": "#CFE4EE"
-    "300": "#8EC2DD"
+  cream:              # H 92
+    "50":  "#FAF7EE"
+  cerulean:           # H 236
+    "50":  "#E4EFF6"
+    "100": "#D0E3EF"
+    "200": "#CADAE4"
+    "300": "#91C1DF"
+    "400": "#71A2C1"
     "500": "#3F97C7"
-    "600": "#2A87BD"
-    "800": "#1F5F8B"
-  mustard:
-    "50":  "#F7EBC9"
-    "100": "#FFF0D2"
-    "200": "#E6CF97"
-    "300": "#FFD68C"
+    "600": "#2088BB"
+    "800": "#0E6188"
+    "900": "#082737"
+    "950": "#06151F"
+  mustard:            # H 86
+    "50":  "#F9EAC9"
+    "100": "#FEF0D2"
+    "200": "#E8CE97"
+    "300": "#FBD88B"
     "400": "#E9BF5C"
-    "600": "#C49A35"
-    "800": "#8C6A12"
-  steel:
-    "400": "#78A0C4"
-  water:
-    "200": "#E2E4E0"
+    "600": "#C39A35"
+    "800": "#8B6A12"
 
   # ---- roles: the job, not the colour. Everything in the page uses these. ----
   surface-page:      "{colors.neutral.50}"
   surface-raised:    "{colors.neutral.100}"
   surface-overlay:   "{colors.neutral.50 / 0.95}"
-  surface-film:      "{colors.navy.900}"
+  surface-film:      "{colors.cerulean.950}"
   surface-video:     "{colors.neutral.950}"
 
   content-primary:   "{colors.neutral.900}"
@@ -63,19 +64,18 @@ colors:
   highlight-wash:    "{colors.mustard.50}"
   selection:         "{colors.mustard.400 / 0.30}"
 
-  scrim-film:        "{colors.navy.900 / 0.50}"
+  scrim-film:        "{colors.cerulean.950 / 0.50}"
   scrim-video:       "{colors.neutral.950 / 0.55}"
 
-  map-dong:          "{colors.neutral.100}"
-  map-land-night:    "{colors.navy.800}"
-  map-coast:         "{colors.steel.400 / 0.55}"
+  map-dong:          "{colors.neutral.200}"
+  map-land-night:    "{colors.cerulean.900}"
+  map-coast:         "{colors.cerulean.400 / 0.55}"
   map-seoul-lit:     "{colors.neutral.200}"
   map-seoul-edge:    "{colors.cerulean.300}"
   map-arc:           "{colors.cerulean.100 / 0.30}"
   map-trail:         "{colors.cerulean.100}"
   map-origin:        "{colors.cerulean.100 / 0.55}"
-  map-water:         "{colors.water.200}"
-  map-land-outside:  "{colors.neutral.300}"
+  map-water:         "{colors.cerulean.200}"
   mark-comparison:   "{colors.neutral.400}"
 
   ramp-low-3:        "{colors.mustard.800}"
@@ -221,7 +221,7 @@ rounded:
   full: 50%
 
 shadow:
-  film-text: "0 2px 24px {colors.navy.900 / 0.85}, 0 0 2px {colors.navy.900 / 0.6}"
+  film-text: "0 2px 24px {colors.cerulean.950 / 0.85}, 0 0 2px {colors.cerulean.950 / 0.6}"
   hairline: "0 1px 0 {colors.border-default}"
   ring:     "0 0 0 0.5px {colors.neutral.900 / 0.12}"
   raised:   "0 1px 0 {colors.neutral.900 / 0.04}, 0 14px 34px -22px {colors.neutral.900 / 0.30}"
@@ -273,7 +273,6 @@ deprecated:
   accent-2: "{colors.highlight}"
   accent-2-wash: "{colors.highlight-wash}"
   water: "{colors.map-water}"
-  land-out: "{colors.map-land-outside}"
   lq-lo-3: "{colors.ramp-low-3}"
   lq-lo-2: "{colors.ramp-low-2}"
   lq-lo-1: "{colors.ramp-low-1}"
@@ -303,26 +302,26 @@ has to work at a glance and nothing on screen explains itself in prose. The
 reference points are The Pudding and NYT interactives.
 
 The page has two surfaces that coexist rather than two themes that swap. **Paper**
-is the default: a warm off-white with near-black serif text. **Film** is the video
-and statement sections: a cool near-black with cream text over footage. A
+is the default: a warm off-white with near-black serif text. **Film** is the
+title page, the video and the statements: a cool near-black with cream text. A
 reader scrolls between them, so both are always live and neither is a
-preference. That is why there are no `light:` and `dark:` blocks above.
+preference, which is why there are no `light:` and `dark:` blocks above.
 
 ## Colors
 
-The two accents come from the Galaktioni reference. Each has one job. Cerulean is the data: every mark, every line,
-every shaded map. Mustard is the highlighter, never a data colour — the moment
-mustard encodes a value, a reader has to ask which of the two scales they are
-looking at.
+Two accents, each with one job. Cerulean is the data: every mark, every line,
+every shaded map, and the night the title page and the world map are drawn on.
+Mustard is the highlighter, never a data colour — the moment mustard encodes a
+value, a reader has to ask which of the two scales they are looking at.
 
 - **surface-page**: The article's background, and the ground every chart sits on.
-- **surface-raised**: Cards, the explorer band, and the default dong fill on a map.
+- **surface-raised**: Cards and the restaurant map's ground.
 - **surface-overlay**: Sticky bars and floating panels that let the page show through.
   - Use: anything pinned over scrolling content.
-  - Avoid: a solid panel. It replaced five hand-tuned paper alphas (0.90–0.96);
-    picking a sixth is how that happened. One opacity for all of them.
-- **surface-film** / **surface-video**: The two dark grounds. Film is the cool navy
-  under the opening map; video is the warm black behind footage.
+  - Avoid: a solid panel, or a sixth hand-tuned alpha. This one replaced five.
+- **surface-film** / **surface-video**: The two dark grounds. Film is the bottom
+  of the cerulean ramp, under the title page and the opening map; video is the
+  warm black behind footage.
 - **content-primary**: Body copy and headings on paper.
 - **content-secondary**: Captions, ledes, footer, and the second line of a chart label.
 - **content-tertiary**: Axis labels, tick text, keys, timestamps.
@@ -338,26 +337,27 @@ looking at.
 - **content-on-film-2**: The deck and byline on the title page, and any second
   voice on the night. It is `content-on-film` at 0.66, 7.8:1 on `surface-film`.
 - **selection**: `::selection` on film. On paper, selection uses `accent-wash`.
-- **map-land-outside**: The field beyond the city line, under the whole canvas.
-  - Use: `storymap`'s backdrop, so Seoul's silhouette reads against it.
-  - Avoid: any fill inside the city. It is now two steps below `map-dong`,
-    which is the contrast that makes the outline work.
+- **map-dong**: The city's ground on the story map, and the choropleth's
+  unshaded state. The field around the city is `surface-page`, so the map has
+  no edge against the sections above and below it; Seoul reads because the city
+  is a step darker than the page.
+  - Avoid: raising it towards the page. The 0.06 gap in L is the whole
+    silhouette, and `ramp-neutral` sits on the same value by design.
 - **ramp-neutral**: The diverging scale's zero point, where a dong matches the
   city average.
   - Avoid: a background. It is a data value — on a map it means something.
 - **mark-comparison**: Non-Seoul marks beside Seoul's own.
 - **map-land-night**, **map-coast**, **map-seoul-lit**, **map-seoul-edge**,
-  **map-arc**, **map-trail**, **map-origin**: The opening world map, which is
-  drawn at night. These were a private palette inside `opening.js` until the
-  system reached it. The flights and the city outline are cerulean, the same
-  family the maps and charts use for the thing being shown, so one colour means
-  "what this is about" from the first screen to the last. They are light
-  cerulean rather than `accent` because the canvas composites them additively
-  over the navy sea, where a mid-tone blue adds almost nothing.
+  **map-arc**, **map-trail**, **map-origin**: The opening world map, drawn at
+  night. The flights and the city outline are cerulean, the same family as the
+  charts and maps, so one colour means "what this is about" from the first
+  screen to the last. They are light cerulean rather than `accent` because the
+  canvas composites them additively over the sea, where a mid-tone blue adds
+  almost nothing.
 
-Contrast on `surface-page` (#FBFAF6): content-primary 15.7:1, content-secondary
-8.9:1, content-tertiary 4.6:1 — all pass AA for body text. On `surface-film`
-(#0A1420), content-on-film is 16.4:1. `accent` on paper is 4.0:1, which clears
+Contrast on `surface-page` (#FBFAF6): content-primary 17.5:1, content-secondary
+9.9:1, content-tertiary 4.6:1 — all pass AA for body text. On `surface-film`
+(#06151F), content-on-film is 17.3:1. `accent` on paper is 3.8:1, which clears
 AA for the 22px and larger text it is used on, and for marks and borders, but
 not for body copy.
 
@@ -365,9 +365,7 @@ not for body copy.
 
 Two faces. **Newsreader** (serif) carries the article: everything a reader reads
 in sentences. **Libre Franklin** (sans) carries the interface and the display
-type: headings, labels, numbers, controls. **Pretendard** sets Korean. The old
-`--display` and `--sans` tokens were the same stack under two names; there is
-one now.
+type: headings, labels, numbers, controls. **Pretendard** sets Korean.
 
 Each type token carries its own size, weight, leading and tracking, because
 those four move together and splitting them is how a page ends up with forty
@@ -392,9 +390,8 @@ sizes and eleven line-heights. Pick a role, not a size.
 - **display-2**: The one big count in the explorer.
 - **display-1**: The article title. Used once.
 
-`strong` is weight 600. It was 650, which is outside Newsreader's loaded 300–600
-range, so it clamped to 600 and the token lied. `font-synthesis: none` is set so
-the next missing weight is visible instead of faked.
+`strong` is weight 600, the top of Newsreader's loaded 300–600 range.
+`font-synthesis: none` is set so a missing weight is visible instead of faked.
 
 The drop cap (`.drop::first-letter`, 4.1em at 0.78 leading) is sized against its
 own paragraph, so it stays off the scale by design.
@@ -403,18 +400,17 @@ own paragraph, so it stays off the scale by design.
 
 A 2px-based scale: 2, 4, 6, 8, 12, 16, 24, 32, 40, 48, 64, 80, 96px. `gutter` is the
 page's side margin and `measure` caps a reading column at 34rem (about 65
-characters at body size).
-
-Space siblings with `gap` on the parent. Chapters are two columns above 1000px,
-one below.
+characters at body size). Space siblings with `gap` on the parent. Chapters are
+two columns above 1000px, one below.
 
 ## Elevation & Depth
 
 Four levels, and nothing between them. `hairline` is a 1px rule standing in for
 a border. `ring` outlines a swatch. `raised` lifts a card off the page. `overlay`
-lifts a menu off everything. `film-text` is the only one that works the other
-way: it darkens the footage behind a line of text so the line stays readable. Every shadow is tinted with `neutral.900` rather
-than black, so it reads as the paper darkening rather than as grey laid on top.
+lifts a menu off everything. `film-text` works the other way: it darkens the
+footage behind a line of text so the line stays readable. Every shadow is
+tinted with `neutral.900` rather than black, so it reads as the paper
+darkening rather than as grey laid on top.
 
 ## Shapes
 
