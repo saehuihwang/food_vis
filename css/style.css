@@ -104,8 +104,6 @@ strong { font-weight: 600; }  /* Newsreader loads 300-600; 650 clamped here anyw
 
 section { position: relative; }
 
-.rule { border: 0; border-top: 1px solid var(--color-border-default); margin: 0; }
-
 /* ---------- hero -------------------------------------------------------- */
 
 #hero {
