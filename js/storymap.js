@@ -12,8 +12,8 @@
    Drawn on canvas so a zoom across ten thousand streets stays smooth;
    the labels sit in an SVG on top so text never scales.
    ============================================================ */
-import { C } from './core.js?v=147';
-import { seoulPath } from './seoulshape.js?v=147';
+import { C } from './core.js?v=148';
+import { seoulPath } from './seoulshape.js?v=148';
 
 const JANGCHUNG = '11140580';
 const CHINESE = '중국식';
@@ -37,13 +37,13 @@ const SCENES = {
                 title: '', legend: 'chinese' },
   // Itaewon opens at city scale, like Daerim, and only then goes close
   itaewonCity: { box: 'seoul', layers: ['foreign', 'foreignTop', 'itEdge'], title: '', legend: 'foreign' },
-  itaewon:    { box: [126.9868, 37.5246, 127.0209, 37.5504], layers: ['itStreets', 'itDots', 'itPins', 'itEdge'],
-                title: 'Itaewon 1-dong, Itaewon 2-dong and Hannam-dong' },
+  itaewon:    { box: 'itaewon', layers: ['itStreets', 'itDots', 'itPins', 'itEdge'],
+                title: 'Itaewon 1-dong, Itaewon 2-dong, Yongsan 2-ga-dong and Hannam-dong' },
   // the three neighbourhoods' restaurants lift off the map into one row per cuisine
-  itaewonChart: { box: [126.9868, 37.5246, 127.0209, 37.5504], layers: ['itStreetsDim', 'itDots', 'itChart'],
+  itaewonChart: { box: 'itaewon', layers: ['itStreetsDim', 'itDots', 'itChart'],
                 title: '', legend: 'itChart' },
   // then only Other foreign and Western stay, and Seoul's shares come in
-  itaewonSeoul: { box: [126.9868, 37.5246, 127.0209, 37.5504],
+  itaewonSeoul: { box: 'itaewon',
                 layers: ['itStreetsDim', 'itDots', 'itChart', 'itSeoul'], title: '', legend: 'itSeoul' },
   fish:       { box: 'seoulGuri', pad: 1.32, layers: ['fishShare', 'fishTop'], title: '', legend: 'fish' },
   fishRoutes: { box: 'seoulGuri', pad: 1.32,
@@ -113,19 +113,24 @@ export async function makeStoryMap(host, opts = {}) {
   const pts = arr => arr.map(([x, y]) => P(x, y));
   const jokPts = jok ? pts(jok.places.map(p => [p.x, p.y])) : [];
   const ITAEWON1 = '11170650';
-  // the chapter covers Itaewon 1-dong, Itaewon 2-dong and Hannam-dong
-  const AREA = new Set([ITAEWON1, '11170660', '11170685']);
-  // the three neighbourhoods as one shape, so the close-up street network can
-  // stop at them: zoomed in, a street map that runs to every edge of the
-  // frame makes the chapter's three dongs no louder than the rest of Seoul
-  const itArea = geo.features.filter(f => AREA.has(f.properties.code));
-  if (itArea.length) {
-    L.itArea = path2d({ type: 'FeatureCollection', features: itArea });
-    // the whole world with the three neighbourhoods cut out of it, so the
-    // close-up can paint the page back over everything that is not Itaewon
+  // the chapter covers Itaewon 1-dong, Itaewon 2-dong, Yongsan 2-ga-dong and
+  // Hannam-dong: the whole of the foreign-restaurant cluster around Itaewon
+  const AREA = new Set([ITAEWON1, '11170660', '11170520', '11170685']);
+  const itGeo = { type: 'FeatureCollection',
+                  features: geo.features.filter(f => AREA.has(f.properties.code)) };
+  if (itGeo.features.length) {
+    // One traced outline, not four dongs stroked together: the boundary file's
+    // neighbourhoods do not quite meet, so stroking each one draws the
+    // internal lines twice and opens slivers between them that read as
+    // missing data. seoulPath fills them into a grid and traces the outer
+    // edge back as a single path, the same way the city's own outline is made.
+    L.itArea = seoulPath(itGeo, ([lon, lat]) => P(lon, lat));
+    // the whole world with that shape cut out of it, so the close-up can
+    // paint the page back over everything that is not Itaewon
     L.itOut = new Path2D();
     L.itOut.rect(-5000, -5000, 15000, 15000);
     L.itOut.addPath(L.itArea);
+    boxes.itaewon = d3.geoBounds(itGeo).flat();
   }
   const HIGHLIGHT = new Set(['Other foreign', 'Western']);
   const itPts = itR ? itR.places.map(p => ({ xy: P(p.x, p.y), k: p.k,
@@ -410,13 +415,6 @@ export async function makeStoryMap(host, opts = {}) {
       ctx.strokeStyle = C['content-primary']; ctx.lineWidth = px(1.6); ctx.stroke(L.daerimEdge);
       ctx.globalAlpha = 1;
     }
-    // Itaewon 1-dong, Itaewon 2-dong and Hannam-dong, outlined on the city map
-    // first so the shape the camera flies into is one the reader has seen
-    if (L.itArea && alpha.itEdge > 0) {
-      ctx.globalAlpha = alpha.itEdge;
-      ctx.strokeStyle = C['content-primary']; ctx.lineWidth = px(1.6); ctx.stroke(L.itArea);
-      ctx.globalAlpha = 1;
-    }
 
     // close-up street maps, only once the camera is near enough to read them
     // street detail comes in from about neighbourhood scale
@@ -490,6 +488,13 @@ export async function makeStoryMap(host, opts = {}) {
       ctx.globalAlpha = itLive;
       ctx.fillStyle = C['surface-page'];
       ctx.fill(L.itOut, 'evenodd');
+      ctx.globalAlpha = 1;
+    }
+    // The chapter's neighbourhoods as one outline, drawn on the city map
+    // first so the shape the camera flies into is one the reader has seen
+    if (L.itArea && alpha.itEdge > 0) {
+      ctx.globalAlpha = alpha.itEdge;
+      ctx.strokeStyle = C['content-primary']; ctx.lineWidth = px(2.4); ctx.stroke(L.itArea);
       ctx.globalAlpha = 1;
     }
 
