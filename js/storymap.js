@@ -12,8 +12,8 @@
    Drawn on canvas so a zoom across ten thousand streets stays smooth;
    the labels sit in an SVG on top so text never scales.
    ============================================================ */
-import { C } from './core.js?v=146';
-import { seoulPath } from './seoulshape.js?v=146';
+import { C } from './core.js?v=147';
+import { seoulPath } from './seoulshape.js?v=147';
 
 const JANGCHUNG = '11140580';
 const CHINESE = '중국식';
@@ -36,8 +36,8 @@ const SCENES = {
   daerimCity: { box: 'seoul', layers: ['chinese', 'chineseTop'],
                 title: '', legend: 'chinese' },
   // Itaewon opens at city scale, like Daerim, and only then goes close
-  itaewonCity: { box: 'seoul', layers: ['foreign', 'foreignTop'], title: '', legend: 'foreign' },
-  itaewon:    { box: [126.9868, 37.5246, 127.0209, 37.5504], layers: ['itStreets', 'itDots', 'itPins'],
+  itaewonCity: { box: 'seoul', layers: ['foreign', 'foreignTop', 'itEdge'], title: '', legend: 'foreign' },
+  itaewon:    { box: [126.9868, 37.5246, 127.0209, 37.5504], layers: ['itStreets', 'itDots', 'itPins', 'itEdge'],
                 title: 'Itaewon 1-dong, Itaewon 2-dong and Hannam-dong' },
   // the three neighbourhoods' restaurants lift off the map into one row per cuisine
   itaewonChart: { box: [126.9868, 37.5246, 127.0209, 37.5504], layers: ['itStreetsDim', 'itDots', 'itChart'],
@@ -119,7 +119,14 @@ export async function makeStoryMap(host, opts = {}) {
   // stop at them: zoomed in, a street map that runs to every edge of the
   // frame makes the chapter's three dongs no louder than the rest of Seoul
   const itArea = geo.features.filter(f => AREA.has(f.properties.code));
-  if (itArea.length) L.itArea = path2d({ type: 'FeatureCollection', features: itArea });
+  if (itArea.length) {
+    L.itArea = path2d({ type: 'FeatureCollection', features: itArea });
+    // the whole world with the three neighbourhoods cut out of it, so the
+    // close-up can paint the page back over everything that is not Itaewon
+    L.itOut = new Path2D();
+    L.itOut.rect(-5000, -5000, 15000, 15000);
+    L.itOut.addPath(L.itArea);
+  }
   const HIGHLIGHT = new Set(['Other foreign', 'Western']);
   const itPts = itR ? itR.places.map(p => ({ xy: P(p.x, p.y), k: p.k,
     one: AREA.has(p.d) && p.q === 1, en: p.en })) : [];
@@ -403,6 +410,13 @@ export async function makeStoryMap(host, opts = {}) {
       ctx.strokeStyle = C['content-primary']; ctx.lineWidth = px(1.6); ctx.stroke(L.daerimEdge);
       ctx.globalAlpha = 1;
     }
+    // Itaewon 1-dong, Itaewon 2-dong and Hannam-dong, outlined on the city map
+    // first so the shape the camera flies into is one the reader has seen
+    if (L.itArea && alpha.itEdge > 0) {
+      ctx.globalAlpha = alpha.itEdge;
+      ctx.strokeStyle = C['content-primary']; ctx.lineWidth = px(1.6); ctx.stroke(L.itArea);
+      ctx.globalAlpha = 1;
+    }
 
     // close-up street maps, only once the camera is near enough to read them
     // street detail comes in from about neighbourhood scale
@@ -418,7 +432,6 @@ export async function makeStoryMap(host, opts = {}) {
       const itS = Math.max(alpha.itStreets || 0, 0.3 * (alpha.itStreetsDim || 0));
       if (L.itSmall && itS > 0) {
         ctx.save();
-        if (L.itArea) ctx.clip(L.itArea);
         ctx.globalAlpha = itS * near;
         ctx.strokeStyle = C['surface-page'];
         ctx.lineWidth = px(2); ctx.stroke(L.itSmall);
@@ -467,6 +480,17 @@ export async function makeStoryMap(host, opts = {}) {
       const stay = 1 - Math.min(1, morphT / FADE_END);
       const left = itPts.filter(p => !unit || !p.one || morphT === 0);
       dots(left, alpha.itDots * (morphT ? stay : 1), 3, C.accent, 0.75);
+    }
+
+    // Close up, the city outside the three neighbourhoods is painted back out
+    // to the page: the ground, the Han and the streets all stop at the same
+    // line, so the shape on screen is the one the chapter is about. It comes
+    // after the restaurants, so the ones outside leave with their ground.
+    if (L.itOut && itLive > 0) {
+      ctx.globalAlpha = itLive;
+      ctx.fillStyle = C['surface-page'];
+      ctx.fill(L.itOut, 'evenodd');
+      ctx.globalAlpha = 1;
     }
 
     if (L.markets && alpha.markets > 0) {
