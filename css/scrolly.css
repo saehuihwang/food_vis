@@ -73,8 +73,16 @@
   position: absolute; top: calc(var(--space-lg) + var(--band-h, 6.5rem) + var(--space-md));
   left: var(--space-gutter); z-index: 2;
   max-width: 30rem; padding: 0;
-  /* no box: a paper halo keeps it clear of the map */
-  text-shadow: 0 0 6px var(--color-surface-page), 0 0 2px var(--color-surface-page);
+  /* No box: a paper halo keeps it clear of the map. A blur alone is not
+     enough where a 2.4px outline runs through the words, so this is the hard
+     ring the map's own labels wear, drawn as eight offsets, with the blur
+     behind it to soften the join. */
+  text-shadow:
+    1.5px 0 0 var(--color-surface-page), -1.5px 0 0 var(--color-surface-page),
+    0 1.5px 0 var(--color-surface-page), 0 -1.5px 0 var(--color-surface-page),
+    1.1px 1.1px 0 var(--color-surface-page), -1.1px 1.1px 0 var(--color-surface-page),
+    1.1px -1.1px 0 var(--color-surface-page), -1.1px -1.1px 0 var(--color-surface-page),
+    0 0 8px var(--color-surface-page);
   transition: opacity var(--motion-slow-duration) ease;
 }
 .story-caption .scale-step i { box-shadow: var(--shadow-ring); }
@@ -104,12 +112,15 @@
   text-shadow: 0 0 14px var(--color-surface-page), 0 0 6px var(--color-surface-page),
                0 0 2px var(--color-surface-page);
 }
+/* One voice: a chapter's opening line and the beats that follow it are the
+   same person talking, so they are the article's own body size, not a
+   smaller one for being inside a card. */
 .sc p { margin: 0 0 var(--space-base);
-  font-family: var(--text-body-sm-family);
-  font-size: var(--text-body-sm-size);
-  font-weight: var(--text-body-sm-weight);
-  line-height: var(--text-body-sm-leading);
-  letter-spacing: var(--text-body-sm-tracking);
+  font-family: var(--text-body-family);
+  font-size: var(--text-body-size);
+  font-weight: var(--text-body-weight);
+  line-height: var(--text-body-leading);
+  letter-spacing: var(--text-body-tracking);
 }
 .sc p:last-child { margin-bottom: 0; }
 /* a plot title inside a card keeps the one plot-title size */
@@ -121,13 +132,6 @@
   letter-spacing: var(--text-ui-lg-tracking);
 }
 .sc h2 { margin: 0 0 var(--space-md);  }
-.sc .lede {
-  font-family: var(--text-lede-family);
-  font-size: var(--text-lede-size);
-  font-weight: var(--text-lede-weight);
-  line-height: var(--text-lede-leading);
-  letter-spacing: var(--text-lede-tracking);
-}
 .sc-img { display: block; width: 100%; height: auto; margin-top: var(--space-base); border-radius: var(--radius-sm); }
 .sc.sc-place {
   padding: 0; overflow: hidden;

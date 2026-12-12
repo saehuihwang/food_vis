@@ -135,12 +135,6 @@ typography:
     fontWeight: 400
     lineHeight: 1.62
     letterSpacing: -0.01em
-  lede:
-    fontFamily: "{families.serif}"
-    fontSize: 1.1875rem
-    fontWeight: 400
-    lineHeight: 1.5
-    letterSpacing: -0.01em
   name:
     fontFamily: "{families.serif}"
     fontSize: 1.375rem
@@ -323,7 +317,7 @@ value, a reader has to ask which of the two scales they are looking at.
   of the cerulean ramp, under the title page and the opening map; video is the
   warm black behind footage.
 - **content-primary**: Body copy and headings on paper.
-- **content-secondary**: Captions, ledes, footer, and the second line of a chart label.
+- **content-secondary**: Captions, footer, and the second line of a chart label.
 - **content-tertiary**: Axis labels, tick text, keys, timestamps.
   - Avoid: anything longer than one line. It is too light to read at length —
     use `content-secondary`.
@@ -376,14 +370,14 @@ sizes and eleven line-heights. Pick a role, not a size.
 - **ui** (15px): Controls, the picker, the byline, map scale numbers.
 - **ui-lg** (17px): Figure titles and the explorer nudge -- sans at body size.
 - **body-xs** (14px): Figure captions and the footer -- small serif prose.
-- **body-sm** (17px): Body copy inside a card or a scrolly step, and a place
-  name in a compact card.
-- **body** (17→19px fluid): The article's own paragraphs.
-- **lede** (19px): The first paragraph of a chapter.
+- **body-sm** (17px): A place's name in a compact card.
+- **body** (17→19px fluid): Every paragraph the article speaks in, in a
+  column or in a card over the map, and a chapter's opening line with them:
+  a chapter opens under its own heading and needs no size of its own.
 - **name** (22px): A place's name on its card. Serif, because it is a name
   and not a heading.
 - **h3** (22px): Sub-headings.
-- **deck**: The hero deck and chapter ledes.
+- **deck**: The hero deck.
 - **pull**: Statements and pull quotes over film.
 - **turn**: The two lines where the article changes direction.
 - **h2**: Section headings.

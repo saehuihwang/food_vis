@@ -266,11 +266,11 @@ figcaption {
 }
 .step .card p:last-child { margin-bottom: 0; }
 .step .card p {
-  font-family: var(--text-body-sm-family);
-  font-size: var(--text-body-sm-size);
-  font-weight: var(--text-body-sm-weight);
-  line-height: var(--text-body-sm-leading);
-  letter-spacing: var(--text-body-sm-tracking);
+  font-family: var(--text-body-family);
+  font-size: var(--text-body-size);
+  font-weight: var(--text-body-weight);
+  line-height: var(--text-body-leading);
+  letter-spacing: var(--text-body-tracking);
 }
 
 /* graphic column sits right, steps left */

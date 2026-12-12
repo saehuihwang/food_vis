@@ -1,7 +1,7 @@
 /* A muted YouTube excerpt behind a passage: it plays from `start` to `end`
    while the passage is on screen, loops back to `start`, and pauses when the
    reader scrolls away. Embedded with YouTube's own player. */
-import { C, rgb } from './core.js?v=150';
+import { C, rgb } from './core.js?v=151';
 
 let apiReady = null;
 function api() {
