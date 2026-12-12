@@ -13,19 +13,6 @@
 <link rel="stylesheet" href="css/style.css">
 <link rel="stylesheet" href="css/layout.css">
 <link rel="stylesheet" href="css/scrolly.css">
-<!-- prototype only: background directions, loaded only with ?bg= in the URL -->
-<script>
-if (new URLSearchParams(location.search).has('bg')) {
-  const l = document.createElement('link');
-  l.rel = 'stylesheet'; l.href = 'css/bgproto.css';
-  document.head.append(l);
-  addEventListener('DOMContentLoaded', () => {
-    const s = document.createElement('script');
-    s.type = 'module'; s.src = 'js/bgproto.js';
-    document.head.append(s);
-  });
-}
-</script>
 </head>
 <body>
 
@@ -331,6 +318,6 @@ if (new URLSearchParams(location.search).has('bg')) {
 <script src="js/vendor/d3.v7.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/topojson-client@3.1.0/dist/topojson-client.min.js"></script>
 <script src="https://www.youtube.com/iframe_api" async></script>
-<script type="module" src="js/main.js?v=138"></script>
+<script type="module" src="js/main.js?v=139"></script>
 </body>
 </html>

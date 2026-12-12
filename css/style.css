@@ -104,8 +104,24 @@ strong { font-weight: 600; }  /* Newsreader loads 300-600; 650 clamped here anyw
 
 section { position: relative; }
 
+/* The page's paper stock: one grain over the cream and over the night, so the
+   two surfaces read as one material printed light and dark. It sits above the
+   content and below the tooltip, and never takes a pointer event. */
+body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  pointer-events: none;
+  background-image: var(--texture-grain-image);
+  background-size: var(--texture-grain-size);
+  opacity: var(--texture-grain-opacity);
+}
+
 /* ---------- hero -------------------------------------------------------- */
-/* The title page: the title alone, centred on the paper. */
+/* The title page: the title alone, centred on the night. It carries the same
+   surface as the world map below it, so the page changes material once, at
+   the city, instead of cutting to night and back. */
 
 #hero {
   position: relative;
@@ -113,14 +129,15 @@ section { position: relative; }
   display: grid;
   place-items: center;
   padding: 0 var(--space-gutter);
-  background: var(--color-surface-page);
+  background: var(--color-surface-film);
+  color: var(--color-content-on-film);
 }
 #hero .hero-mid { position: relative; z-index: 2; text-align: center; max-width: 44rem; }
-#hero h1 { margin-bottom: 0.35em; }
+#hero h1 { margin-bottom: 0.35em; color: var(--color-content-on-film); }
 #hero .deck {
   margin: 0 auto;
   max-width: 34rem;
-  color: var(--color-content-secondary);
+  color: var(--color-content-on-film-2);
   font-family: var(--text-deck-family);
   font-size: var(--text-deck-size);
   font-weight: var(--text-deck-weight);
@@ -129,7 +146,7 @@ section { position: relative; }
 }
 #hero .byline {
   margin: var(--space-lg) 0 0;
-  color: var(--color-content-secondary);
+  color: var(--color-content-on-film-2);
   font-family: var(--text-ui-family);
   font-size: var(--text-ui-size);
   font-weight: var(--text-ui-weight);

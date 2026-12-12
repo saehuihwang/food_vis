@@ -69,7 +69,7 @@ export function readTokens() {
    'content-primary','content-secondary','content-tertiary','content-on-film',
    'accent','accent-wash','highlight','mark-comparison',
    'map-dong','map-water','map-land-outside','map-land-night','map-coast',
-   'map-seoul-lit','map-arc','map-trail','map-origin',
+   'map-seoul-lit','map-seoul-edge','map-arc','map-trail','map-origin',
    'ramp-low-3','ramp-low-2','ramp-low-1','ramp-neutral',
    'ramp-high-1','ramp-high-2','ramp-high-3','ramp-high-4']
     .forEach(k => {

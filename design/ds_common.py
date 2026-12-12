@@ -213,6 +213,8 @@ def render_sections(doc):
         ("families",
          [(f"--font-{n}", resolve(doc, v)) for n, v in doc["families"].items()]),
         ("type: size, weight, leading and tracking move together", type_pairs),
+        ("texture: the page's paper stock",
+         [(f"--texture-{n}", resolve(doc, v)) for n, v in doc["texture"].items()]),
         ("spacing",
          [(f"--space-{n}", resolve(doc, v)) for n, v in doc["spacing"].items()]),
         ("shape",

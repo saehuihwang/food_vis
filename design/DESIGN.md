@@ -51,6 +51,7 @@ colors:
   content-secondary: "{colors.neutral.700}"
   content-tertiary:  "{colors.neutral.600}"
   content-on-film:   "{colors.cream.50}"
+  content-on-film-2: "{colors.cream.50 / 0.66}"
 
   border-default:    "{colors.neutral.300}"
   border-strong:     "{colors.neutral.900 / 0.25}"
@@ -69,9 +70,10 @@ colors:
   map-land-night:    "{colors.navy.800}"
   map-coast:         "{colors.steel.400 / 0.55}"
   map-seoul-lit:     "{colors.neutral.200}"
-  map-arc:           "{colors.mustard.400 / 0.16}"
-  map-trail:         "{colors.mustard.300}"
-  map-origin:        "{colors.mustard.100 / 0.55}"
+  map-seoul-edge:    "{colors.cerulean.300}"
+  map-arc:           "{colors.cerulean.100 / 0.30}"
+  map-trail:         "{colors.cerulean.100}"
+  map-origin:        "{colors.cerulean.100 / 0.55}"
   map-water:         "{colors.water.200}"
   map-land-outside:  "{colors.neutral.300}"
   mark-comparison:   "{colors.neutral.400}"
@@ -187,6 +189,14 @@ typography:
     fontWeight: 800
     lineHeight: 1.05
     letterSpacing: -0.035em
+
+texture:
+  # One tile of grey noise, drawn by the browser rather than shipped as a file.
+  # It is the page's paper stock: the same grain over the cream and over the
+  # night, so the two surfaces read as one material printed light and dark.
+  grain-image: 'url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 width=%27180%27 height=%27180%27%3E%3Cfilter id=%27n%27%3E%3CfeTurbulence type=%27fractalNoise%27 baseFrequency=%270.62%27 numOctaves=%274%27 stitchTiles=%27stitch%27/%3E%3CfeColorMatrix type=%27saturate%27 values=%270%27/%3E%3C/filter%3E%3Crect width=%27180%27 height=%27180%27 filter=%27url(%23n)%27/%3E%3C/svg%3E")'
+  grain-size: 180px
+  grain-opacity: "0.12"
 
 spacing:
   "3xs": 0.125rem
@@ -325,6 +335,8 @@ looking at.
 - **border-hairline**: The top edge of a raised card, under its shadow.
 - **accent-wash** / **highlight-wash**: Fills behind text, never text itself. Both
   sit above 0.94 lightness.
+- **content-on-film-2**: The deck and byline on the title page, and any second
+  voice on the night. It is `content-on-film` at 0.66, 7.8:1 on `surface-film`.
 - **selection**: `::selection` on film. On paper, selection uses `accent-wash`.
 - **map-land-outside**: The field beyond the city line, under the whole canvas.
   - Use: `storymap`'s backdrop, so Seoul's silhouette reads against it.
@@ -334,9 +346,14 @@ looking at.
   city average.
   - Avoid: a background. It is a data value — on a map it means something.
 - **mark-comparison**: Non-Seoul marks beside Seoul's own.
-- **map-land-night**, **map-coast**, **map-seoul-lit**, **map-arc**, **map-trail**,
-  **map-origin**: The opening world map, which is drawn at night. These were a
-  private palette inside `opening.js` until the system reached it.
+- **map-land-night**, **map-coast**, **map-seoul-lit**, **map-seoul-edge**,
+  **map-arc**, **map-trail**, **map-origin**: The opening world map, which is
+  drawn at night. These were a private palette inside `opening.js` until the
+  system reached it. The flights and the city outline are cerulean, the same
+  family the maps and charts use for the thing being shown, so one colour means
+  "what this is about" from the first screen to the last. They are light
+  cerulean rather than `accent` because the canvas composites them additively
+  over the navy sea, where a mid-tone blue adds almost nothing.
 
 Contrast on `surface-page` (#FBFAF6): content-primary 15.7:1, content-secondary
 8.9:1, content-tertiary 4.6:1 — all pass AA for body text. On `surface-film`

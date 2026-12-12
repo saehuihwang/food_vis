@@ -42,6 +42,7 @@
   --color-content-secondary:      #444034;
   --color-content-tertiary:       #7A7464;
   --color-content-on-film:        #FBF7EE;
+  --color-content-on-film-2:      rgba(251, 247, 238, 0.66);
   --color-border-default:         #DCD8CB;
   --color-border-strong:          rgba(23, 21, 15, 0.25);
   --color-border-hairline:        rgba(23, 21, 15, 0.04);
@@ -56,9 +57,10 @@
   --color-map-land-night:         #15243A;
   --color-map-coast:              rgba(120, 160, 196, 0.55);
   --color-map-seoul-lit:          #E9E5DC;
-  --color-map-arc:                rgba(233, 191, 92, 0.16);
-  --color-map-trail:              #FFD68C;
-  --color-map-origin:             rgba(255, 240, 210, 0.55);
+  --color-map-seoul-edge:         #8EC2DD;
+  --color-map-arc:                rgba(207, 228, 238, 0.3);
+  --color-map-trail:              #CFE4EE;
+  --color-map-origin:             rgba(207, 228, 238, 0.55);
   --color-map-water:              #E2E4E0;
   --color-map-land-outside:       #DCD8CB;
   --color-mark-comparison:        #CFC9BB;
@@ -157,6 +159,11 @@
   --text-display-1-weight:        800;
   --text-display-1-leading:       1.05;
   --text-display-1-tracking:      -0.035em;
+
+  /* ---- texture: the page's paper stock ---- */
+  --texture-grain-image:          url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 width=%27180%27 height=%27180%27%3E%3Cfilter id=%27n%27%3E%3CfeTurbulence type=%27fractalNoise%27 baseFrequency=%270.62%27 numOctaves=%274%27 stitchTiles=%27stitch%27/%3E%3CfeColorMatrix type=%27saturate%27 values=%270%27/%3E%3C/filter%3E%3Crect width=%27180%27 height=%27180%27 filter=%27url(%23n)%27/%3E%3C/svg%3E");
+  --texture-grain-size:           180px;
+  --texture-grain-opacity:        0.12;
 
   /* ---- spacing ---- */
   --space-3xs:                    0.125rem;
