@@ -12,7 +12,7 @@
    Drawn on canvas so a zoom across ten thousand streets stays smooth;
    the labels sit in an SVG on top so text never scales.
    ============================================================ */
-import { C } from './core.js?v=139';
+import { C } from './core.js?v=141';
 
 const JANGCHUNG = '11140580';
 const CHINESE = '중국식';
@@ -156,7 +156,7 @@ export async function makeStoryMap(host, opts = {}) {
    * highest share among neighbourhoods with at least minN restaurants, so a
    * handful of shops in a tiny neighbourhood cannot set it.
    */
-  const ramp = ['map-dong', 'lq-hi-1', 'lq-hi-2', 'lq-hi-3', 'lq-hi-4'].map(t => C[t]);
+  const ramp = ['map-dong', 'ramp-high-1', 'ramp-high-2', 'ramp-high-3', 'ramp-high-4'].map(t => C[t]);
   function shareLayer(rows, minN, cityShare, prefix) {
     const share = r => r.k / r.n;
     const ranked = rows.filter(r => r.n >= minN && r.k > 0).sort((x, y) => share(y) - share(x));
@@ -364,8 +364,15 @@ export async function makeStoryMap(host, opts = {}) {
     }
     ctx.strokeStyle = C['surface-page']; ctx.lineJoin = 'round'; ctx.lineCap = 'round';
     ctx.lineWidth = px(0.7); ctx.stroke(L.dongs);
-    if (L.trunk) { ctx.lineWidth = px(1.4); ctx.stroke(L.trunk); }
-    if (L.motorway) { ctx.lineWidth = px(2.2); ctx.stroke(L.motorway); }
+    // Roads stop at the city line. Beyond it they are cream on the darker
+    // field, so they read far louder than they do inside Seoul, which is
+    // where the story is; clipped, the street network draws the city instead.
+    if (L.trunk || L.motorway) {
+      ctx.save(); ctx.clip(L.dongs);
+      if (L.trunk) { ctx.lineWidth = px(1.4); ctx.stroke(L.trunk); }
+      if (L.motorway) { ctx.lineWidth = px(2.2); ctx.stroke(L.motorway); }
+      ctx.restore();
+    }
     if (L.daerimEdge && alpha.daerimEdge > 0) {
       ctx.globalAlpha = alpha.daerimEdge;
       ctx.strokeStyle = C['content-primary']; ctx.lineWidth = px(1.6); ctx.stroke(L.daerimEdge);

@@ -63,7 +63,17 @@ export const lqTxt = v => v >= 10 ? d3.format('.0f')(v) + '×'
 /* --- colour ------------------------------------------------------------- */
 const MISSING = '#ff00ff';
 const css = v => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
-export const C = {};
+/* Reading a role this never defined used to hand back undefined, and d3 turned
+   that into grey, so a stale name after a rename showed as a plausible-looking
+   map instead of an error. Unknown keys now say so and come back magenta. */
+const TOKENS = {};
+export const C = new Proxy(TOKENS, {
+  get(t, k) {
+    if (typeof k !== 'string' || k in t || k.startsWith('__')) return t[k];
+    console.error('unknown colour role C[' + k + ']; see design/DESIGN.md');
+    return MISSING;
+  },
+});
 export function readTokens() {
   ['surface-page','surface-raised','surface-film','surface-video','border-default',
    'content-primary','content-secondary','content-tertiary','content-on-film',
@@ -76,7 +86,7 @@ export function readTokens() {
       const v = css('--color-' + k);
       if (!v) console.warn('missing colour token --color-' + k);
       // a token that fails to resolve should look broken, not plausible
-      C[k] = v || MISSING;
+      TOKENS[k] = v || MISSING;
     });
   if (typeof window !== 'undefined') window.__TOKENS__ = C;  // dev aid
 }

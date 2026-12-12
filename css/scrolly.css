@@ -35,8 +35,8 @@
 }
 .beat { padding-bottom: 90svh; }
 .beat:last-child { padding-bottom: 30svh; }
-/* the city's cards share one pinned spot: half a screen of scroll each */
-#city { height: calc(100svh + 4 * 50svh); }
+/* the city's cards share one pinned spot: a screen of scroll between them */
+#city { height: calc(100svh + 4 * 45svh); }
 #city .beats-prose { position: sticky; top: 0; height: 100svh; padding: 0 var(--space-gutter);
   display: grid; align-content: center; }
 #city .beat { grid-area: 1 / 1; padding: 0; opacity: 0; }
@@ -70,7 +70,8 @@
 .story-caption {
   /* clear of the explorer band, whose height main.js measures into --band-h:
      the band grows when its title wraps and shrinks when the nudge goes */
-  position: absolute; top: calc(var(--band-h, 6.5rem) + 0.85rem); left: var(--space-gutter); z-index: 2;
+  position: absolute; top: calc(var(--space-lg) + var(--band-h, 6.5rem) + var(--space-md));
+  left: var(--space-gutter); z-index: 2;
   max-width: 30rem; padding: 0;
   /* no box: a paper halo keeps it clear of the map */
   text-shadow: 0 0 6px var(--color-surface-page), 0 0 2px var(--color-surface-page);
@@ -214,7 +215,7 @@
 #city .beats-layer[data-layer="compare"] { width: min(100%, 44rem); }
 @media (min-width: 900px) { #city .beats-layer[data-layer="compare"] { width: min(50vw, 44rem); } }
 #compare-chart .fig-title { margin: 0 0 var(--space-base); }
-.sc.sc-explore { position: sticky; top: 1.75rem; margin: 0 auto; width: min(100%, 52rem);
+.sc.sc-explore { position: sticky; top: var(--space-lg); margin: 0 auto; width: min(100%, 52rem);
   background: none; box-shadow: none; padding: 0; text-align: center;
   text-shadow: 0 0 10px var(--color-surface-page), 0 0 4px var(--color-surface-page), 0 0 2px var(--color-surface-page); }
 .sc.sc-explore .explore-title { margin: 0; }
@@ -237,12 +238,14 @@
 .nudge-key:active { transform: scale(0.97); }
 .story-caption.at-corner { top: auto; left: auto; bottom: 1.5rem; right: var(--space-gutter); }
 
-/* the held explore stop: a paper band across the top of the screen that
-   stays through its chapter, so the line reads over the map and the cards */
+/* The held explore stop. It is the same object as a story card -- the same
+   paper, corners and shadow -- and the only thing different about it is that
+   it pins to the top instead of scrolling past. */
 .explore-span { position: relative; }
-.sc.sc-explore.is-band { top: 0; z-index: 4; width: auto; max-width: none;
-  margin: 0 calc(-1 * var(--space-gutter)) 105svh; padding: 1.1rem var(--space-gutter) 0.9rem;
-  background: var(--color-surface-overlay); box-shadow: var(--shadow-hairline); text-shadow: none; }
+.sc.sc-explore.is-band { z-index: 4; width: min(30rem, 100%); max-width: none;
+  margin: 0 auto 105svh; padding: var(--space-base) var(--space-lg);
+  background: var(--color-surface-overlay); border-radius: var(--radius-sm);
+  box-shadow: var(--shadow-overlay); text-shadow: none; }
 .sc-explore.is-done .nudge { display: none; }
 
 /* the end explorer stays at the top for a while before the sources */

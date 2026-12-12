@@ -516,7 +516,7 @@ footer li { margin-bottom: var(--space-xs); }
 .nowrap { white-space: nowrap; }
 
 /* ---------- a paragraph that builds in place ------------------------------ */
-.stack { height: 260svh; padding: 0 var(--space-gutter); }
+.stack { height: 230svh; padding: 0 var(--space-gutter); }
 .stack-pin { position: sticky; top: 0; height: 100svh; display: grid; place-content: center; }
 .stack p { margin: 0 auto; max-width: 34ch;
      color: var(--color-content-secondary);
@@ -529,8 +529,10 @@ footer li { margin-bottom: var(--space-xs); }
 .stack .line { opacity: 0.12; transition: opacity var(--motion-crossfade-duration) ease; }
 .stack .line.is-on { opacity: 1; }
 
-/* the two lines over the film share one pinned screen */
-.over-film { height: 200svh; }
+/* The two lines over the film share one pinned screen. A sticky section always
+   costs a screen to leave, so the height is that exit plus the travel the two
+   lines need to hand over -- no more, or the film sits there saying nothing. */
+.over-film { height: 155svh; }
 .film-lines { position: sticky; top: 0; height: 100svh; z-index: 1; display: grid; place-items: center;
   padding: 0 var(--space-gutter); }
 .film-lines p { grid-area: 1 / 1; margin: 0; max-width: 30ch; text-align: center; text-wrap: balance;
