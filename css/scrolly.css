@@ -253,14 +253,27 @@
 .nudge-key:active { transform: scale(0.97); }
 .story-caption.at-corner { top: auto; left: auto; bottom: 1.5rem; right: var(--space-gutter); }
 
-/* The held explore stop. It is the same object as a story card -- the same
-   paper, corners and shadow -- and the only thing different about it is that
-   it pins to the top instead of scrolling past. */
+/* The held explore stop: the same paper, corners and shadow as a restaurant's
+   card, sized to its one line rather than to the column, so the box says
+   "one control" and holds nothing else. */
 .explore-span { position: relative; }
-.sc.sc-explore.is-band { z-index: 4; width: min(30rem, 100%); max-width: none;
-  margin: 0 auto 105svh; padding: var(--space-base) var(--space-lg);
+.sc.sc-explore.is-band { z-index: 4; width: fit-content; max-width: min(100%, 40rem);
+  margin: 0 auto 105svh; padding: var(--space-md) var(--space-lg);
   background: var(--color-surface-overlay); border-radius: var(--radius-sm);
-  box-shadow: var(--shadow-overlay); text-shadow: none; }
+  box-shadow: var(--shadow-overlay); text-shadow: none;
+  /* the box is as wide as its line, so picking a longer name widens it; it
+     eases rather than jumps, and the reduced-motion block drops it */
+  transition: width var(--motion-base-duration) var(--motion-ease-out); }
+/* The nudge is a line of the article, not part of the control, so it sits
+   under the box with the page halo the rest of the words have. Out of the
+   box's flow, it also stops reserving a third of the box's height for a line
+   that is not there yet. */
+.sc-explore.is-band .nudge { position: absolute; top: 100%; left: 50%;
+  width: max-content; max-width: 100vw; margin: var(--space-sm) 0 0;
+  transform: translateX(-50%) translateY(4px);
+  text-shadow: 0 0 10px var(--color-surface-page), 0 0 4px var(--color-surface-page),
+               0 0 2px var(--color-surface-page); }
+.sc-explore.is-band.is-nudging .nudge { transform: translateX(-50%); }
 .sc-explore.is-done .nudge { display: none; }
 
 /* the end explorer stays at the top for a while before the sources */

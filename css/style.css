@@ -410,6 +410,7 @@ footer li { margin-bottom: var(--space-xs); }
   /* the things that fade in from an offset land in place instead */
   .reveal { transform: none; }
   .sc-explore .nudge { transform: none; }
+  .sc-explore.is-band .nudge { transform: translateX(-50%); }
   /* a press confirms itself by the control's own state, not by moving */ .pick-btn:active, .nudge-key:active { transform: none; }
 }
 
