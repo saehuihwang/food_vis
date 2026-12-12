@@ -88,14 +88,24 @@
   padding: 55svh var(--space-gutter) 70svh;
   pointer-events: none;
 }
+/* A card is a container for an object: a photograph, or the explore control.
+   Words are never in a box. Prose over the map gets the paper halo the city's
+   beats and the map's caption already use, so there is one way of speaking
+   over a graphic from the first screen to the last. */
 .sc {
   pointer-events: auto;
   width: min(30rem, 100%);
   margin: 0 0 62svh auto;
+}
+.sc:has(img) {
   padding: var(--space-base) var(--space-lg);
   background: var(--color-surface-overlay);
   border-radius: var(--radius-sm);
   box-shadow: var(--shadow-overlay);
+}
+.sc:not(:has(img)) {
+  text-shadow: 0 0 14px var(--color-surface-page), 0 0 6px var(--color-surface-page),
+               0 0 2px var(--color-surface-page);
 }
 .sc p { margin: 0 0 var(--space-base);
   font-family: var(--text-body-sm-family);
@@ -122,7 +132,7 @@
   letter-spacing: var(--text-lede-tracking);
 }
 .sc-img { display: block; width: 100%; height: auto; margin-top: var(--space-base); border-radius: var(--radius-sm); }
-.sc-place { padding: 0; overflow: hidden; }
+.sc.sc-place { padding: 0; overflow: hidden; }
 .sc-place .place { margin: 0; }
 .sc-place img { display: block; width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: cover; }
 .sc-place figcaption {
@@ -156,11 +166,14 @@
 }
 .sc-place .place-link:hover { text-decoration: none; color: var(--color-content-primary); }
 
-/* the line that opens the story sits in the middle, larger, and plainer */
-.sc-turn {
-  margin-left: auto; margin-right: auto; width: min(34rem, 100%);
-  text-align: center; background: var(--color-surface-overlay);
-  padding: var(--space-lg) var(--space-lg);
+/* The line that opens a chapter takes a whole screen, centred and unboxed, in
+   the voice the first half of the piece speaks in. */
+.sc.sc-turn {
+  width: min(34rem, 100%);
+  margin: 0 0 30svh auto;
+  min-height: 100svh;
+  display: grid; align-content: center;
+  padding: 0;
 }
 .sc-turn p {
     margin: 0;

@@ -12,7 +12,7 @@
    Drawn on canvas so a zoom across ten thousand streets stays smooth;
    the labels sit in an SVG on top so text never scales.
    ============================================================ */
-import { C } from './core.js?v=141';
+import { C } from './core.js?v=144';
 
 const JANGCHUNG = '11140580';
 const CHINESE = '중국식';
@@ -353,7 +353,11 @@ export async function makeStoryMap(host, opts = {}) {
 
     // the city underneath every scene
     ctx.fillStyle = C['map-dong']; ctx.fill(L.dongs);
-    if (L.water) { ctx.fillStyle = C['map-water']; ctx.fill(L.water); }
+    if (L.water) {
+      ctx.save(); ctx.clip(L.dongs);
+      ctx.fillStyle = C['map-water']; ctx.fill(L.water);
+      ctx.restore();
+    }
     for (const key of ['pickOld', 'pick', 'chinese', 'foreign', 'fishShare']) {
       // the Chinese map stays on faintly behind the Daerim heading
       const a = key === 'chinese' ? Math.max(alpha.chinese || 0, 0.35 * (alpha.chineseDim || 0)) : alpha[key];
@@ -364,9 +368,10 @@ export async function makeStoryMap(host, opts = {}) {
     }
     ctx.strokeStyle = C['surface-page']; ctx.lineJoin = 'round'; ctx.lineCap = 'round';
     ctx.lineWidth = px(0.7); ctx.stroke(L.dongs);
-    // Roads stop at the city line. Beyond it they are cream on the darker
-    // field, so they read far louder than they do inside Seoul, which is
-    // where the story is; clipped, the street network draws the city instead.
+    // Rivers and roads stop at the city line, like the fills above. Beyond it
+    // they are pale shapes on the darker field, louder there than inside
+    // Seoul, which is where the story is; clipped, the street network and the
+    // Han draw the city instead of competing with it.
     if (L.trunk || L.motorway) {
       ctx.save(); ctx.clip(L.dongs);
       if (L.trunk) { ctx.lineWidth = px(1.4); ctx.stroke(L.trunk); }
