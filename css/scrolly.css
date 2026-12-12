@@ -157,8 +157,9 @@
 .sm-labels { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
 .sm-labels text { font-family: var(--sans); }
 .story-caption {
-  /* below the explorer band, which runs across the top through the chapters */
-  position: absolute; top: 6.5rem; left: var(--gut); z-index: 2;
+  /* clear of the explorer band, whose height main.js measures into --band-h:
+     the band grows when its title wraps and shrinks when the nudge goes */
+  position: absolute; top: calc(var(--band-h, 6.5rem) + 0.85rem); left: var(--gut); z-index: 2;
   max-width: 30rem; padding: 0;
   /* no box: a paper halo keeps it clear of the map */
   text-shadow: 0 0 6px var(--paper), 0 0 2px var(--paper);
@@ -272,7 +273,10 @@
 .sc-explore.is-nudging .nudge { opacity: 1; transform: none; }
 .nudge-key { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer;
   border-bottom: 1.5px solid currentColor; font-weight: 600;
+  position: relative;
   transition: transform 160ms var(--ease-out); }
+/* the word is 27px tall; the thing you can hit is 41px, without moving it */
+.nudge-key::before { content: ""; position: absolute; inset: -7px -6px; }
 .nudge-key:active { transform: scale(0.97); }
 .story-caption.at-corner { top: auto; left: auto; bottom: 1.5rem; right: var(--gut); }
 @media (max-width: 900px) { .sc-hold { margin-bottom: 40svh; } }

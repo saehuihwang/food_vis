@@ -1,8 +1,8 @@
-import { readTokens, fmt, responsive, el, makePicker } from './core.js?v=134';
-import { makeHistory } from './history.js?v=134';
-import { makeBgVideo } from './ytbg.js?v=134';
-import { makeOpening } from './opening.js?v=134';
-import { makeHero } from './hero.js?v=134';
+import { readTokens, fmt, responsive, el, makePicker } from './core.js?v=135';
+import { makeHistory } from './history.js?v=135';
+import { makeBgVideo } from './ytbg.js?v=135';
+import { makeOpening } from './opening.js?v=135';
+import { makeHero } from './hero.js?v=135';
 
 /* A page-length scroll the reader did not start is the worst motion there
    is for anyone sensitive to it, so the story's own scrolls jump instead. */
@@ -74,7 +74,7 @@ function drop(sel) {
 async function storyMap() {
   const host = $('#story-map-canvas');
   if (!host) return;
-  const { makeStoryMap } = await import('./storymap.js?v=134');
+  const { makeStoryMap } = await import('./storymap.js?v=135');
   const map = await makeStoryMap(host, { caption: $('#story-caption') });
   $$('[data-fish="n"]').forEach(x => { x.textContent = '961'; });
 
@@ -121,6 +121,26 @@ async function explore(map) {
   // the same list, in the same order, as the explorer at the end
   const list = data.cuisines.map((c, i) => ({ ...c, i })).sort((a, b) => a.en.localeCompare(b.en));
   cards.forEach(card => exploreCard(map, card, list));
+  trackBandHeight(cards);
+}
+
+/**
+ * The band across the top and the map's caption under it are in different
+ * containers, so the caption has to be told how much room the band takes.
+ * The band's height is not a constant: the title wraps on a narrow screen,
+ * and the nudge line goes away once the reader has picked. So measure it
+ * rather than hard-coding a clearance that only holds at one width.
+ */
+function trackBandHeight(cards) {
+  const bands = cards.filter(c => c.classList.contains('is-band'));
+  if (!bands.length) return;
+  const sync = () => {
+    const h = Math.max(...bands.map(b => b.getBoundingClientRect().height));
+    document.documentElement.style.setProperty('--band-h', h.toFixed(1) + 'px');
+  };
+  const ro = new ResizeObserver(sync);
+  bands.forEach(b => ro.observe(b));
+  sync();
 }
 function exploreCard(map, card, list) {
   const key = card.dataset.key == null ? null : +card.dataset.key;   // none at the end
@@ -214,7 +234,7 @@ function holdPage(card, released, arrived = () => {}) {
 async function cityStage() {
   const sec = $('#city');
   if (!sec) return;
-  const { makePoints } = await import('./points.js?v=134');
+  const { makePoints } = await import('./points.js?v=135');
   const [map, chart] = await Promise.all([
     makePoints($('#raw-map'), { ratio: 0.74, onCount: (k, n) => {
       $('.drop-count b', sec).textContent = fmt(k);
@@ -228,7 +248,7 @@ async function cityStage() {
   const stage = $('.beats-stage', sec);
   const pin = () => stage.classList.toggle('is-pinned', sec.getBoundingClientRect().top <= 1);
   addEventListener('scroll', pin, { passive: true }); pin();
-  const { makeCompare } = await import('./compare.js?v=134');
+  const { makeCompare } = await import('./compare.js?v=135');
   const compare = makeCompare($('#compare-chart'));
   const layers = $$('.beats-layer', sec);
   const show = (which, draw = 0, drop = false) => {
