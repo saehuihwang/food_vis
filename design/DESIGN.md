@@ -316,8 +316,8 @@ value, a reader has to ask which of the two scales they are looking at.
 
 - **surface-page**: The article's background, and the ground every chart sits on.
 - **surface-raised**: Cards and the restaurant map's ground.
-- **surface-overlay**: Sticky bars and floating panels that let the page show through.
-  - Use: anything pinned over scrolling content.
+- **surface-overlay**: Cards over the map, which let the page show through.
+  - Use: the two things in a box, the explore control and a restaurant's card.
   - Avoid: a solid panel, or a sixth hand-tuned alpha. This one replaced five.
 - **surface-film** / **surface-video**: The two dark grounds. Film is the bottom
   of the cerulean ramp, under the title page and the opening map; video is the

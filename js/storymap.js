@@ -12,7 +12,8 @@
    Drawn on canvas so a zoom across ten thousand streets stays smooth;
    the labels sit in an SVG on top so text never scales.
    ============================================================ */
-import { C } from './core.js?v=145';
+import { C } from './core.js?v=146';
+import { seoulPath } from './seoulshape.js?v=146';
 
 const JANGCHUNG = '11140580';
 const CHINESE = '중국식';
@@ -82,6 +83,12 @@ export async function makeStoryMap(host, opts = {}) {
   /* ---- prepare every layer once, in world coordinates -------------- */
   const L = {};
   L.dongs = path2d({ type: 'FeatureCollection', features: geo.features });
+  // A few neighbourhoods are missing from the boundary file and the rest do
+  // not quite meet, so filling the dongs alone leaves holes and seams. They
+  // are sub-pixel across the whole city and open into pale wedges once the
+  // camera is inside a neighbourhood, so the city is laid down as one shape
+  // first - the same outline the opening map draws Seoul with.
+  L.city = seoulPath(geo, ([lon, lat]) => P(lon, lat));
   if (base) {
     L.water = merge(base.water.map(r => line2d(r, true)));
     L.motorway = merge(base.roads.filter(r => r.k === 'motorway').map(r => line2d(r.p)));
@@ -108,6 +115,11 @@ export async function makeStoryMap(host, opts = {}) {
   const ITAEWON1 = '11170650';
   // the chapter covers Itaewon 1-dong, Itaewon 2-dong and Hannam-dong
   const AREA = new Set([ITAEWON1, '11170660', '11170685']);
+  // the three neighbourhoods as one shape, so the close-up street network can
+  // stop at them: zoomed in, a street map that runs to every edge of the
+  // frame makes the chapter's three dongs no louder than the rest of Seoul
+  const itArea = geo.features.filter(f => AREA.has(f.properties.code));
+  if (itArea.length) L.itArea = path2d({ type: 'FeatureCollection', features: itArea });
   const HIGHLIGHT = new Set(['Other foreign', 'Western']);
   const itPts = itR ? itR.places.map(p => ({ xy: P(p.x, p.y), k: p.k,
     one: AREA.has(p.d) && p.q === 1, en: p.en })) : [];
@@ -354,9 +366,9 @@ export async function makeStoryMap(host, opts = {}) {
     const px = n => n / k;               // a width of n screen pixels, in world units
 
     // the city underneath every scene
-    ctx.fillStyle = C['map-dong']; ctx.fill(L.dongs);
+    ctx.fillStyle = C['map-dong']; ctx.fill(L.city); ctx.fill(L.dongs);
     if (L.water) {
-      ctx.save(); ctx.clip(L.dongs);
+      ctx.save(); ctx.clip(L.city);
       ctx.fillStyle = C['map-water']; ctx.fill(L.water);
       ctx.restore();
     }
@@ -368,6 +380,11 @@ export async function makeStoryMap(host, opts = {}) {
       L[key].forEach(b => { ctx.fillStyle = b.fill; ctx.fill(b.p); });
       ctx.globalAlpha = 1;
     }
+    // Itaewon's own streets replace the city's roads rather than joining them:
+    // at that zoom both are page-coloured lines, and two networks over one
+    // another is the clutter, not either one of them.
+    const itLive = Math.max(alpha.itStreets || 0, alpha.itStreetsDim || 0);
+    ctx.globalAlpha = 1 - itLive;
     ctx.strokeStyle = C['surface-page']; ctx.lineJoin = 'round'; ctx.lineCap = 'round';
     ctx.lineWidth = px(0.7); ctx.stroke(L.dongs);
     // Rivers and roads stop at the city line, like the fills above. Beyond it
@@ -375,11 +392,12 @@ export async function makeStoryMap(host, opts = {}) {
     // Seoul, which is where the story is; clipped, the street network and the
     // Han draw the city instead of competing with it.
     if (L.trunk || L.motorway) {
-      ctx.save(); ctx.clip(L.dongs);
+      ctx.save(); ctx.clip(L.city);
       if (L.trunk) { ctx.lineWidth = px(1.4); ctx.stroke(L.trunk); }
       if (L.motorway) { ctx.lineWidth = px(2.2); ctx.stroke(L.motorway); }
       ctx.restore();
     }
+    ctx.globalAlpha = 1;
     if (L.daerimEdge && alpha.daerimEdge > 0) {
       ctx.globalAlpha = alpha.daerimEdge;
       ctx.strokeStyle = C['content-primary']; ctx.lineWidth = px(1.6); ctx.stroke(L.daerimEdge);
@@ -399,10 +417,13 @@ export async function makeStoryMap(host, opts = {}) {
       }
       const itS = Math.max(alpha.itStreets || 0, 0.3 * (alpha.itStreetsDim || 0));
       if (L.itSmall && itS > 0) {
+        ctx.save();
+        if (L.itArea) ctx.clip(L.itArea);
         ctx.globalAlpha = itS * near;
         ctx.strokeStyle = C['surface-page'];
         ctx.lineWidth = px(2); ctx.stroke(L.itSmall);
         ctx.lineWidth = px(4); ctx.stroke(L.itBig);
+        ctx.restore();
       }
       ctx.globalAlpha = 1;
     }

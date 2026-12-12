@@ -88,22 +88,19 @@
   padding: 55svh var(--space-gutter) 70svh;
   pointer-events: none;
 }
-/* A card is a container for an object: a photograph, or the explore control.
-   Words are never in a box. Prose over the map gets the paper halo the city's
-   beats and the map's caption already use, so there is one way of speaking
-   over a graphic from the first screen to the last. */
+/* Two things in the piece are in a box: the explore control, and a
+   restaurant's photograph with its name under it. Everything else is the
+   article speaking, and words are never in a box — prose over the map gets
+   the paper halo the city's beats and the map's caption already use, so
+   there is one way of speaking over a graphic from the first screen to the
+   last. A photograph that illustrates a passage is part of that passage and
+   sits on the page as it is. */
 .sc {
   pointer-events: auto;
   width: min(30rem, 100%);
   margin: 0 0 62svh auto;
 }
-.sc:has(img) {
-  padding: var(--space-base) var(--space-lg);
-  background: var(--color-surface-overlay);
-  border-radius: var(--radius-sm);
-  box-shadow: var(--shadow-overlay);
-}
-.sc:not(:has(img)) {
+.sc:not(.sc-place) {
   text-shadow: 0 0 14px var(--color-surface-page), 0 0 6px var(--color-surface-page),
                0 0 2px var(--color-surface-page);
 }
@@ -132,7 +129,12 @@
   letter-spacing: var(--text-lede-tracking);
 }
 .sc-img { display: block; width: 100%; height: auto; margin-top: var(--space-base); border-radius: var(--radius-sm); }
-.sc.sc-place { padding: 0; overflow: hidden; }
+.sc.sc-place {
+  padding: 0; overflow: hidden;
+  background: var(--color-surface-overlay);
+  border-radius: var(--radius-sm);
+  box-shadow: var(--shadow-overlay);
+}
 .sc-place .place { margin: 0; }
 .sc-place img { display: block; width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: cover; }
 .sc-place figcaption {
