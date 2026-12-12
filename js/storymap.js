@@ -12,8 +12,8 @@
    Drawn on canvas so a zoom across ten thousand streets stays smooth;
    the labels sit in an SVG on top so text never scales.
    ============================================================ */
-import { C } from './core.js?v=148';
-import { seoulPath } from './seoulshape.js?v=148';
+import { C } from './core.js?v=149';
+import { seoulPath } from './seoulshape.js?v=149';
 
 const JANGCHUNG = '11140580';
 const CHINESE = '중국식';

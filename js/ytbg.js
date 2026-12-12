@@ -1,7 +1,7 @@
 /* A muted YouTube excerpt behind a passage: it plays from `start` to `end`
    while the passage is on screen, loops back to `start`, and pauses when the
    reader scrolls away. Embedded with YouTube's own player. */
-import { C } from './core.js?v=148';
+import { C, rgb } from './core.js?v=149';
 
 let apiReady = null;
 function api() {
@@ -20,6 +20,16 @@ function api() {
 export async function makeBgVideo(section, { id, start, end }) {
   if (!section) return;
   const box = section.querySelector('.bgv');
+  // The two lines share one pinned screen and one grid cell, so the handover
+  // between them is the only thing keeping them off each other. It is wired
+  // before the player, because YouTube's API can be slow, blocked or absent
+  // and the words have to read either way.
+  let onCover = () => {};
+  const fade = buildFade(section, box, o => onCover(o));
+  addEventListener('scroll', fade, { passive: true });
+  addEventListener('resize', fade);
+  fade();
+
   await api();
   let ready = false, want = false;
   const player = new YT.Player(box.querySelector('.bgv-player'), {
@@ -39,23 +49,31 @@ export async function makeBgVideo(section, { id, start, end }) {
   const go = () => { if (!ready) return; if (player.getCurrentTime() < start - 1 || player.getCurrentTime() > end) player.seekTo(start, true); player.playVideo(); };
   // the excerpt can run past `end` between state changes; keep it inside
   setInterval(() => { if (ready && want && player.getCurrentTime() > end) player.seekTo(start, true); }, 500);
-  // the dark and the film come up as the section arrives and go as it leaves,
-  // so the page passes from paper to film and back without an edge
-  // The last line fades as it scrolls away, and the words turn from white to
-  // ink with it, so they stay legible on whatever is behind them
+  // it plays while any of it shows, and pauses only once it has faded out,
+  // so YouTube's pause mark never appears on screen
+  onCover = o => {
+    const now = o > 0.01;
+    if (now !== want) { want = now; if (want) go(); else if (ready) player.pauseVideo(); }
+  };
+  fade();
+}
+
+/**
+ * The dark and the film come up as the section arrives and go as it leaves, so
+ * the page passes from paper to film and back without an edge. The words turn
+ * from ink to white with it, so they stay legible on whatever is behind them,
+ * and across the one pinned screen the first line hands over to the second.
+ */
+function buildFade(section, box, onCover) {
   const lines = [...section.querySelectorAll('.film-lines p')];
   const ink = d3.interpolateRgb(C['content-primary'], C['content-on-film']);
-  const fade = () => {
+  return () => {
     const r = section.getBoundingClientRect(), vh = window.innerHeight;
     const inn = Math.max(0, Math.min(1, (vh - r.top) / (vh * 0.7)));
     const out = Math.max(0, Math.min(1, (r.bottom - vh * 0.25) / (vh * 0.85)));
     const o = Math.min(inn, out);
     box.style.opacity = o.toFixed(3);
-    // it plays while any of it shows, and pauses only once it has faded out,
-    // so YouTube's pause mark never appears on screen
-    const now = o > 0.01;
-    if (now !== want) { want = now; if (want) go(); else if (ready) player.pauseVideo(); }
-    // across the one pinned screen, the first line hands over to the second
+    onCover(o);
     const span = r.height - vh;
     const t = span > 0 ? Math.max(0, Math.min(1, -r.top / span)) : 0;
     // the first is gone before the second comes, so they never overlap
@@ -71,5 +89,4 @@ export async function makeBgVideo(section, { id, start, end }) {
       }
     });
   };
-  addEventListener('scroll', fade, { passive: true }); addEventListener('resize', fade); fade();
 }

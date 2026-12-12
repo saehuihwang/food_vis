@@ -535,6 +535,9 @@ footer li { margin-bottom: var(--space-xs); }
 .over-film { height: 155svh; }
 .film-lines { position: sticky; top: 0; height: 100svh; z-index: 1; display: grid; place-items: center;
   padding: 0 var(--space-gutter); }
+/* the two lines stack in one grid cell and the scroll hands over between
+   them, so without that handover the second has to start out of the way */
+.film-lines p + p { opacity: 0; }
 .film-lines p { grid-area: 1 / 1; margin: 0; max-width: 30ch; text-align: center; text-wrap: balance;
     color: var(--color-content-on-film);
   font-family: var(--text-pull-family);
