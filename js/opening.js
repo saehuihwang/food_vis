@@ -11,7 +11,8 @@
    zoom is a canvas transform on top, so no outline is ever re-projected at
    a scale where it could clip inside out. */
 
-import { seoulPath } from './seoulshape.js?v=135';
+import { C, rgb } from './core.js?v=137';
+import { seoulPath } from './seoulshape.js?v=137';
 
 const VIDEO = 'tli25GoI8yg', VIDEO_START = 23;
 // cities with direct flights to Seoul (Incheon), as [lon, lat]
@@ -35,13 +36,17 @@ const smooth = (k, a, b) => {           // 0 below a, 1 above b, eased, on a log
   return t * t * (3 - 2 * t);
 };
 
-const COL = {
-  sea: '#0a1420', land: '#15243a', coast: 'rgba(120, 160, 196, 0.55)',
-  seoul: '#EDE8DA', edge: '#E9BF5C', paper: '#FBFAF6', paper2: '#F3F1E9', arc: 'rgba(233, 191, 92, 0.16)', trail: [255, 214, 140],
-};
+// filled from the tokens once the page has read them; see design/DESIGN.md
+const COL = {};
 
 export async function makeOpening(section) {
   if (!section) return;
+  Object.assign(COL, {
+    sea:   C['surface-film'],  land:   C['map-land-night'], coast: C['map-coast'],
+    seoul: C['map-seoul-lit'], edge:   C.highlight,
+    paper: C['surface-page'],  paper2: C['surface-raised'],
+    arc:   C['map-arc'],       trail:  rgb('map-trail'),
+  });
   const stage = section.querySelector('.open-stage');
   const canvas = stage.querySelector('canvas');
   const ctx = canvas.getContext('2d');
@@ -254,10 +259,10 @@ export async function makeOpening(section) {
       const h = at(pts, head);
       ctx.fillStyle = `rgba(${r0},${g0},${b0},0.22)`;
       ctx.beginPath(); ctx.arc(h[0], h[1], px(4.5), 0, 6.283); ctx.fill();
-      ctx.fillStyle = '#fff7e6';
+      ctx.fillStyle = C['content-on-film'];
       ctx.beginPath(); ctx.arc(h[0], h[1], px(1.5), 0, 6.283); ctx.fill();
       // the city it left from
-      ctx.fillStyle = 'rgba(255,240,210,0.55)';
+      ctx.fillStyle = C['map-origin'];
       ctx.beginPath(); ctx.arc(pts[0][0], pts[0][1], px(1.3), 0, 6.283); ctx.fill();
     });
     ctx.globalCompositeOperation = 'source-over';

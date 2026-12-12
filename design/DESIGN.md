@@ -29,10 +29,14 @@ colors:
     "800": "#1F5F8B"
   mustard:
     "50":  "#F7EBC9"
+    "100": "#FFF0D2"
     "200": "#E6CF97"
+    "300": "#FFD68C"
     "400": "#E9BF5C"
     "600": "#C49A35"
     "800": "#8C6A12"
+  steel:
+    "400": "#78A0C4"
   water:
     "200": "#E2E4E0"
 
@@ -62,6 +66,12 @@ colors:
   scrim-video:       "{colors.neutral.950 / 0.55}"
 
   map-dong:          "{colors.neutral.100}"
+  map-land-night:    "{colors.navy.800}"
+  map-coast:         "{colors.steel.400 / 0.55}"
+  map-seoul-lit:     "{colors.neutral.200}"
+  map-arc:           "{colors.mustard.400 / 0.16}"
+  map-trail:         "{colors.mustard.300}"
+  map-origin:        "{colors.mustard.100 / 0.55}"
   map-water:         "{colors.water.200}"
   map-land-outside:  "{colors.neutral.300}"
   mark-comparison:   "{colors.neutral.400}"
@@ -90,8 +100,8 @@ typography:
   label:
     fontFamily: "{families.sans}"
     fontSize: 0.8125rem
-    fontWeight: 600
-    lineHeight: 1.35
+    fontWeight: 500
+    lineHeight: 1.45
     letterSpacing: 0.01em
   ui:
     fontFamily: "{families.sans}"
@@ -99,6 +109,18 @@ typography:
     fontWeight: 600
     lineHeight: 1.35
     letterSpacing: 0
+  body-xs:
+    fontFamily: "{families.serif}"
+    fontSize: 0.875rem
+    fontWeight: 400
+    lineHeight: 1.55
+    letterSpacing: -0.01em
+  ui-lg:
+    fontFamily: "{families.sans}"
+    fontSize: 1.0625rem
+    fontWeight: 600
+    lineHeight: 1.35
+    letterSpacing: -0.01em
   body-sm:
     fontFamily: "{families.serif}"
     fontSize: 1.0625rem
@@ -117,10 +139,16 @@ typography:
     fontWeight: 400
     lineHeight: 1.5
     letterSpacing: -0.01em
+  name:
+    fontFamily: "{families.serif}"
+    fontSize: 1.375rem
+    fontWeight: 400
+    lineHeight: 1.22
+    letterSpacing: -0.01em
   h3:
     fontFamily: "{families.sans}"
     fontSize: 1.375rem
-    fontWeight: 700
+    fontWeight: 800
     lineHeight: 1.22
     letterSpacing: -0.018em
   deck:
@@ -135,12 +163,12 @@ typography:
     fontWeight: 400
     lineHeight: 1.45
     letterSpacing: -0.01em
-  stat:
-    fontFamily: "{families.sans}"
-    fontSize: clamp(1.7rem, 3vw, 2.3rem)
-    fontWeight: 800
-    lineHeight: 1
-    letterSpacing: -0.02em
+  turn:
+    fontFamily: "{families.serif}"
+    fontSize: clamp(1.7rem, 3vw, 2.4rem)
+    fontWeight: 400
+    lineHeight: 1.22
+    letterSpacing: -0.01em
   h2:
     fontFamily: "{families.sans}"
     fontSize: clamp(1.9rem, 4.2vw, 3.1rem)
@@ -169,9 +197,11 @@ spacing:
   base: 1rem
   lg: 1.5rem
   xl: 2rem
-  "2xl": 3rem
-  "3xl": 4rem
-  "4xl": 6rem
+  "2xl": 2.5rem
+  "3xl": 3rem
+  "4xl": 4rem
+  "5xl": 5rem
+  "6xl": 6rem
   gutter: clamp(1.25rem, 5vw, 4rem)
   measure: 34rem
 
@@ -181,6 +211,7 @@ rounded:
   full: 50%
 
 shadow:
+  film-text: "0 2px 24px {colors.navy.900 / 0.85}, 0 0 2px {colors.navy.900 / 0.6}"
   hairline: "0 1px 0 {colors.border-default}"
   ring:     "0 0 0 0.5px {colors.neutral.900 / 0.12}"
   raised:   "0 1px 0 {colors.neutral.900 / 0.04}, 0 14px 34px -22px {colors.neutral.900 / 0.30}"
@@ -204,6 +235,21 @@ motion:
     timingFunction: "{motion.ease-out}"
   crossfade:
     duration: 600ms
+    timingFunction: ease
+  reveal:
+    duration: 700ms
+    timingFunction: "{motion.ease-out}"
+  hero-fade:
+    duration: 1200ms
+    timingFunction: ease
+  hero-drift:
+    duration: 6000ms
+    timingFunction: ease-out
+  hero-stagger:
+    duration: 70ms
+    timingFunction: ease
+  video-fade:
+    duration: 1400ms
     timingFunction: ease
   ease-out: cubic-bezier(0.23, 1, 0.32, 1)
   ease-in-out: cubic-bezier(0.77, 0, 0.175, 1)
@@ -291,6 +337,9 @@ looking at.
   city average.
   - Avoid: a background. It is a data value — on a map it means something.
 - **mark-comparison**: Non-Seoul marks beside Seoul's own.
+- **map-land-night**, **map-coast**, **map-seoul-lit**, **map-arc**, **map-trail**,
+  **map-origin**: The opening world map, which is drawn at night. These were a
+  private palette inside `opening.js` until the system reached it.
 
 Contrast on `surface-page` (#FBFAF6): content-primary 15.7:1, content-secondary
 8.9:1, content-tertiary 4.6:1 — all pass AA for body text. On `surface-film`
@@ -311,15 +360,20 @@ those four move together and splitting them is how a page ends up with forty
 sizes and eleven line-heights. Pick a role, not a size.
 
 - **label-xs** (11px): Axis labels, legend keys, scale ends. The floor.
-- **label** (13px): Captions, tick text, place kind, figure meta.
-- **ui** (15px): Controls, buttons, the picker, nudges.
-- **body-sm** (17px): Body copy inside a card or a scrolly step.
+- **label** (13px): Captions, tick text, place kind, tooltips, the footer.
+- **ui** (15px): Controls, the picker, the byline, map scale numbers.
+- **ui-lg** (17px): Figure titles and the explorer nudge -- sans at body size.
+- **body-xs** (14px): Figure captions and the footer -- small serif prose.
+- **body-sm** (17px): Body copy inside a card or a scrolly step, and a place
+  name in a compact card.
 - **body** (17→19px fluid): The article's own paragraphs.
 - **lede** (19px): The first paragraph of a chapter.
-- **h3** (22px): Sub-headings and place names.
+- **name** (22px): A place's name on its card. Serif, because it is a name
+  and not a heading.
+- **h3** (22px): Sub-headings.
 - **deck**: The hero deck and chapter ledes.
 - **pull**: Statements and pull quotes over film.
-- **stat**: A single number read as a figure.
+- **turn**: The two lines where the article changes direction.
 - **h2**: Section headings.
 - **display-2**: The one big count in the explorer.
 - **display-1**: The article title. Used once.
@@ -333,7 +387,7 @@ own paragraph, so it stays off the scale by design.
 
 ## Layout & Spacing
 
-A 2px-based scale: 2, 4, 6, 8, 12, 16, 24, 32, 48, 64, 96px. `gutter` is the
+A 2px-based scale: 2, 4, 6, 8, 12, 16, 24, 32, 40, 48, 64, 80, 96px. `gutter` is the
 page's side margin and `measure` caps a reading column at 34rem (about 65
 characters at body size).
 
@@ -344,7 +398,8 @@ one below.
 
 Four levels, and nothing between them. `hairline` is a 1px rule standing in for
 a border. `ring` outlines a swatch. `raised` lifts a card off the page. `overlay`
-lifts a menu off everything. Every shadow is tinted with `neutral.900` rather
+lifts a menu off everything. `film-text` is the only one that works the other
+way: it darkens the footage behind a line of text so the line stays readable. Every shadow is tinted with `neutral.900` rather
 than black, so it reads as the paper darkening rather than as grey laid on top.
 
 ## Shapes

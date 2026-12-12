@@ -7,7 +7,7 @@
    zero and share the same rules, and each line is labelled in its own
    colour, so neither can be read off the other's axis.
    ============================================================ */
-import { C, fmt, responsive, tableView } from './core.js?v=135';
+import { C, fmt, responsive, tableView } from './core.js?v=137';
 
 const FROM = 1970, TO = 2025;
 const SOLID = 1995;   // the register holds few businesses closed before this
@@ -48,9 +48,9 @@ export async function makeHistory(host, opts = {}) {
     root.append('g').selectAll('line').data(steps).join('line')
       .attr('x1', M.l).attr('x2', W - M.r)
       .attr('y1', k => yN(k * 60000)).attr('y2', k => yN(k * 60000))
-      .attr('stroke', C.rule);
+      .attr('stroke', C['border-default']);
     root.append('line').attr('x1', M.l).attr('x2', W - M.r)
-      .attr('y1', yN(0)).attr('y2', yN(0)).attr('stroke', C.ink);
+      .attr('y1', yN(0)).attr('y2', yN(0)).attr('stroke', C['content-primary']);
 
     // left: restaurants, in the restaurant colour; right: income, in ink
     root.append('g').selectAll('text').data(steps).join('text')
@@ -59,7 +59,7 @@ export async function makeHistory(host, opts = {}) {
       .text(k => `${k * 60}k`);
     root.append('g').selectAll('text').data(steps).join('text')
       .attr('x', W - M.r + 8).attr('y', k => yG(k * 15000) + 4).attr('text-anchor', 'start')
-      .attr('class', 'tick-text').style('fill', C.ink)
+      .attr('class', 'tick-text').style('fill', C['content-primary'])
       .text(k => `$${k * 15}k`);
 
     root.append('g').selectAll('text').data([1970, 1980, 1990, 2000, 2010, 2020]).join('text')
@@ -74,7 +74,7 @@ export async function makeHistory(host, opts = {}) {
     const late = rows.filter(r => r.y >= SOLID);
 
     const pG = root.append('path').attr('d', lineG(g2))
-      .attr('fill', 'none').attr('stroke', C.ink).attr('stroke-width', 2);
+      .attr('fill', 'none').attr('stroke', C['content-primary']).attr('stroke-width', 2);
     const pN = root.append('path').attr('d', lineN(late))
       .attr('fill', 'none').attr('stroke', C.accent).attr('stroke-width', 3);
 
@@ -86,7 +86,7 @@ export async function makeHistory(host, opts = {}) {
     // ends under the line's last years, so it never runs off the right edge
     const labG = root.append('text').attr('x', x(2023)).attr('y', yG(7500))
       .attr('text-anchor', 'end').attr('font-weight', 700).attr('font-size', 16)
-      .style('fill', C.ink).text('Income per person in Korea');
+      .style('fill', C['content-primary']).text('Income per person in Korea');
 
     // Drawn the way The Pudding's "Table for One" draws its lines: one line
     // per card, each traced from its first year to its last over a second,
@@ -97,7 +97,7 @@ export async function makeHistory(host, opts = {}) {
       .attr('fill', C.accent).attr('opacity', 0);
     const dotsG = root.append('g').selectAll('circle').data(g2).join('circle')
       .attr('cx', r => x(r.y)).attr('cy', r => yG(r.g)).attr('r', 2.8)
-      .attr('fill', C.ink).attr('opacity', 0);
+      .attr('fill', C['content-primary']).attr('opacity', 0);
     // the lines go on top of their own circles
     pN.raise(); pG.raise(); labN.raise(); labG.raise();
 

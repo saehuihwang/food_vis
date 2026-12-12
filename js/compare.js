@@ -1,7 +1,7 @@
 /* Restaurants per 100,000 people: Seoul against Tokyo, New York and Paris.
    World Cities Culture Forum, 2022 (Seoul's figure is Statistics Korea's,
    2019). The bars grow in when the card that cites them arrives. */
-import { C } from './core.js?v=135';
+import { C } from './core.js?v=137';
 
 const ROWS = [
   { city: 'Seoul', v: 1256 }, { city: 'Tokyo', v: 994 },
@@ -30,12 +30,12 @@ export function makeCompare(host) {
     }).attr('transform', (d, i) => `translate(0,${i * rowH + 4})`);
     g.select('.c').attr('x', lab - 14).attr('y', barH / 2 + 6).attr('text-anchor', 'end')
       .attr('font-family', 'var(--display)').attr('font-size', 17).attr('font-weight', d => d.city === 'Seoul' ? 800 : 600)
-      .attr('fill', C.ink).text(d => d.city);
+      .attr('fill', C['content-primary']).text(d => d.city);
     g.select('.b').attr('x', lab).attr('height', barH)
-      .attr('fill', d => d.city === 'Seoul' ? C.accent : '#cfc9bb')
+      .attr('fill', d => d.city === 'Seoul' ? C.accent : C['mark-comparison'])
       .attr('width', d => (shown ? x(d.v) : 0));
     g.select('.v').attr('y', barH / 2 + 6).attr('font-family', 'var(--display)')
-      .attr('font-size', 16).attr('font-weight', 700).attr('fill', d => d.city === 'Seoul' ? C.accent : C['ink-2'])
+      .attr('font-size', 16).attr('font-weight', 700).attr('fill', d => d.city === 'Seoul' ? C.accent : C['content-secondary'])
       .attr('x', d => lab + (shown ? x(d.v) : 0) + 10).attr('opacity', shown ? 1 : 0)
       .text(d => d3.format(',')(d.v));
     return x;

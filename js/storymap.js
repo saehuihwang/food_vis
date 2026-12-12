@@ -12,7 +12,7 @@
    Drawn on canvas so a zoom across ten thousand streets stays smooth;
    the labels sit in an SVG on top so text never scales.
    ============================================================ */
-import { C } from './core.js?v=135';
+import { C } from './core.js?v=137';
 
 const JANGCHUNG = '11140580';
 const CHINESE = '중국식';
@@ -146,7 +146,7 @@ export async function makeStoryMap(host, opts = {}) {
     const dens = d3.contourDensity().x(p => p[0]).y(p => p[1])
       .size([1000, 1000]).cellSize(2).bandwidth(9).thresholds(9)(jokPts);
     const hi = d3.max(dens, c => c.value) || 1;
-    const col = d3.scaleLinear([0, hi], [C['accent-wash'], C['lq-hi-3']]).interpolate(d3.interpolateLab);
+    const col = d3.scaleLinear([0, hi], [C['accent-wash'], C['ramp-high-3']]).interpolate(d3.interpolateLab);
     L.heat = dens.map(c => ({ p: new Path2D(d3.geoPath()(c)), fill: col(c.value) }));
   }
 
@@ -156,7 +156,7 @@ export async function makeStoryMap(host, opts = {}) {
    * highest share among neighbourhoods with at least minN restaurants, so a
    * handful of shops in a tiny neighbourhood cannot set it.
    */
-  const ramp = ['paper-2', 'lq-hi-1', 'lq-hi-2', 'lq-hi-3', 'lq-hi-4'].map(t => C[t]);
+  const ramp = ['map-dong', 'lq-hi-1', 'lq-hi-2', 'lq-hi-3', 'lq-hi-4'].map(t => C[t]);
   function shareLayer(rows, minN, cityShare, prefix) {
     const share = r => r.k / r.n;
     const ranked = rows.filter(r => r.n >= minN && r.k > 0).sort((x, y) => share(y) - share(x));
@@ -345,15 +345,15 @@ export async function makeStoryMap(host, opts = {}) {
     const k = focus.w / cam.w;           // screen px per world unit
     // outside the city a step darker, so Seoul's own shape reads
     ctx.setTransform(1, 0, 0, 1, 0, 0);
-    ctx.fillStyle = C['land-out'];
+    ctx.fillStyle = C['map-land-outside'];
     ctx.fillRect(0, 0, cv.width, cv.height);
     ctx.setTransform(dpr * k, 0, 0, dpr * k,
       dpr * (focus.x - cam.x * k), dpr * (focus.y - cam.y * k));
     const px = n => n / k;               // a width of n screen pixels, in world units
 
     // the city underneath every scene
-    ctx.fillStyle = C['paper-2']; ctx.fill(L.dongs);
-    if (L.water) { ctx.fillStyle = C.water; ctx.fill(L.water); }
+    ctx.fillStyle = C['map-dong']; ctx.fill(L.dongs);
+    if (L.water) { ctx.fillStyle = C['map-water']; ctx.fill(L.water); }
     for (const key of ['pickOld', 'pick', 'chinese', 'foreign', 'fishShare']) {
       // the Chinese map stays on faintly behind the Daerim heading
       const a = key === 'chinese' ? Math.max(alpha.chinese || 0, 0.35 * (alpha.chineseDim || 0)) : alpha[key];
@@ -362,13 +362,13 @@ export async function makeStoryMap(host, opts = {}) {
       L[key].forEach(b => { ctx.fillStyle = b.fill; ctx.fill(b.p); });
       ctx.globalAlpha = 1;
     }
-    ctx.strokeStyle = C.paper; ctx.lineJoin = 'round'; ctx.lineCap = 'round';
+    ctx.strokeStyle = C['surface-page']; ctx.lineJoin = 'round'; ctx.lineCap = 'round';
     ctx.lineWidth = px(0.7); ctx.stroke(L.dongs);
     if (L.trunk) { ctx.lineWidth = px(1.4); ctx.stroke(L.trunk); }
     if (L.motorway) { ctx.lineWidth = px(2.2); ctx.stroke(L.motorway); }
     if (L.daerimEdge && alpha.daerimEdge > 0) {
       ctx.globalAlpha = alpha.daerimEdge;
-      ctx.strokeStyle = C.ink; ctx.lineWidth = px(1.6); ctx.stroke(L.daerimEdge);
+      ctx.strokeStyle = C['content-primary']; ctx.lineWidth = px(1.6); ctx.stroke(L.daerimEdge);
       ctx.globalAlpha = 1;
     }
 
@@ -378,15 +378,15 @@ export async function makeStoryMap(host, opts = {}) {
     if (near > 0) {
       if (L.buildings && alpha.near > 0) {
         ctx.globalAlpha = alpha.near * near;
-        ctx.fillStyle = C.rule; ctx.fill(L.buildings);
-        ctx.strokeStyle = C.paper;
+        ctx.fillStyle = C['border-default']; ctx.fill(L.buildings);
+        ctx.strokeStyle = C['surface-page'];
         ctx.lineWidth = px(2.2); ctx.stroke(L.nearSmall);
         ctx.lineWidth = px(4.5); ctx.stroke(L.nearBig);
       }
       const itS = Math.max(alpha.itStreets || 0, 0.3 * (alpha.itStreetsDim || 0));
       if (L.itSmall && itS > 0) {
         ctx.globalAlpha = itS * near;
-        ctx.strokeStyle = C.paper;
+        ctx.strokeStyle = C['surface-page'];
         ctx.lineWidth = px(2); ctx.stroke(L.itSmall);
         ctx.lineWidth = px(4); ctx.stroke(L.itBig);
       }
@@ -394,7 +394,7 @@ export async function makeStoryMap(host, opts = {}) {
     }
     if (L.arena && alpha.arena > 0) {
       ctx.globalAlpha = alpha.arena;
-      ctx.fillStyle = C['accent-2']; ctx.fill(L.arena);
+      ctx.fillStyle = C['highlight']; ctx.fill(L.arena);
       ctx.globalAlpha = 1;
     }
 
@@ -436,13 +436,13 @@ export async function makeStoryMap(host, opts = {}) {
 
     if (L.markets && alpha.markets > 0) {
       ctx.globalAlpha = alpha.markets;
-      ctx.fillStyle = C.ink; ctx.fill(L.markets);
+      ctx.fillStyle = C['content-primary']; ctx.fill(L.markets);
       ctx.globalAlpha = 1;
     }
 
     // the routes draw along the road as their scene arrives
     if (L.routes.length) {
-      ctx.strokeStyle = C.ink; ctx.lineWidth = px(3);
+      ctx.strokeStyle = C['content-primary']; ctx.lineWidth = px(3);
       for (const r of L.routes) {
         const t = routeT[r.group] || 0;
         if (t <= 0) continue;
@@ -526,7 +526,7 @@ export async function makeStoryMap(host, opts = {}) {
       ctx.fillRect(b.x, b.top, b.wHere, block + (b.h - block) * merge);
       if (grow > 0 && row.city != null) {
         ctx.globalAlpha = (alpha.itDots || 1) * Math.min(1, grow * 3);
-        ctx.fillStyle = C.muted;
+        ctx.fillStyle = C['content-tertiary'];
         ctx.globalAlpha *= 0.55;
         ctx.fillRect(b.x, b.top + b.h + b.gap, b.wCity * grow, b.h);
       }
@@ -576,10 +576,10 @@ export async function makeStoryMap(host, opts = {}) {
       const top = rowY(g, i, emph) - g.step / 2;
       const mid = top + (g.lines * g.step) / 2;
       const end = g.x0 + Math.ceil(r.n / g.lines) * g.step;
-      const halo = s => s.attr('stroke', C['paper-2']).attr('stroke-width', 4)
+      const halo = s => s.attr('stroke', C['surface-raised']).attr('stroke-width', 4)
         .attr('stroke-linejoin', 'round').attr('paint-order', 'stroke');
       n.select('.nm').attr('x', g.x0 - 12).attr('y', mid + 5).attr('text-anchor', 'end')
-        .attr('font-size', 14.5).attr('font-weight', hot ? 700 : 600).attr('fill', C.ink)
+        .attr('font-size', 14.5).attr('font-weight', hot ? 700 : 600).attr('fill', C['content-primary'])
         .attr('opacity', dim).call(halo).text(r.en);
       // once a kept row is two bars, each share sits at the end of its own bar
       const bt = hot ? barT(i) : { merge: 0, grow: 0 };
@@ -593,7 +593,7 @@ export async function makeStoryMap(host, opts = {}) {
       n.select('.sc').attr('display', showCity ? null : 'none')
         .attr('x', showCity ? b.x + b.wCity * bt.grow + 8 : 0)
         .attr('y', showCity ? b.top + b.h + b.gap + b.h / 2 + 5 : 0)
-        .attr('font-size', 15).attr('font-weight', 700).attr('fill', C.muted)
+        .attr('font-size', 15).attr('font-weight', 700).attr('fill', C['content-tertiary'])
         .attr('opacity', bt.grow).call(halo).text(r.city == null ? '' : f(r.city));
     });
   }
@@ -619,19 +619,19 @@ export async function makeStoryMap(host, opts = {}) {
       const below = l.kind === 'landmark';
       const r = l.kind === 'pick' ? 7 : l.kind === 'origin' ? 5 : l.kind === 'pin' ? (l.on ? 7 : 0) : 0;
       n.select('circle').attr('cx', x).attr('cy', y).attr('r', r)
-        .attr('fill', l.kind === 'pick' ? C.accent : l.kind === 'pin' && l.on ? C.ink : C.paper)
-        .attr('stroke', l.kind === 'pick' ? C.paper : C.ink).attr('stroke-width', 2);
+        .attr('fill', l.kind === 'pick' ? C.accent : l.kind === 'pin' && l.on ? C['content-primary'] : C['surface-page'])
+        .attr('stroke', l.kind === 'pick' ? C['surface-page'] : C['content-primary']).attr('stroke-width', 2);
       const side = l.side || (x > focus.x + focus.w * 0.25 ? -1 : 1);
       const lx = below ? x : x + side * (r + 7);
       const ly = below ? y - 12 : y + 5;
       const anchor = below ? 'middle' : side > 0 ? 'start' : 'end';
-      const halo = s => s.attr('stroke', C['paper-2']).attr('stroke-width', 5)
+      const halo = s => s.attr('stroke', C['surface-raised']).attr('stroke-width', 5)
         .attr('stroke-linejoin', 'round').attr('paint-order', 'stroke');
       n.select('.t1').attr('x', lx).attr('y', ly).attr('text-anchor', anchor)
         .attr('font-size', big ? 19 : 15.5).attr('font-weight', 700)
-        .attr('fill', C.ink).call(halo).text(l.t);
+        .attr('fill', C['content-primary']).call(halo).text(l.t);
       n.select('.t2').attr('x', lx).attr('y', ly + 18).attr('text-anchor', anchor)
-        .attr('font-size', 14).attr('font-weight', 500).attr('fill', C['ink-2'])
+        .attr('font-size', 14).attr('font-weight', 500).attr('fill', C['content-secondary'])
         .call(halo).text(l.sub || '');
     });
   }

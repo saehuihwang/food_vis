@@ -43,7 +43,7 @@ export async function makeBgVideo(section, { id, start, end }) {
   // The last line fades as it scrolls away, and the words turn from white to
   // ink with it, so they stay legible on whatever is behind them
   const lines = [...section.querySelectorAll('.film-lines p')];
-  const ink = d3.interpolateRgb('#17150F', '#fbf7ee');
+  const ink = d3.interpolateRgb(C['content-primary'], C['content-on-film']);
   const fade = () => {
     const r = section.getBoundingClientRect(), vh = window.innerHeight;
     const inn = Math.max(0, Math.min(1, (vh - r.top) / (vh * 0.7)));
@@ -62,7 +62,8 @@ export async function makeBgVideo(section, { id, start, end }) {
     const gone = ease(0.32, 0.48), come = ease(0.52, 0.68);
     lines.forEach((p, i) => {
       p.style.color = ink(o);
-      p.style.textShadow = `0 2px 20px rgba(0,0,0,${(0.6 * o).toFixed(2)})`;
+      const [sr, sg, sb] = rgb('surface-video');
+      p.style.textShadow = `0 2px 20px rgba(${sr},${sg},${sb},${(0.6 * o).toFixed(2)})`;
       if (lines.length === 2) {
         p.style.opacity = (i ? come : 1 - gone).toFixed(3);
         p.style.transform = `translateY(${((i ? 1 - come : -gone) * 14).toFixed(1)}px)`;

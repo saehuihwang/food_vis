@@ -61,27 +61,39 @@ export const lqTxt = v => v >= 10 ? d3.format('.0f')(v) + '×'
                         : d3.format('.2f')(v) + '×';
 
 /* --- colour ------------------------------------------------------------- */
+const MISSING = '#ff00ff';
 const css = v => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
 export const C = {};
 export function readTokens() {
-  ['paper','paper-2','rule','ink','ink-2','muted','accent','accent-2',
-   'accent-wash','accent-2-wash','water','land-out',
-   'lq-lo-3','lq-lo-2','lq-lo-1','lq-mid','lq-hi-1','lq-hi-2','lq-hi-3','lq-hi-4']
+  ['surface-page','surface-raised','surface-film','surface-video','border-default',
+   'content-primary','content-secondary','content-tertiary','content-on-film',
+   'accent','accent-wash','highlight','mark-comparison',
+   'map-dong','map-water','map-land-outside','map-land-night','map-coast',
+   'map-seoul-lit','map-arc','map-trail','map-origin',
+   'ramp-low-3','ramp-low-2','ramp-low-1','ramp-neutral',
+   'ramp-high-1','ramp-high-2','ramp-high-3','ramp-high-4']
     .forEach(k => {
-      const v = css('--' + k);
-      if (!v) console.warn('missing colour token --' + k);
-      C[k] = v || '#cccccc';
+      const v = css('--color-' + k);
+      if (!v) console.warn('missing colour token --color-' + k);
+      // a token that fails to resolve should look broken, not plausible
+      C[k] = v || MISSING;
     });
   if (typeof window !== 'undefined') window.__TOKENS__ = C;  // dev aid
 }
 
+/** A token's r,g,b, so canvas code can build rgba() from it instead of a literal. */
+export function rgb(token) {
+  const h = (C[token] || MISSING).replace('#', '');
+  return [0, 2, 4].map(i => parseInt(h.slice(i, i + 2), 16));
+}
+
 /** Diverging LQ scale, neutral at 1, log-spaced. One hue each side + grey mid. */
 export function lqColor(v) {
-  if (!v || v <= 0) return C['paper-2'];
+  if (!v || v <= 0) return C['map-dong'];
   const stops = [
-    [0.20, C['lq-lo-3']], [0.45, C['lq-lo-2']], [0.75, C['lq-lo-1']],
-    [1.00, C['lq-mid']],
-    [2.00, C['lq-hi-1']], [5.00, C['lq-hi-2']], [15.0, C['lq-hi-3']], [60.0, C['lq-hi-4']],
+    [0.20, C['ramp-low-3']], [0.45, C['ramp-low-2']], [0.75, C['ramp-low-1']],
+    [1.00, C['ramp-neutral']],
+    [2.00, C['ramp-high-1']], [5.00, C['ramp-high-2']], [15.0, C['ramp-high-3']], [60.0, C['ramp-high-4']],
   ];
   if (v <= stops[0][0]) return stops[0][1];
   if (v >= stops[stops.length - 1][0]) return stops[stops.length - 1][1];
@@ -92,7 +104,7 @@ export function lqColor(v) {
       return d3.interpolateLab(stops[i-1][1], stops[i][1])(t);
     }
   }
-  return C['lq-mid'];
+  return C['ramp-neutral'];
 }
 
 /* --- tooltip ------------------------------------------------------------ */
