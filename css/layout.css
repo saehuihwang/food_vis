@@ -28,15 +28,8 @@
     top: clamp(2rem, 6vh, 5rem);
   }
 
-  /* beside text, a figure no longer needs its own narrow cap */
-  .spread .fig-inline.fig-side,
-  .spread .fig-inline.fig-wide { max-width: none; }
-
   .chapter .col,
   .chapter .col-wide { margin-left: 0; }
-
-  /* a chapter's opening block stays full width above the spreads */
-  .chapter .chapter-head { max-width: 46rem; }
 }
 
 /* the place-card grid is a figure in its own right, never pinned */
