@@ -282,3 +282,27 @@
 
 /* the end explorer stays at the top for a while before the sources */
 #cuisine.explore-span { padding-bottom: 60svh; }
+
+/* ============================================================
+   Snap scrolling. Every scroll comes to rest on a step: the title,
+   each line of the opening, each card, each explore stop, the end.
+   The pinned sections drive their scenes from the scroll position, so
+   their stops are markers (.snap) placed where each step is fully on
+   screen, rather than the sections themselves; a section taller than
+   the screen would otherwise count as one stop and scroll freely.
+   A card taller than the screen (a long passage with photos) still
+   scrolls freely until its end, which is the browser's own rule.
+   ============================================================ */
+html { scroll-snap-type: y mandatory; }
+.snap {
+  position: absolute; left: 0; top: var(--at);
+  width: 1px; height: 1px; pointer-events: none;
+  scroll-snap-align: start;
+}
+@media (max-width: 760px) { .snap { top: var(--at-narrow, var(--at)); } }
+.stack { position: relative; }
+#hero { scroll-snap-align: start; }
+/* the held explore band is sticky, so its stop is the marker at the top of
+   its span, which is where holdPage() carries the page */
+.sc:not(.sc-explore, .sc-spacer) { scroll-snap-align: center; }
+footer { scroll-snap-align: end; }

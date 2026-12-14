@@ -35,6 +35,11 @@
     <div class="open-video" aria-hidden="true"><div id="open-yt"></div></div>
     <canvas aria-hidden="true"></canvas>
   </div>
+  <!-- snap stops (see "Snap scrolling" in scrolly.css): the first line, the
+       zoom halfway to Korea, and the last line with the film behind it -->
+  <i class="snap" aria-hidden="true" style="--at: 0svh"></i>
+  <i class="snap" aria-hidden="true" style="--at: 135svh"></i>
+  <i class="snap" aria-hidden="true" style="--at: 300svh; --at-narrow: 255svh"></i>
   <div class="open-step"><p class="say">Nearly <strong>12.8 million</strong> people visit Seoul every year.</p></div>
   <div class="open-zoom" aria-hidden="true"></div>
   <div class="open-step open-last"><p class="say">Most come for a city known for <span class="nowrap">K-pop</span>, beauty and fashion.</p></div>
@@ -46,6 +51,11 @@
      income chart. The cards scroll up over them, after The Pudding's
      "Table for One". Each card says which graphic it sits on. -->
 <section id="city" class="beats">
+  <!-- one stop in the middle of each card's 45svh of scroll -->
+  <i class="snap" aria-hidden="true" style="--at: 22.5svh"></i>
+  <i class="snap" aria-hidden="true" style="--at: 67.5svh"></i>
+  <i class="snap" aria-hidden="true" style="--at: 112.5svh"></i>
+  <i class="snap" aria-hidden="true" style="--at: 157.5svh"></i>
   <div class="beats-stage">
     <div class="beats-layer" data-layer="map">
       <p class="drop-count" aria-live="off"><b>0</b> licensed restaurants</p>
@@ -72,6 +82,9 @@
 
 <!-- a clip from Reply 1988 (tvN), 1:24 to 2:09, plays behind these two lines -->
 <div class="over-film" id="eaten">
+  <!-- the first line, then the second once the first has given way -->
+  <i class="snap" aria-hidden="true" style="--at: 0svh"></i>
+  <i class="snap" aria-hidden="true" style="--at: 42svh"></i>
   <div class="bgv" aria-hidden="true"><div class="bgv-player"></div></div>
   <!-- both lines in one spot: the first gives way to the second -->
   <div class="film-lines">
@@ -84,6 +97,10 @@
 
 <!-- one pinned paragraph that builds a sentence at a time as you scroll -->
 <section class="stack" id="growing">
+  <!-- one stop per sentence -->
+  <i class="snap" aria-hidden="true" style="--at: 0svh"></i>
+  <i class="snap" aria-hidden="true" style="--at: 45svh"></i>
+  <i class="snap" aria-hidden="true" style="--at: 90svh"></i>
   <div class="stack-pin">
     <p><span class="line">Growing up in Seoul, whenever our family was craving a dish, we
       hopped in the car and drove to the place we knew sold the best of its kind.</span>
@@ -116,6 +133,7 @@
     <!-- the reader explores here. The page holds until they pick Chinese; the
          pick then stays at the top, locked, through the Daerim-dong chapter -->
     <div class="explore-span">
+      <i class="snap" aria-hidden="true" style="--at: 0svh"></i>
       <div class="sc sc-explore is-band" data-scene="explore" data-key="6" data-lock="1"
         data-next="#story [data-scene=&quot;chineseDaerim&quot;]">
         <p class="fig-title explore-title">Proportion of restaurants that are
@@ -163,6 +181,7 @@
     <!-- back to the explorer, held until Other foreign is picked; the pick
          stays at the top through the Itaewon chapter -->
     <div class="explore-span">
+      <i class="snap" aria-hidden="true" style="--at: 0svh"></i>
       <div class="sc sc-explore is-band" data-scene="explore" data-key="8" data-lock="1" data-nudge="now"
         data-next="#itaewon">
         <p class="fig-title explore-title">Proportion of restaurants that are
@@ -242,6 +261,7 @@
     <!-- the explorer once more, held until Raw fish is picked; the pick stays
          at the top through the raw fish chapter -->
     <div class="explore-span">
+      <i class="snap" aria-hidden="true" style="--at: 0svh"></i>
       <div class="sc sc-explore is-band" data-scene="explore" data-key="14" data-lock="1" data-nudge="now"
         data-next="#rawfish">
         <p class="fig-title explore-title">Proportion of restaurants that are
@@ -282,6 +302,7 @@
 
     <!-- the end: the same map and the same line, free to explore -->
     <div class="explore-span" id="cuisine">
+      <i class="snap" aria-hidden="true" style="--at: 0svh"></i>
       <div class="sc sc-explore is-band" data-scene="explore">
         <p class="fig-title explore-title">Proportion of restaurants that are
           <span class="pick"></span></p>
